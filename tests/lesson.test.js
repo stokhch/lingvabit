@@ -1,0 +1,61 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { COURSE } from '../public/js/data/postgres.js';
+import { buildLesson, buildBoss, buildReview, pathState, pathNodes, normalize, isCorrect, tokenize, seeded, lessonCount, coursePool } from '../public/js/lesson.js';
+
+test('нормализация: регистр, пробелы и ; не важны, текст в кавычках — важен', () => {
+  assert.equal(normalize('select  *  from products;'), normalize('SELECT * FROM products'));
+  assert.equal(normalize('SELECT min(price),max(price) FROM products'), normalize('SELECT min( price ), max(price) FROM products;'));
+  assert.notEqual(normalize("WHERE city = 'Казань'"), normalize("WHERE city = 'казань'"));
+  assert.ok(isCorrect("select * from products where category='кофе'", { a: "SELECT * FROM products WHERE category = 'кофе';" }));
+  assert.ok(isCorrect('exit', { a: '\\q', alt: ['exit'] }));
+  assert.ok(!isCorrect('SELECT title FROM products', { a: 'SELECT title, price FROM products;' }));
+});
+
+test('плитки: строки в кавычках не режутся', () => {
+  assert.deepEqual(tokenize("SELECT title || ' — ' || category FROM products;"), ['SELECT', 'title', '||', "' — '", '||', 'category', 'FROM', 'products']);
+});
+
+test('каждый урок каждого раздела собирается, сборка из плиток решаема', () => {
+  const rng = seeded(42);
+  COURSE.units.forEach((u, ui) => {
+    for (let k = 0; k < lessonCount(u); k++) {
+      const steps = buildLesson(COURSE, ui, k, rng);
+      assert.ok(steps.length >= 6, `${u.id}-${k}: ${steps.length}`);
+      assert.equal(steps[0].type, 'learn');
+      for (const s of steps) {
+        if (s.type === 'build') assert.ok(isCorrect(tokenize(s.item.a).join(' '), s.item), s.item.a);
+        if (s.type === 'choose') { assert.equal(s.options.length, 4); assert.ok(s.options.includes(s.item.a)); assert.equal(new Set(s.options).size, 4); }
+        if (s.type === 'meaning') assert.ok(s.options.includes(s.item.q));
+      }
+    }
+    const boss = buildBoss(COURSE, ui, rng);
+    assert.equal(boss.length, u.items.length + u.tasks.length);
+  });
+});
+
+test('все особые задания раздела попадают в уроки', () => {
+  COURSE.units.forEach((u, ui) => {
+    const seen = new Set();
+    for (let k = 0; k < lessonCount(u); k++) buildLesson(COURSE, ui, k, seeded(k + 1)).filter(s => s.special).forEach(s => seen.add(s.q || s.task || s.code));
+    assert.equal(seen.size, u.tasks.length, u.id);
+  });
+});
+
+test('тропа: узлы открываются по порядку, сундук в конце раздела', () => {
+  const nodes = pathNodes(COURSE);
+  assert.equal(nodes.filter(n => n.kind === 'chest').length, COURSE.units.length);
+  let st = pathState(COURSE, {});
+  assert.equal(st[0].state, 'current'); assert.equal(st[1].state, 'locked');
+  st = pathState(COURSE, { [nodes[0].id]: 1 });
+  assert.equal(st[0].state, 'done'); assert.equal(st[1].state, 'current');
+});
+
+test('повторение: свежие карточки — с вариантами, прочные — трудные', () => {
+  const pool = coursePool(COURSE);
+  const uids = pool.slice(10, 14).map(p => p.uid);
+  const steps = buildReview(COURSE, uids, { [uids[0]]: { reps: 3 } }, seeded(1));
+  assert.equal(steps.length, 4);
+  assert.ok(['type', 'build'].includes(steps.find(s => s.item.uid === uids[0]).type));
+  assert.equal(steps.find(s => s.item.uid === uids[1]).type, 'choose');
+});

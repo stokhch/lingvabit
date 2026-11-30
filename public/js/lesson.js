@@ -1,0 +1,164 @@
+// Движок уроков: из «слов» курса (items) и особых заданий (tasks) собирает последовательность упражнений.
+// Чистые функции без DOM — их проверяют тесты. Случайность — через переданный rng.
+//
+// Тропа раздела: уроки по LESSON_SIZE новых команд, затем «Проверка раздела» и сундук.
+// Типы упражнений:
+//   learn   — знакомство с новой командой (карточка)
+//   choose  — задание → выбрать команду из 4
+//   meaning — команда → выбрать, что она делает
+//   build   — собрать команду из плиток (как предложение из слов)
+//   type    — написать команду самому (как диктант)
+//   match   — соединить пары «команда — смысл»
+//   query, output, bug, order, choice — особые задания раздела (см. data/postgres.js)
+
+export const LESSON_SIZE = 4;
+
+// ---------- случайность ----------
+export function seeded(seed = 1) {
+  let s = seed >>> 0 || 1;
+  return () => { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; };
+}
+export const shuffle = (arr, rng = Math.random) => {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+};
+const pick = (arr, n, rng) => shuffle(arr, rng).slice(0, n);
+
+// ---------- тропа ----------
+export const itemId = (unit, i) => `${unit.id}:${i}`;
+export const lessonCount = unit => Math.ceil(unit.items.length / LESSON_SIZE);
+
+// Все узлы тропы по порядку: уроки, проверка, сундук
+export function pathNodes(course) {
+  const nodes = [];
+  course.units.forEach((u, ui) => {
+    const n = lessonCount(u);
+    for (let k = 0; k < n; k++) nodes.push({ kind: 'lesson', id: `${u.id}-${k + 1}`, unit: ui, k });
+    nodes.push({ kind: 'boss', id: `${u.id}-boss`, unit: ui });
+    nodes.push({ kind: 'chest', id: `${u.id}-chest`, unit: ui });
+  });
+  return nodes;
+}
+
+// Состояние узлов: done / current / locked. done — { [nodeId]: время }, сундуки тоже в done.
+export function pathState(course, done = {}) {
+  let current = null;
+  return pathNodes(course).map(node => {
+    const isDone = !!done[node.id];
+    let state = isDone ? 'done' : 'locked';
+    if (!isDone && !current) { state = 'current'; current = node.id; }
+    return { ...node, state };
+  });
+}
+
+export function findNode(course, id) { return pathNodes(course).find(n => n.id === id) || null; }
+
+// ---------- нормализация ответов ----------
+// Регистр ключевых слов (если ci), пробелы, точка с запятой в конце не важны. Текст в кавычках — важен.
+export function normalize(s, ci = true) {
+  const parts = String(s ?? '').trim().replace(/[\s;]+$/, '').split(/('(?:[^']|'')*')/);
+  return parts.map((p, i) => {
+    if (i % 2) return p;
+    let t = p.replace(/[“”«»]/g, '"').replace(/\s+/g, ' ');
+    t = t.replace(/\s*([,()=<>+*\/|:\-@])\s*/g, '$1');
+    return ci ? t.toLowerCase() : t;
+  }).join('').trim();
+}
+export function isCorrect(answer, item, ci = true) {
+  const a = normalize(answer, ci);
+  return [item.a, ...(item.alt || [])].some(v => normalize(v, ci) === a);
+}
+
+// Плитки для сборки: слова, а строки в кавычках — целиком
+export const tokenize = s => String(s).replace(/;\s*$/, '').match(/'(?:[^']|'')*'|"[^"]*"|\S+/g) || [];
+
+// ---------- упражнения ----------
+function choices(correct, pool, rng, n = 3) {
+  const others = [...new Set(pool.filter(x => x !== correct))];
+  return shuffle([correct, ...pick(others, n, rng)], rng);
+}
+
+export function makeExercise(type, item, ctx, rng) {
+  const { pool } = ctx; // pool — все items курса с полем uid
+  const sameUnit = pool.filter(p => p.unit === item.unit && p.uid !== item.uid);
+  const near = sameUnit.length >= 3 ? sameUnit : pool.filter(p => p.uid !== item.uid);
+  switch (type) {
+    case 'learn': return { type, item };
+    case 'choose': return { type, item, options: choices(item.a, near.map(p => p.a), rng) };
+    case 'meaning': return { type, item, options: choices(item.q, near.map(p => p.q), rng) };
+    case 'type': return { type, item };
+    case 'build': {
+      const tokens = tokenize(item.a);
+      const extra = pick([...new Set(near.flatMap(p => tokenize(p.a)))].filter(t => !tokens.includes(t)), 2, rng);
+      return { type, item, tiles: shuffle([...tokens, ...extra], rng), size: tokens.length };
+    }
+    default: throw new Error('unknown exercise ' + type);
+  }
+}
+
+export function makeMatch(items, rng) {
+  const four = items.slice(0, 4);
+  return { type: 'match', items: four, left: shuffle(four.map(i => i.uid), rng), right: shuffle(four.map(i => i.uid), rng) };
+}
+
+// Особое задание раздела → упражнение (варианты ответа перемешаны)
+export function taskExercise(task, unitIndex, rng) {
+  const ex = { ...task, special: true, unit: unitIndex };
+  if (task.type === 'choice' || task.type === 'output') ex.options = shuffle([task.a, ...task.no], rng);
+  if (task.type === 'order') ex.tiles = shuffle(task.parts.map((p, i) => ({ i, p })), rng);
+  return ex;
+}
+
+// Подходит ли команда для сборки из плиток или для ввода
+const canBuild = it => tokenize(it.a).length >= 3;
+const hardType = it => (canBuild(it) && it.a.length > 34 ? 'build' : 'type');
+
+// Все items курса в одном списке
+export function coursePool(course) {
+  return course.units.flatMap((u, ui) => u.items.map((it, i) => ({ ...it, uid: itemId(u, i), unit: ui })));
+}
+
+// Урок k раздела ui
+export function buildLesson(course, ui, k, rng = Math.random) {
+  const pool = coursePool(course), ctx = { pool };
+  const unit = course.units[ui];
+  const items = pool.filter(p => p.unit === ui);
+  const fresh = items.slice(k * LESSON_SIZE, (k + 1) * LESSON_SIZE);
+  const earlier = k > 0 ? items.slice(0, k * LESSON_SIZE) : pool.filter(p => p.unit === ui - 1);
+  const review = pick(earlier, 2, rng);
+  const steps = [];
+  for (const it of fresh) steps.push(makeExercise('learn', it, ctx, rng), makeExercise('choose', it, ctx, rng));
+  const practice = [];
+  fresh.forEach((it, i) => practice.push(makeExercise(i % 2 ? hardType(it) : (canBuild(it) ? 'build' : 'meaning'), it, ctx, rng)));
+  if (fresh.length >= 3) practice.push(makeMatch(shuffle(fresh, rng), rng));
+  else fresh.forEach(it => practice.push(makeExercise('meaning', it, ctx, rng)));
+  for (const it of review) practice.push(makeExercise(canBuild(it) ? 'build' : 'choose', it, ctx, rng));
+  // особые задания раздела раздаются по урокам по кругу
+  const n = lessonCount(unit);
+  unit.tasks.forEach((t, j) => { if (j % n === k) practice.push(taskExercise(t, ui, rng)); });
+  steps.push(...shuffle(practice, rng));
+  return steps;
+}
+
+// Проверка раздела: каждая команда — в трудном виде, плюс все особые задания
+export function buildBoss(course, ui, rng = Math.random) {
+  const pool = coursePool(course), ctx = { pool };
+  const items = pool.filter(p => p.unit === ui);
+  const steps = items.map((it, i) => makeExercise(i % 3 === 2 ? 'meaning' : hardType(it), it, ctx, rng));
+  steps.push(...course.units[ui].tasks.map(t => taskExercise(t, ui, rng)));
+  return shuffle(steps, rng);
+}
+
+// Повторение по интервалам: прочные карточки — в трудном виде, свежие — с вариантами
+export function buildReview(course, uids, cards = {}, rng = Math.random) {
+  const pool = coursePool(course), ctx = { pool };
+  return shuffle(uids.map(uid => pool.find(p => p.uid === uid)).filter(Boolean).map(it => {
+    const reps = cards[it.uid]?.reps || 0;
+    const type = reps >= 2 ? hardType(it) : reps === 1 ? (canBuild(it) ? 'build' : 'meaning') : 'choose';
+    return makeExercise(type, it, ctx, rng);
+  }), rng);
+}
+
+// Какие items тренирует упражнение (для интервальных повторений)
+export const exerciseItems = ex => ex.type === 'match' ? ex.items : ex.item ? [ex.item] : [];

@@ -1,0 +1,161 @@
+// Игровая логика: опыт, уровни, звания, ударный режим (стрик) с заморозками, заряд Бита, достижения.
+// Чистые функции над объектом состояния (state из store.js) и временем now — их проверяют тесты.
+import { newCard, review } from './srs.js';
+
+const DAY = 86400000;
+export const dayKey = (d = new Date()) => {
+  const x = new Date(d);
+  return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
+};
+const daysBetween = (a, b) => Math.round((new Date(b + 'T12:00') - new Date(a + 'T12:00')) / DAY);
+
+// ---------- опыт и уровни ----------
+export const XP = { lesson: 10, perfect: 5, boss: 20, bossPerfect: 10, query: 2, reviewAnswer: 1, chest: 15 };
+export const LEVEL_STEP = 15;
+export const levelOf = xp => Math.floor(Math.sqrt(Math.max(0, xp) / LEVEL_STEP)) + 1;
+export const levelStart = lvl => LEVEL_STEP * (lvl - 1) ** 2;
+export function levelInfo(xp) {
+  const level = levelOf(xp), from = levelStart(level), to = levelStart(level + 1);
+  return { level, from, to, pct: Math.round(((xp - from) / (to - from)) * 100), left: to - xp };
+}
+
+// Звания — лестница айтишника (придуманы для Лингвайта)
+export const RANKS = [
+  { from: 1, title: 'Стажёр' },
+  { from: 2, title: 'Практикант' },
+  { from: 3, title: 'Джун' },
+  { from: 4, title: 'Уверенный джун' },
+  { from: 5, title: 'Мидл' },
+  { from: 7, title: 'Крепкий мидл' },
+  { from: 9, title: 'Сеньор' },
+  { from: 12, title: 'Тимлид' },
+  { from: 15, title: 'Архитектор баз данных' },
+  { from: 20, title: 'Гуру запросов' }
+];
+export function rankFor(level) {
+  let i = 0;
+  while (i + 1 < RANKS.length && level >= RANKS[i + 1].from) i++;
+  return { ...RANKS[i], index: i, next: RANKS[i + 1] || null };
+}
+
+// ---------- стрик ----------
+// Вызывается при каждом начислении опыта. Пропущенные дни закрываются заморозками, если их хватает.
+export function touchStreak(s, now = new Date()) {
+  const today = dayKey(now);
+  if (s.lastActive === today) return { changed: false };
+  let used = 0;
+  if (!s.lastActive) s.streak = 1;
+  else {
+    const gap = daysBetween(s.lastActive, today);
+    if (gap === 1) s.streak += 1;
+    else if (gap > 1 && gap - 1 <= (s.freezes || 0)) { used = gap - 1; s.freezes -= used; s.streak += 1; }
+    else s.streak = 1;
+  }
+  s.lastActive = today;
+  s.bestStreak = Math.max(s.bestStreak || 0, s.streak);
+  return { changed: true, used };
+}
+// Стрик, который показываем сейчас: если вчера и сегодня занятий не было (и заморозок не хватает) — он сгорел
+export function liveStreak(s, now = new Date()) {
+  if (!s.lastActive) return 0;
+  const gap = daysBetween(s.lastActive, dayKey(now));
+  return gap <= 1 || gap - 1 <= (s.freezes || 0) ? s.streak : 0;
+}
+export const MAX_FREEZES = 2;
+
+export function addXp(s, amount, now = new Date()) {
+  if (amount <= 0) return { level: false };
+  const before = levelOf(s.xp);
+  s.xp += amount;
+  const k = dayKey(now);
+  s.xpLog[k] = (s.xpLog[k] || 0) + amount;
+  const streak = touchStreak(s, now);
+  return { level: levelOf(s.xp) > before ? levelOf(s.xp) : false, streak };
+}
+
+// ---------- заряд Бита ----------
+// Дневная цель — полная батарейка из 5 делений. Каждые goal/5 опыта — одно деление.
+export const CELLS = 5;
+export function charge(s, now = new Date()) {
+  const xp = s.xpLog?.[dayKey(now)] || 0, goal = s.goal || 30;
+  const cells = Math.min(CELLS, Math.floor((xp / goal) * CELLS + 1e-9));
+  const state = xp >= goal * 2 ? 'turbo' : xp >= goal ? 'full' : xp >= goal / 2 ? 'half' : xp > 0 ? 'low' : 'empty';
+  return { xp, goal, cells, pct: Math.min(100, Math.round((xp / goal) * 100)), left: Math.max(0, goal - xp), state, ...CHARGE_TEXT[state] };
+}
+const CHARGE_TEXT = {
+  empty: { title: 'Бит на нуле', mood: 'sleepy', hint: 'Новый день — пустая батарейка. Пройди урок, и Бит проснётся.' },
+  low: { title: 'Бит подзарядился', mood: 'calm', hint: 'Первые деления есть. Ещё немного — и цель дня выполнена.' },
+  half: { title: 'Больше половины заряда', mood: 'happy', hint: 'Осталось чуть-чуть до полной батарейки.' },
+  full: { title: 'Бит заряжен на 100%', mood: 'happy', hint: 'Цель дня выполнена. Завтра батарейка снова сядет.' },
+  turbo: { title: 'Турборежим!', mood: 'wow', hint: 'Двойная цель! Бит светится всеми антеннами.' }
+};
+export const chargeWeek = (s, now = new Date()) => Array.from({ length: 7 }, (_, i) => {
+  const d = new Date(now.getTime() - (6 - i) * DAY), k = dayKey(d);
+  return { key: k, day: d.toLocaleDateString('ru-RU', { weekday: 'short' }), xp: s.xpLog?.[k] || 0, fill: Math.min(1, (s.xpLog?.[k] || 0) / (s.goal || 30)) };
+});
+
+// ---------- интервальные повторения ----------
+export function practiced(s, uid, correct, now = Date.now()) {
+  const card = s.cards[uid];
+  if (!card) { s.cards[uid] = newCard(now); return; }
+  if (card.due <= now) s.cards[uid] = review(card, correct ? 2 : 0, now);
+  else if (!correct) s.cards[uid] = { ...card, due: now + 10 * 60 * 1000, reps: 0 };
+}
+export const dueCards = (s, now = Date.now()) => Object.entries(s.cards).filter(([, c]) => c.due <= now).sort((a, b) => a[1].due - b[1].due).map(([uid]) => uid);
+// Прочность памяти 0..4 для шпаргалки
+export const strength = c => !c ? 0 : c.ivl >= 21 ? 4 : c.ivl >= 7 ? 3 : c.ivl >= 3 ? 2 : 1;
+
+// ---------- достижения ----------
+export const BADGES = [
+  { id: 'first', title: 'Первый запрос', about: 'Пройти первый урок', test: s => s.stats.lessons >= 1 },
+  { id: 'perfect', title: 'Ни одного бага', about: 'Пройти урок без ошибок', test: s => s.stats.perfect >= 1 },
+  { id: 'streak3', title: 'Три дня подряд', about: 'Стрик 3 дня', test: s => s.bestStreak >= 3 },
+  { id: 'streak7', title: 'Неделя в продакшене', about: 'Стрик 7 дней', test: s => s.bestStreak >= 7 },
+  { id: 'streak30', title: 'Аптайм 30 дней', about: 'Стрик 30 дней', test: s => s.bestStreak >= 30 },
+  { id: 'lessons10', title: 'Десять уроков', about: 'Пройти 10 уроков', test: s => s.stats.lessons >= 10 },
+  { id: 'boss', title: 'Ревью пройдено', about: 'Сдать первую проверку раздела', test: s => s.stats.bosses >= 1 },
+  { id: 'queries10', title: 'Пишу SQL сам', about: 'Решить 10 заданий на настоящей базе', test: s => s.stats.queries >= 10 },
+  { id: 'combo10', title: 'Комбо ×10', about: '10 верных ответов подряд', test: s => s.stats.bestCombo >= 10 },
+  { id: 'review20', title: 'Память как у сервера', about: '20 ответов в повторении', test: s => s.stats.reviews >= 20 },
+  { id: 'sandbox', title: 'Исследователь', about: 'Выполнить 5 запросов в песочнице', test: s => s.stats.sandbox >= 5 },
+  { id: 'half', title: 'Половина пути', about: 'Открыть 6 сундуков', test: s => Object.keys(s.done).filter(k => k.endsWith('-chest')).length >= 6 },
+  { id: 'course', title: 'Магистр PostgreSQL', about: 'Пройти весь курс PostgreSQL', test: s => Object.keys(s.done).filter(k => k.endsWith('-chest')).length >= 11 }
+];
+// Новые достижения (и сразу отмечает их в состоянии)
+export function checkBadges(s, now = Date.now()) {
+  const fresh = BADGES.filter(b => !s.badges[b.id] && b.test(s));
+  for (const b of fresh) s.badges[b.id] = now;
+  return fresh;
+}
+
+// ---------- итоги урока ----------
+// result: { kind: 'lesson'|'boss'|'review', mistakes, answers, correct, queries, bestCombo }
+export function finishSession(s, nodeId, result, now = new Date()) {
+  const st = s.stats;
+  const perfect = result.mistakes === 0;
+  let xp = 0;
+  if (result.kind === 'review') xp = Math.max(5, result.correct * XP.reviewAnswer);
+  else if (result.kind === 'boss') xp = XP.boss + (perfect ? XP.bossPerfect : 0);
+  else xp = XP.lesson + (perfect ? XP.perfect : 0);
+  xp += (result.queries || 0) * XP.query;
+  const first = nodeId && !s.done[nodeId];
+  if (nodeId && first) s.done[nodeId] = now.getTime();
+  if (nodeId && !first) xp = Math.ceil(xp / 2); // повтор пройденного урока — половина опыта
+  if (result.kind === 'lesson') st.lessons++;
+  if (result.kind === 'boss') st.bosses++;
+  if (result.kind === 'review') st.reviews += result.answers;
+  if (perfect && result.kind !== 'review') st.perfect++;
+  st.answers += result.answers; st.correct += result.correct; st.queries += result.queries || 0;
+  st.bestCombo = Math.max(st.bestCombo, result.bestCombo || 0);
+  const gain = addXp(s, xp, now);
+  return { xp, perfect, ...gain, badges: checkBadges(s, now.getTime()) };
+}
+
+export function openChest(s, nodeId, now = new Date()) {
+  if (s.done[nodeId]) return null;
+  s.done[nodeId] = now.getTime();
+  const freeze = (s.freezes || 0) < MAX_FREEZES;
+  if (freeze) s.freezes = (s.freezes || 0) + 1;
+  const gain = addXp(s, XP.chest, now);
+  return { xp: XP.chest, freeze, ...gain, badges: checkBadges(s, now.getTime()) };
+}

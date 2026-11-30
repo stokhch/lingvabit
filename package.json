@@ -1,0 +1,14 @@
+{
+  "name": "lingvait",
+  "version": "0.1.0",
+  "description": "Лингвайт — учим компьютерные технологии как иностранный язык: короткие уроки, маскот, стрик, XP. Первый курс — PostgreSQL.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": { "node": ">=18" },
+  "dependencies": { "@electric-sql/pglite": "0.6.1" },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/*.test.js"
+  }
+}

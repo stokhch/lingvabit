@@ -1,0 +1,255 @@
+// Точка входа: шапка, маршрутизация по #хэшу, тропа курса, шпаргалка, профиль.
+import { store } from './store.js';
+import { esc, md, $, $$, icon, modal, plural, toast, confetti } from './ui.js';
+import { bit } from './mascot.js';
+import * as G from './game.js';
+import { COURSE, SOON } from './data/postgres.js';
+import { pathState, findNode, buildLesson, buildBoss, buildReview, coursePool, lessonCount, seeded } from './lesson.js';
+import { renderPlayer, batteryHtml } from './views/player.js';
+import { renderSandbox } from './views/sandbox.js';
+import { sfx } from './sfx.js';
+
+store.load();
+const S = () => store.state;
+const app = $('#app');
+const UNIT_COLORS = ['#0f8f7a', '#4f86f7', '#e0742b', '#8b5cf6', '#d6457a', '#2f9e44', '#c08a00', '#0b7fa6', '#b4532a', '#5a67d8', '#127a5e'];
+let cleanup = null;
+
+const NAV = [['path', 'Учиться', 'map'], ['review', 'Повторение', 'repeat'], ['sandbox', 'Песочница', 'term'], ['cheats', 'Шпаргалка', 'book'], ['profile', 'Профиль', 'user']];
+
+function shell() {
+  app.innerHTML = `<header class="top">
+      <a class="logo" href="#path">${bit('calm', 40)}<span>Лингвайт</span></a>
+      <a class="course-chip" href="#courses" title="Сменить курс">${icon('db')} PostgreSQL</a>
+      <div class="top-stats" id="top-stats"></div>
+    </header>
+    <nav class="nav" id="nav">${NAV.map(([id, t, ic]) => `<a href="#${id}" data-nav="${id}">${icon(ic)}<span>${t}</span><b class="nav-badge" data-badge="${id}" hidden></b></a>`).join('')}</nav>
+    <main id="view"></main>`;
+}
+
+function topStats() {
+  const s = S(), ch = G.charge(s), lv = G.levelInfo(s.xp), streak = G.liveStreak(s);
+  $('#top-stats').innerHTML = `
+    <span class="ts streak ${streak ? '' : 'off'}" title="Дней подряд">${icon('flame')}<b>${streak}</b></span>
+    <span class="ts freeze" title="Заморозки стрика" ${s.freezes ? '' : 'hidden'}>${icon('snow')}<b>${s.freezes}</b></span>
+    <span class="ts xp" title="Уровень ${lv.level}, ${s.xp} XP">${icon('bolt')}<b>${s.xp}</b></span>
+    <span class="ts" title="${esc(ch.title)}: ${ch.xp} из ${ch.goal} XP">${batteryHtml(ch)}</span>`;
+  const due = G.dueCards(s).length;
+  const b = $('[data-badge=review]');
+  b.hidden = !due; b.textContent = due;
+}
+
+// ---------- маршрутизация ----------
+function route() {
+  cleanup?.(); cleanup = null;
+  const h = decodeURIComponent(location.hash.slice(1)) || 'path';
+  const view = $('#view');
+  document.body.classList.toggle('in-lesson', h.startsWith('lesson-') || h === 'review-go');
+  $$('[data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === h || (h === 'path' && a.dataset.nav === 'path')));
+  topStats();
+  window.scrollTo(0, 0);
+  if (h.startsWith('lesson-')) return startLesson(view, h.slice(7));
+  if (h === 'review-go') return startReview(view);
+  ({ path: renderPath, courses: renderCourses, review: renderReviewIntro, sandbox: renderSandbox, cheats: renderCheats, profile: renderProfile }[h] || renderPath)(view);
+}
+
+// ---------- тропа ----------
+function renderPath(view) {
+  const s = S(), nodes = pathState(COURSE, s.done), ch = G.charge(s), due = G.dueCards(s).length;
+  const cur = nodes.find(n => n.state === 'current');
+  const units = COURSE.units.map((u, ui) => {
+    const un = nodes.filter(n => n.unit === ui);
+    const doneN = un.filter(n => n.state === 'done').length;
+    const locked = un.every(n => n.state === 'locked');
+    let zig = 0;
+    return `<section class="unit ${locked ? 'locked' : ''}" style="--uc:${UNIT_COLORS[ui % UNIT_COLORS.length]}" id="unit-${u.id}">
+      <div class="unit-head">
+        <div><div class="unit-n">Раздел ${ui + 1} · ${doneN} из ${un.length}</div><h2>${esc(u.title)}</h2><p>${esc(u.goal)}</p></div>
+        <button class="btn ghost-light small" data-theory="${ui}">${icon('bulb')} Теория</button>
+      </div>
+      <div class="trail">${un.map(n => {
+        const off = [0, 1, 2, 1, 0, -1, -2, -1][zig++ % 8];
+        const label = n.kind === 'chest' ? 'Сундук' : n.kind === 'boss' ? 'Проверка раздела' : `Урок ${n.k + 1}`;
+        const ic = n.kind === 'chest' ? icon('chest') : n.kind === 'boss' ? icon('star') : n.state === 'done' ? icon('check') : n.state === 'locked' ? icon('lock') : icon('play');
+        return `<div class="node-row" style="--off:${off}">
+          ${n.state === 'current' ? `<div class="here">${n.kind === 'chest' ? 'Открыть!' : 'Начать'}</div>` : ''}
+          <button class="node ${n.kind} ${n.state}" data-node="${n.id}" aria-label="${label}${n.state === 'locked' ? ', закрыт' : n.state === 'done' ? ', пройден' : ''}" ${n.state === 'locked' ? 'disabled' : ''}>${ic}</button>
+          <span class="node-l">${label}</span>
+          ${n.state === 'current' && n.kind !== 'chest' ? `<div class="node-bit">${bit('happy', 64)}</div>` : ''}
+        </div>`;
+      }).join('')}</div></section>`;
+  }).join('');
+  const lv = G.levelInfo(s.xp), rank = G.rankFor(lv.level);
+  view.innerHTML = `<div class="home">
+    <div class="home-main">
+      <div class="course-hero">
+        <div><h1>PostgreSQL с нуля</h1><p class="lead">${esc(COURSE.about)} Все задания выполняются на настоящем Postgres прямо в браузере.</p>
+        ${cur ? `<a class="btn big" href="#lesson-${cur.id}" ${cur.kind === 'chest' ? `data-node="${cur.id}"` : ''}>${icon('play')} ${s.stats.lessons ? 'Продолжить' : 'Начать первый урок'}</a>` : '<p><b>Курс пройден целиком!</b></p>'}</div>
+        ${bit(ch.mood, 150, 'hero-bit')}
+      </div>
+      ${units}
+    </div>
+    <aside class="home-side">
+      <div class="card bit-card">
+        <div class="row gap">${bit(ch.mood, 72)}<div><b>${esc(ch.title)}</b><div class="small muted">${esc(ch.hint)}</div></div></div>
+        <div class="battery-big">${batteryHtml(ch)}<span>${ch.xp} / ${ch.goal} XP</span></div>
+        <div class="week">${G.chargeWeek(s).map(d => `<div class="wd"><i style="--f:${d.fill}"></i><span>${esc(d.day)}</span></div>`).join('')}</div>
+      </div>
+      <div class="card">
+        <div class="row gap between"><b>${icon('flame', 'c-coral')} ${G.liveStreak(s)} ${plural(G.liveStreak(s), 'день', 'дня', 'дней')} подряд</b><span class="small muted">рекорд ${s.bestStreak}</span></div>
+        <div class="small muted">Заморозки: ${s.freezes} из ${G.MAX_FREEZES}. Они спасают стрик, если пропустить день. Заморозку дают сундуки.</div>
+      </div>
+      <a class="card review-card ${due ? 'hot' : ''}" href="#review">
+        <b>${icon('repeat')} Повторение</b>
+        <span class="small">${due ? `${due} ${plural(due, 'команда ждёт', 'команды ждут', 'команд ждут')} повторения` : 'Сейчас повторять нечего. Команды появятся тут по интервалам.'}</span>
+      </a>
+      <div class="card">
+        <div class="row gap between"><b>Уровень ${lv.level} · ${esc(rank.title)}</b><span class="small muted">${s.xp} XP</span></div>
+        <span class="bar"><i style="width:${lv.pct}%"></i></span>
+        <div class="small muted">До уровня ${lv.level + 1}: ${lv.left} XP${rank.next ? ` · следующее звание «${esc(rank.next.title)}» на уровне ${rank.next.from}` : ''}</div>
+      </div>
+      <a class="card" href="#sandbox"><b>${icon('term')} Песочница</b><span class="small muted">Свободные запросы к базе кофейни.</span></a>
+    </aside></div>`;
+  $$('[data-theory]', view).forEach(b => b.onclick = () => showTheory(Number(b.dataset.theory)));
+  $$('[data-node]', view).forEach(b => b.onclick = e => {
+    const node = findNode(COURSE, b.dataset.node);
+    if (node.kind === 'chest') { e.preventDefault(); return openChestUI(node, view); }
+    location.hash = 'lesson-' + node.id;
+  });
+  const curEl = cur && $(`.node.current`, view);
+  if (cur && s.stats.lessons) setTimeout(() => curEl?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 60);
+}
+
+function showTheory(ui) {
+  const u = COURSE.units[ui];
+  modal(`<div class="theory" style="--uc:${UNIT_COLORS[ui % UNIT_COLORS.length]}"><div class="row gap">${bit('think', 64)}<div><div class="unit-n">Раздел ${ui + 1}</div><h2>${esc(u.title)}</h2></div></div>
+    ${u.theory.map(p => `<p>${md(p)}</p>`).join('')}
+    <h3>Команды раздела</h3><ul class="cheat-mini">${u.items.map(i => `<li><code>${esc(i.a)}</code><span>${esc(i.q)}</span></li>`).join('')}</ul>
+    <button class="btn" data-close>Понятно</button></div>`, { cls: 'wide' });
+}
+
+function openChestUI(node, view) {
+  const out = G.openChest(S(), node.id);
+  if (!out) return;
+  store.save(); sfx('chest'); confetti(90);
+  modal(`<div class="center chest-open">${bit('wow', 120)}<div class="chest-big">${icon('chest')}</div><h2>Сундук открыт!</h2>
+    <p class="lead">+${out.xp} XP${out.freeze ? ' и заморозка стрика' : ''}.</p>
+    ${out.badges.map(b => `<p class="notice">${icon('trophy')} Достижение: <b>${esc(b.title)}</b></p>`).join('')}
+    <button class="btn" data-close>Забрать</button></div>`, { onClose: () => route() });
+}
+
+// ---------- урок ----------
+function startLesson(view, id) {
+  const node = findNode(COURSE, id);
+  const st = pathState(COURSE, S().done).find(n => n.id === id);
+  if (!node || node.kind === 'chest' || st.state === 'locked') { location.hash = 'path'; return; }
+  const rng = seeded(Date.now());
+  const steps = node.kind === 'boss' ? buildBoss(COURSE, node.unit, rng) : buildLesson(COURSE, node.unit, node.k, rng);
+  const u = COURSE.units[node.unit];
+  cleanup = renderPlayer(view, {
+    title: u.title, steps, kind: node.kind, nodeId: node.id, ci: COURSE.ci,
+    onExit: () => { location.hash = 'path'; },
+    onDone: () => { location.hash = 'path'; }
+  });
+  void lessonCount;
+}
+
+function renderReviewIntro(view) {
+  const s = S(), due = G.dueCards(s), known = Object.keys(s.cards).length;
+  view.innerHTML = `<section class="band narrow center">
+    ${bit(due.length ? 'think' : 'happy', 140)}
+    <h1>Повторение</h1>
+    <p class="lead">Команды возвращаются через растущие интервалы: через день, три, неделю, месяц. Так они переходят в долгую память.</p>
+    ${due.length ? `<p><b>${due.length} ${plural(due.length, 'команда', 'команды', 'команд')}</b> пора повторить.</p><a class="btn big" href="#review-go">${icon('repeat')} Повторить ${Math.min(due.length, 12)}</a>`
+      : `<p>${known ? `Все ${known} ${plural(known, 'команда', 'команды', 'команд')} пока свежи в памяти. Загляни завтра.` : 'Пройди первый урок, и команды начнут появляться здесь.'}</p>
+      ${known ? '<button class="btn ghost" id="rv-any">Всё равно потренироваться</button>' : '<a class="btn" href="#path">К урокам</a>'}`}
+  </section>`;
+  $('#rv-any', view)?.addEventListener('click', () => { location.hash = 'review-go'; });
+}
+
+function startReview(view) {
+  const s = S();
+  let uids = G.dueCards(s).slice(0, 12);
+  if (!uids.length) uids = Object.entries(s.cards).sort((a, b) => a[1].ivl - b[1].ivl).slice(0, 8).map(([u]) => u);
+  if (!uids.length) { location.hash = 'review'; return; }
+  cleanup = renderPlayer(view, {
+    title: 'Повторение', steps: buildReview(COURSE, uids, s.cards, seeded(Date.now())), kind: 'review', nodeId: null, ci: COURSE.ci,
+    onExit: () => { location.hash = 'review'; }, onDone: () => { location.hash = 'path'; }
+  });
+}
+
+// ---------- шпаргалка ----------
+function renderCheats(view) {
+  const s = S(), pool = coursePool(COURSE);
+  const opened = new Set(pathState(COURSE, s.done).filter(n => n.state !== 'locked').map(n => n.unit));
+  view.innerHTML = `<section class="band">
+    <h1>Шпаргалка</h1>
+    <p class="lead">Все команды курса. Точки показывают, насколько прочно команда держится в памяти. Закрытые разделы откроются по мере прохождения.</p>
+    <input id="ch-q" type="search" placeholder="Поиск: join, индекс, дата…" aria-label="Поиск по шпаргалке">
+    <div id="ch-list"></div></section>`;
+  const draw = () => {
+    const q = $('#ch-q', view).value.trim().toLowerCase();
+    $('#ch-list', view).innerHTML = COURSE.units.map((u, ui) => {
+      const items = pool.filter(p => p.unit === ui && (!q || (p.a + ' ' + p.q + ' ' + (p.h || '')).toLowerCase().includes(q)));
+      if (!items.length) return '';
+      const open = opened.has(ui);
+      return `<div class="cheat-unit ${open ? '' : 'locked'}" style="--uc:${UNIT_COLORS[ui % UNIT_COLORS.length]}"><h2>${ui + 1}. ${esc(u.title)} ${open ? '' : icon('lock')}</h2>
+        <div class="cheat-grid">${items.map(p => {
+          const st = G.strength(s.cards[p.uid]);
+          return `<div class="cheat"><code>${esc(p.a)}</code><div>${esc(p.q)}</div><div class="small muted">${esc(p.h || '')}</div>
+            <span class="dots" title="Прочность памяти ${st} из 4">${[1, 2, 3, 4].map(i => `<i class="${i <= st ? 'on' : ''}"></i>`).join('')}</span></div>`;
+        }).join('')}</div></div>`;
+    }).join('') || '<p class="muted">Ничего не нашлось.</p>';
+  };
+  $('#ch-q', view).oninput = draw;
+  draw();
+}
+
+// ---------- курсы ----------
+function renderCourses(view) {
+  const done = Object.keys(S().done).filter(k => k.endsWith('-chest')).length;
+  view.innerHTML = `<section class="band">
+    <h1>Курсы</h1><p class="lead">Учим компьютерные технологии как иностранный язык: команды — это слова, запросы — предложения.</p>
+    <div class="courses">
+      <a class="course-card on" href="#path"><div class="cc-ic">${icon('db')}</div><div><h2>PostgreSQL</h2><p>${esc(COURSE.about)}</p>
+        <span class="small">${COURSE.units.length} разделов · пройдено ${done}</span></div></a>
+      ${SOON.map(c => `<div class="course-card soon"><div class="cc-ic">${icon('lock')}</div><div><h2>${esc(c.title)}</h2><p>${esc(c.about)}</p><span class="small">Скоро</span></div></div>`).join('')}
+    </div></section>`;
+}
+
+// ---------- профиль ----------
+function renderProfile(view) {
+  const s = S(), lv = G.levelInfo(s.xp), rank = G.rankFor(lv.level), st = s.stats;
+  const acc = st.answers ? Math.round((st.correct / st.answers) * 100) : 0;
+  view.innerHTML = `<section class="band">
+    <div class="prof-head">${bit('happy', 110)}<div>
+      <label class="name-l">Имя <input id="pf-name" value="${esc(s.name)}" maxlength="40"></label>
+      <div class="lead">Уровень ${lv.level} · ${esc(rank.title)} · ${s.xp} XP</div>
+      <span class="bar"><i style="width:${lv.pct}%"></i></span></div></div>
+    <div class="stats-grid">
+      ${[['Уроков', st.lessons], ['Без ошибок', st.perfect], ['Проверок разделов', st.bosses], ['SQL-заданий решено', st.queries], ['Точность', acc + '%'], ['Лучшее комбо', st.bestCombo], ['Рекорд стрика', s.bestStreak], ['Команд в памяти', Object.keys(s.cards).length]]
+        .map(([t, v]) => `<div class="stat"><b>${v}</b><span>${t}</span></div>`).join('')}
+    </div>
+    <h2>Достижения</h2>
+    <div class="badges">${G.BADGES.map(b => `<div class="badge ${s.badges[b.id] ? 'got' : ''}">${icon('trophy')}<b>${esc(b.title)}</b><span>${esc(b.about)}</span></div>`).join('')}</div>
+    <h2>Звания</h2>
+    <ol class="ranks">${G.RANKS.map((r, i) => `<li class="${i === rank.index ? 'cur' : i < rank.index ? 'past' : ''}"><b>${esc(r.title)}</b><span>с уровня ${r.from}</span></li>`).join('')}</ol>
+    <h2>Настройки</h2>
+    <div class="settings card">
+      <div><b>Цель на день</b><div class="seg" id="pf-goal">${[[10, 'Лёгкая'], [20, 'Обычная'], [30, 'Серьёзная'], [50, 'Интенсив']].map(([g, t]) => `<button class="${s.goal === g ? 'on' : ''}" data-g="${g}">${t}<small>${g} XP</small></button>`).join('')}</div></div>
+      <div class="row gap between"><b>Звуки</b><button class="btn ghost small" id="pf-mute">${icon(s.mute ? 'mute' : 'sound')} ${s.mute ? 'Выключены' : 'Включены'}</button></div>
+      <div class="row gap between"><b>Начать заново</b><button class="btn ghost danger small" id="pf-reset">Сбросить прогресс</button></div>
+    </div></section>`;
+  $('#pf-name', view).onchange = e => { s.name = e.target.value.trim() || 'Ученик'; store.save(); toast('Имя сохранено'); };
+  $$('#pf-goal button', view).forEach(b => b.onclick = () => { s.goal = Number(b.dataset.g); store.save(); route(); });
+  $('#pf-mute', view).onclick = () => { s.mute = !s.mute; store.save(); route(); };
+  $('#pf-reset', view).onclick = () => modal(`<h2>Сбросить весь прогресс?</h2><p>Опыт, стрик, пройденные уроки и достижения пропадут. Это нельзя отменить.</p>
+    <div class="row gap"><button class="btn danger" id="pf-yes">Да, сбросить</button><button class="btn ghost" data-close>Отмена</button></div>`);
+  document.addEventListener('click', function yes(e) {
+    if (e.target.closest('#pf-yes')) { store.reset(); document.removeEventListener('click', yes); $('.modal-wrap')?.remove(); location.hash = 'path'; route(); }
+  });
+}
+
+shell();
+window.addEventListener('hashchange', route);
+route();

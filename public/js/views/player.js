@@ -1,0 +1,341 @@
+// Экран урока: одно упражнение за другим, проверка, обратная связь от Бита, итоги.
+// Ошибочные упражнения с командами возвращаются в конец урока (один раз), как в языковых приложениях.
+import { esc, md, icon, $, $$, resultTable, plural, confetti } from '../ui.js';
+import { bit, say } from '../mascot.js';
+import { isCorrect, normalize, exerciseItems, shuffle } from '../lesson.js';
+import { openDb, runSql, checkQuery } from '../pg.js';
+import { DEMO_TABLES } from '../data/pg-demo.js';
+import { store } from '../store.js';
+import * as G from '../game.js';
+import { sfx } from '../sfx.js';
+
+const TITLES = {
+  learn: 'Новая команда', choose: 'Выбери команду', meaning: 'Что делает эта команда?', build: 'Собери команду',
+  type: 'Напиши команду', match: 'Соедини пары', query: 'Запрос к настоящей базе', output: 'Что вернёт запрос?',
+  bug: 'Найди баг', order: 'Расставь по порядку', choice: 'Вопрос на понимание'
+};
+
+// opts: { title, steps, kind: 'lesson'|'boss'|'review', nodeId, ci, onDone(result) }
+export function renderPlayer(root, opts) {
+  const S = store.state;
+  const queue = opts.steps.map(s => ({ ...s }));
+  let pos = 0, total = queue.length;
+  const res = { kind: opts.kind, mistakes: 0, answers: 0, correct: 0, queries: 0, combo: 0, bestCombo: 0 };
+  const startedAt = Date.now();
+  let cur = null; // { ex, answer, ready, check }
+  let phase = 'answer';
+
+  root.innerHTML = `<div class="player">
+    <div class="pl-top">
+      <button class="icon-btn" id="pl-exit" aria-label="Выйти из урока">${icon('x')}</button>
+      <div class="pl-bar"><i id="pl-progress"></i></div>
+      <div class="pl-combo" id="pl-combo" hidden>${icon('flame')}<b>0</b></div>
+    </div>
+    <div class="pl-body" id="pl-body"></div>
+    <div class="pl-foot" id="pl-foot"></div>
+  </div>`;
+  const body = $('#pl-body', root), foot = $('#pl-foot', root);
+
+  $('#pl-exit', root).onclick = () => {
+    if (pos === 0 || confirmExit()) opts.onExit?.();
+  };
+  function confirmExit() {
+    const box = $('#pl-confirm', root);
+    if (box) return true;
+    foot.insertAdjacentHTML('afterbegin', `<div id="pl-confirm" class="pl-confirm">Прогресс урока пропадёт. Нажми ✕ ещё раз, чтобы выйти.</div>`);
+    setTimeout(() => $('#pl-confirm', root)?.remove(), 3000);
+    return false;
+  }
+
+  const onKey = e => {
+    if (!root.isConnected) return document.removeEventListener('keydown', onKey);
+    if (e.key === 'Enter' && !e.shiftKey && !(e.target.tagName === 'TEXTAREA' && phase === 'answer' && cur?.ex.type === 'query')) {
+      const btn = $('#pl-go', root);
+      if (btn && !btn.disabled) { e.preventDefault(); btn.click(); }
+      return;
+    }
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { const btn = $('#pl-go', root); if (btn && !btn.disabled) btn.click(); return; }
+    if (phase === 'answer' && /^[1-9]$/.test(e.key) && e.target.tagName !== 'TEXTAREA' && e.target.tagName !== 'INPUT') {
+      const opt = $$('.opt', body)[Number(e.key) - 1];
+      opt?.click();
+    }
+  };
+  document.addEventListener('keydown', onKey);
+
+  function progress() {
+    $('#pl-progress', root).style.width = `${Math.round((pos / total) * 100)}%`;
+    const c = $('#pl-combo', root);
+    c.hidden = res.combo < 3;
+    c.querySelector('b').textContent = res.combo;
+  }
+
+  function next() {
+    progress();
+    if (pos >= queue.length) return finish();
+    phase = 'answer';
+    const ex = queue[pos];
+    cur = { ex, answer: null };
+    body.innerHTML = `<div class="pl-ex pl-${ex.type}">
+      <div class="pl-head">${bit(ex.type === 'learn' ? 'wow' : ex.type === 'query' ? 'think' : 'calm', 76)}
+        <div class="bubble"><div class="pl-kind">${ex.retry ? 'Работа над ошибками · ' : ''}${TITLES[ex.type]}</div><div class="pl-q">${prompt(ex)}</div></div></div>
+      <div class="pl-area" id="pl-area"></div></div>`;
+    RENDER[ex.type](ex, $('#pl-area', body));
+    footer();
+  }
+
+  function prompt(ex) {
+    switch (ex.type) {
+      case 'learn': return esc(ex.item.q);
+      case 'choose': case 'type': case 'build': return esc(ex.item.q);
+      case 'meaning': return 'Выбери, что делает команда ниже.';
+      case 'match': return 'Нажми на команду, а потом на то, что она делает.';
+      case 'query': return md(ex.task);
+      case 'output': return 'Посмотри на запрос и выбери, что ответит Postgres.';
+      case 'bug': return md(ex.q);
+      case 'order': return md(ex.q);
+      case 'choice': return md(ex.q);
+    }
+    return '';
+  }
+
+  function footer(state = 'answer', info = {}) {
+    if (state === 'answer') {
+      const learn = cur.ex.type === 'learn';
+      foot.className = 'pl-foot';
+      foot.innerHTML = `<div class="pl-foot-in">
+        ${cur.ex.type === 'type' || cur.ex.type === 'build' ? `<button class="btn ghost" id="pl-skip">Не знаю</button>` : '<span></span>'}
+        <button class="btn big" id="pl-go" ${learn || cur.ex.type === 'match' ? '' : 'disabled'}>${learn ? 'Понятно' : 'Проверить'}</button></div>`;
+      if (cur.ex.type === 'match') $('#pl-go', root).hidden = true;
+      $('#pl-go', root).onclick = learn ? () => { pos++; next(); } : () => check();
+      $('#pl-skip', root)?.addEventListener('click', () => check(true));
+      return;
+    }
+    const ok = state === 'ok';
+    foot.className = 'pl-foot ' + (ok ? 'is-ok' : 'is-bad');
+    foot.innerHTML = `<div class="pl-foot-in">
+      <div class="pl-fb">${bit(ok ? 'happy' : 'oops', 64)}<div><div class="pl-fb-t">${esc(info.line)}</div>${info.html || ''}</div></div>
+      <button class="btn big ${ok ? 'good' : 'bad'}" id="pl-go">Дальше</button></div>`;
+    $('#pl-go', root).onclick = () => { pos++; next(); };
+    $('#pl-go', root).focus({ preventScroll: true });
+  }
+
+  const ready = v => { cur.answer = v; const b = $('#pl-go', root); if (b) b.disabled = v === null || v === '' || (Array.isArray(v) && !v.length); };
+
+  // ---------- проверка ----------
+  async function check(skip = false) {
+    if (phase !== 'answer') return;
+    const ex = cur.ex;
+    let ok = false, extra = '';
+    if (skip) ok = false;
+    else if (ex.type === 'query') {
+      phase = 'checking';
+      $('#pl-go', root).disabled = true;
+      $('#pl-go', root).textContent = 'Проверяю…';
+      const r = await judgeQuery(ex, cur.answer);
+      ok = r.ok; extra = r.html;
+    } else ok = judge(ex, cur.answer);
+    phase = 'feedback';
+    res.answers++;
+    if (ok) { res.correct++; res.combo++; res.bestCombo = Math.max(res.bestCombo, res.combo); if (ex.type === 'query') res.queries++; sfx('ok'); }
+    else { res.mistakes++; res.combo = 0; sfx('bad'); }
+    for (const it of exerciseItems(ex)) G.practiced(S, it.uid, ok);
+    // ошибку в команде — повторить в конце урока (один раз)
+    if (!ok && ex.item && !ex.retry) { queue.push({ ...ex, retry: true, options: ex.options && shuffle(ex.options), tiles: ex.tiles && shuffle(ex.tiles) }); total++; }
+    lockArea(ex, ok);
+    const line = ok ? (res.combo >= 5 && res.combo % 5 === 0 ? say('combo', res.combo) : say('right')) : say('wrong');
+    footer(ok ? 'ok' : 'bad', { line, html: explain(ex, ok) + extra });
+    progress();
+  }
+
+  function judge(ex, a) {
+    switch (ex.type) {
+      case 'choose': return a === ex.item.a;
+      case 'meaning': return a === ex.item.q;
+      case 'build': return isCorrect(a.join(' '), ex.item, opts.ci);
+      case 'type': return isCorrect(a, ex.item, opts.ci);
+      case 'output': case 'choice': return a === ex.a;
+      case 'bug': return a === ex.bad;
+      case 'order': return a.every((v, i) => v === i) && a.length === ex.parts.length;
+      case 'match': return a === true;
+    }
+    return false;
+  }
+
+  function explain(ex, ok) {
+    const it = ex.item;
+    if (ex.type === 'match') return ok ? '' : '<div class="pl-ans">Пары собраны, но с ошибками. Эти команды ещё встретятся в повторении.</div>';
+    if (it) {
+      const shown = ex.type === 'meaning' ? `<code class="pl-code-inline">${esc(it.a)}</code> — ${esc(it.q.toLowerCase())}` : `<code class="pl-code-inline">${esc(it.a)}</code>`;
+      return `${ok && ex.type !== 'type' && ex.type !== 'build' ? '' : `<div class="pl-ans">${ok ? 'Ответ' : 'Правильно'}: ${shown}</div>`}<div class="pl-h">${esc(it.h || '')}</div>`;
+    }
+    if (ex.type === 'query') return '';
+    if (ex.type === 'order') return `${ok ? '' : `<pre class="pl-pre">${esc(ex.parts.join('\n'))}</pre>`}<div class="pl-h">${md(ex.h || '')}</div>`;
+    if (ex.type === 'bug') return `<div class="pl-h">${ok ? '' : `Баг в строке ${ex.bad + 1}. `}${md(ex.h || '')}</div>`;
+    return `${ok ? '' : `<div class="pl-ans">Правильно: <b>${esc(ex.a)}</b></div>`}<div class="pl-h">${md(ex.h || '')}</div>`;
+  }
+
+  async function judgeQuery(ex, sql) {
+    try {
+      const db = await openDb();
+      const r = await checkQuery(db, ex, sql);
+      let html = '';
+      if (!r.ok) {
+        html = `<details class="pl-more" open><summary>Сравнить с эталоном</summary>
+          <div class="cmp"><div><div class="small muted">Твой результат</div>${resultTable(r.mine, 8)}</div>
+          ${r.ref ? `<div><div class="small muted">Ожидалось</div>${resultTable(r.ref, 8)}</div>` : ''}</div>
+          <div class="small muted">Один из верных запросов:</div><pre class="pl-pre">${esc(ex.sol)}</pre></details>`;
+      } else html = `<div class="small muted">Строк в ответе: ${r.mine.rows.length}. Postgres всё откатил — база снова как новая.</div>`;
+      return { ok: r.ok, html };
+    } catch {
+      // Postgres не загрузился (нет сети): сверяем текст запроса с эталоном
+      const ok = normalize(sql) === normalize(ex.sol);
+      return { ok, html: `<div class="small muted">Postgres не загрузился, сверил текст запроса.</div>${ok ? '' : `<pre class="pl-pre">${esc(ex.sol)}</pre>`}` };
+    }
+  }
+
+  function lockArea(ex, ok) {
+    const area = $('#pl-area', body);
+    area.classList.add('locked');
+    $$('button, textarea', area).forEach(b => { if (!b.closest('.pl-run')) b.disabled = true; });
+    const a = cur.answer;
+    if (['choose', 'meaning', 'output', 'choice'].includes(ex.type)) {
+      const right = ex.type === 'choose' ? ex.item.a : ex.type === 'meaning' ? ex.item.q : ex.a;
+      $$('.opt', area).forEach(o => { if (o.dataset.v === right) o.classList.add('right'); else if (o.dataset.v === a) o.classList.add('wrong'); });
+    }
+    if (ex.type === 'bug') $$('.bug-line', area).forEach((o, i) => { if (i === ex.bad) o.classList.add('right'); else if (i === a) o.classList.add('wrong'); });
+    if (ex.type === 'type' || ex.type === 'build' || ex.type === 'order') area.classList.add(ok ? 'is-ok' : 'is-bad');
+  }
+
+  // ---------- упражнения ----------
+  const options = (area, list, mono, valueOf = v => v) => {
+    area.innerHTML = `<div class="opts">${list.map((o, i) => `<button class="opt ${mono ? 'mono' : ''}" data-v="${esc(valueOf(o))}"><kbd>${i + 1}</kbd><span>${esc(o)}</span></button>`).join('')}</div>`;
+    $$('.opt', area).forEach(b => b.onclick = () => {
+      if (phase !== 'answer') return;
+      $$('.opt', area).forEach(x => x.classList.toggle('sel', x === b));
+      ready(b.dataset.v); sfx('tap');
+    });
+  };
+
+  function tilesUI(area, tiles, label, multiline = false, map = ids => ids) {
+    // tiles: [{ id, text }]; ответ — массив id в порядке выбора
+    const chosen = [];
+    area.innerHTML = `<div class="tray ${multiline ? 'tray-lines' : ''}" id="tray" aria-label="${label}"></div><div class="bank" id="bank"></div>`;
+    const tray = $('#tray', area), bank = $('#bank', area);
+    const draw = () => {
+      tray.innerHTML = chosen.length ? chosen.map(id => `<button class="tile mono" data-id="${id}">${esc(tiles.find(t => t.id === id).text)}</button>`).join('') : '<span class="tray-ph">Нажимай на плитки внизу</span>';
+      bank.innerHTML = tiles.map(t => `<button class="tile mono ${chosen.includes(t.id) ? 'used' : ''}" data-id="${t.id}" ${chosen.includes(t.id) ? 'disabled' : ''}>${esc(t.text)}</button>`).join('');
+      $$('.tile', tray).forEach(b => b.onclick = () => { if (phase !== 'answer') return; chosen.splice(chosen.indexOf(Number(b.dataset.id)), 1); draw(); sfx('tap'); });
+      $$('.tile', bank).forEach(b => b.onclick = () => { if (phase !== 'answer') return; chosen.push(Number(b.dataset.id)); draw(); sfx('tap'); });
+      ready(chosen.length ? map([...chosen]) : null);
+    };
+    draw();
+    return chosen;
+  }
+
+  const RENDER = {
+    learn(ex, area) {
+      area.innerHTML = `<div class="learn-card"><pre class="code-big">${esc(ex.item.a)}</pre><p>${esc(ex.item.h || '')}</p>
+        ${ex.item.alt?.length ? `<p class="small muted">Так тоже можно: ${ex.item.alt.map(a => `<code>${esc(a)}</code>`).join(', ')}</p>` : ''}</div>`;
+    },
+    choose(ex, area) { options(area, ex.options, true); },
+    meaning(ex, area) { area.innerHTML = `<pre class="code-big">${esc(ex.item.a)}</pre><div id="o"></div>`; options($('#o', area), ex.options, false); },
+    type(ex, area) {
+      area.innerHTML = `<label class="sr" for="pl-in">Твой ответ</label>
+        <textarea id="pl-in" class="code-in" rows="2" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Пиши команду здесь"></textarea>
+        <div class="small muted">Регистр ключевых слов и точка с запятой в конце не важны. Enter — проверить.</div>`;
+      const inp = $('#pl-in', area);
+      inp.oninput = () => ready(inp.value.trim() || null);
+      setTimeout(() => inp.focus(), 30);
+    },
+    build(ex, area) {
+      const tiles = ex.tiles.map((text, id) => ({ id, text }));
+      tilesUI(area, tiles, 'Собранная команда', false, ids => ids.map(id => tiles[id].text));
+    },
+    order(ex, area) {
+      const tiles = ex.tiles.map(t => ({ id: t.i, text: t.p }));
+      tilesUI(area, tiles, 'Порядок строк', true);
+    },
+    match(ex, area) {
+      const byId = Object.fromEntries(ex.items.map(i => [i.uid, i]));
+      area.innerHTML = `<div class="match"><div class="mcol">${ex.left.map(id => `<button class="mbtn mono" data-id="${id}" data-side="l">${esc(byId[id].a)}</button>`).join('')}</div>
+        <div class="mcol">${ex.right.map(id => `<button class="mbtn" data-id="${id}" data-side="r">${esc(byId[id].q)}</button>`).join('')}</div></div>`;
+      let sel = null, done = 0, missed = false;
+      $$('.mbtn', area).forEach(b => b.onclick = () => {
+        if (phase !== 'answer' || b.classList.contains('right')) return;
+        if (!sel || sel.dataset.side === b.dataset.side) { $$('.mbtn.sel', area).forEach(x => x.classList.remove('sel')); sel = b; b.classList.add('sel'); sfx('tap'); return; }
+        if (sel.dataset.id === b.dataset.id) {
+          sel.classList.remove('sel'); sel.classList.add('right'); b.classList.add('right'); sel.disabled = b.disabled = true; done++; sfx('tap');
+          if (done === ex.items.length) { cur.answer = !missed; phase = 'answer'; check(); }
+        } else {
+          missed = true; const s2 = sel; s2.classList.add('wrong'); b.classList.add('wrong'); sfx('bad');
+          setTimeout(() => { s2.classList.remove('wrong', 'sel'); b.classList.remove('wrong'); }, 500);
+        }
+        sel = null;
+      });
+    },
+    output(ex, area) { area.innerHTML = `<pre class="code-big">${esc(ex.code)}</pre><div id="o"></div>`; options($('#o', area), ex.options, true); },
+    choice(ex, area) { options(area, ex.options, false); },
+    bug(ex, area) {
+      area.innerHTML = `<div class="bug">${ex.lines.map((l, i) => `<button class="bug-line mono" data-i="${i}"><span class="ln">${i + 1}</span><span>${esc(l)}</span></button>`).join('')}</div><div class="small muted">Нажми на строку, в которой ошибка.</div>`;
+      $$('.bug-line', area).forEach(b => b.onclick = () => { if (phase !== 'answer') return; $$('.bug-line', area).forEach(x => x.classList.toggle('sel', x === b)); ready(Number(b.dataset.i)); sfx('tap'); });
+    },
+    query(ex, area) {
+      area.innerHTML = `<div class="schema">${DEMO_TABLES.map(t => `<button class="chip" data-t="${t.name}" title="${esc(t.cols.join(', '))}"><b>${t.name}</b> <span>${t.cols.join(', ')}</span></button>`).join('')}</div>
+        <label class="sr" for="pl-sql">SQL-запрос</label>
+        <textarea id="pl-sql" class="code-in" rows="4" spellcheck="false" autocapitalize="off" placeholder="SELECT ..."></textarea>
+        <div class="row gap pl-run"><button class="btn ghost small" id="pl-run">${icon('run')} Выполнить</button><span class="small muted" id="pl-db">Ctrl+Enter — проверить</span></div>
+        <div id="pl-out"></div><p class="small muted">${esc(say('query'))}</p>`;
+      const inp = $('#pl-sql', area);
+      inp.oninput = () => ready(inp.value.trim() || null);
+      $$('.chip', area).forEach(c => c.onclick = () => { inp.setRangeText(c.dataset.t + ' ', inp.selectionStart, inp.selectionEnd, 'end'); inp.focus(); ready(inp.value.trim() || null); });
+      $('#pl-run', area).onclick = async () => {
+        const out = $('#pl-out', area);
+        out.innerHTML = '<div class="small muted">Выполняю…</div>';
+        try { const db = await openDb(); out.innerHTML = resultTable(await runSql(db, inp.value, ex.check), 20); }
+        catch { out.innerHTML = '<div class="sql-error">Postgres не загрузился. Проверь интернет и обнови страницу.</div>'; }
+      };
+      const st = $('#pl-db', area);
+      openDb().then(() => { st.textContent = 'Postgres готов · Ctrl+Enter — проверить'; }).catch(() => { st.textContent = 'Postgres не загрузился: проверю по тексту запроса'; });
+      setTimeout(() => inp.focus(), 30);
+    }
+  };
+
+  // ---------- итоги ----------
+  function finish() {
+    document.removeEventListener('keydown', onKey);
+    const out = G.finishSession(S, opts.nodeId, res);
+    store.save();
+    sfx('done');
+    if (out.perfect || out.level) confetti();
+    const secs = Math.round((Date.now() - startedAt) / 1000);
+    const acc = res.answers ? Math.round((res.correct / res.answers) * 100) : 100;
+    const ch = G.charge(S);
+    body.innerHTML = `<div class="finish">
+      ${bit(out.perfect ? 'wow' : 'happy', 150)}
+      <h1>${out.perfect ? 'Идеально!' : opts.kind === 'review' ? 'Повторение готово' : 'Урок пройден!'}</h1>
+      <p class="lead">${esc(out.perfect ? say('perfect') : say('done'))}</p>
+      <div class="fin-stats">
+        <div class="fs xp"><b>+${out.xp}</b><span>опыта</span></div>
+        <div class="fs acc"><b>${acc}%</b><span>точность</span></div>
+        <div class="fs time"><b>${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}</b><span>время</span></div>
+        <div class="fs streak"><b>${S.streak}</b><span>${plural(S.streak, 'день', 'дня', 'дней')} подряд</span></div>
+      </div>
+      <div class="battery-line">${batteryHtml(ch)}<span>${esc(ch.title)}${ch.left ? ` · до цели ${ch.left} XP` : ''}</span></div>
+      ${out.streak?.used ? `<p class="notice">${icon('snow')} Заморозка спасла стрик за ${out.streak.used} ${plural(out.streak.used, 'день', 'дня', 'дней')}.</p>` : ''}
+      ${out.level ? `<p class="notice">${icon('star')} Новый уровень ${out.level}: ${esc(G.rankFor(out.level).title)}</p>` : ''}
+      ${out.badges.map(b => `<p class="notice">${icon('trophy')} Достижение: <b>${esc(b.title)}</b></p>`).join('')}
+    </div>`;
+    foot.className = 'pl-foot';
+    foot.innerHTML = `<div class="pl-foot-in"><span></span><button class="btn big" id="pl-go">Продолжить</button></div>`;
+    $('#pl-go', root).onclick = () => opts.onDone?.(out);
+    $('#pl-go', root).focus();
+    $('#pl-progress', root).style.width = '100%';
+  }
+
+  next();
+  return () => document.removeEventListener('keydown', onKey);
+}
+
+export function batteryHtml(ch) {
+  return `<span class="battery ${ch.state}" role="img" aria-label="Заряд ${ch.pct}%">${Array.from({ length: G.CELLS }, (_, i) => `<i class="${i < ch.cells ? 'on' : ''}"></i>`).join('')}</span>`;
+}
