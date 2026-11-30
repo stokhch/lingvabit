@@ -3,7 +3,7 @@ import { store } from './store.js';
 import { esc, md, $, $$, icon, modal, plural, toast, confetti } from './ui.js';
 import { bit } from './mascot.js';
 import * as G from './game.js';
-import { COURSE, SOON } from './data/postgres.js';
+import { COURSES, SOON, courseById, courseOfUid } from './data/courses.js';
 import { pathState, findNode, buildLesson, buildBoss, buildReview, coursePool, lessonCount, seeded } from './lesson.js';
 import { renderPlayer, batteryHtml } from './views/player.js';
 import { renderSandbox } from './views/sandbox.js';
@@ -11,6 +11,10 @@ import { sfx } from './sfx.js';
 
 store.load();
 const S = () => store.state;
+const C = () => courseById(S().course);
+// Карточки повторения только текущей тропы
+const ofHere = uid => courseOfUid(uid)?.id === C().id;
+const dueHere = () => G.dueCards(S()).filter(ofHere);
 const app = $('#app');
 const UNIT_COLORS = ['#0f8f7a', '#4f86f7', '#e0742b', '#8b5cf6', '#d6457a', '#2f9e44', '#c08a00', '#0b7fa6', '#b4532a', '#5a67d8', '#127a5e'];
 let cleanup = null;
@@ -20,7 +24,7 @@ const NAV = [['path', 'Учиться', 'map'], ['review', 'Повторение
 function shell() {
   app.innerHTML = `<header class="top">
       <a class="logo" href="#path">${bit('calm', 40)}<span>Лингвабит</span></a>
-      <a class="course-chip" href="#courses" title="Сменить курс">${icon('db')} PostgreSQL</a>
+      <a class="course-chip" href="#courses" title="Сменить тропу" id="course-chip"></a>
       <div class="top-stats" id="top-stats"></div>
     </header>
     <nav class="nav" id="nav">${NAV.map(([id, t, ic]) => `<a href="#${id}" data-nav="${id}">${icon(ic)}<span>${t}</span><b class="nav-badge" data-badge="${id}" hidden></b></a>`).join('')}</nav>
@@ -29,12 +33,13 @@ function shell() {
 
 function topStats() {
   const s = S(), ch = G.charge(s), lv = G.levelInfo(s.xp), streak = G.liveStreak(s);
+  $('#course-chip').innerHTML = `${icon('db')} ${esc(C().short)}`;
   $('#top-stats').innerHTML = `
     <span class="ts streak ${streak ? '' : 'off'}" title="Дней подряд">${icon('flame')}<b>${streak}</b></span>
     <span class="ts freeze" title="Заморозки стрика" ${s.freezes ? '' : 'hidden'}>${icon('snow')}<b>${s.freezes}</b></span>
     <span class="ts xp" title="Уровень ${lv.level}, ${s.xp} XP">${icon('bolt')}<b>${s.xp}</b></span>
     <span class="ts" title="${esc(ch.title)}: ${ch.xp} из ${ch.goal} XP">${batteryHtml(ch)}</span>`;
-  const due = G.dueCards(s).length;
+  const due = dueHere().length;
   const b = $('[data-badge=review]');
   b.hidden = !due; b.textContent = due;
 }
@@ -55,9 +60,9 @@ function route() {
 
 // ---------- тропа ----------
 function renderPath(view) {
-  const s = S(), nodes = pathState(COURSE, s.done), ch = G.charge(s), due = G.dueCards(s).length;
+  const s = S(), nodes = pathState(C(), s.done), ch = G.charge(s), due = dueHere().length;
   const cur = nodes.find(n => n.state === 'current');
-  const units = COURSE.units.map((u, ui) => {
+  const units = C().units.map((u, ui) => {
     const un = nodes.filter(n => n.unit === ui);
     const doneN = un.filter(n => n.state === 'done').length;
     const locked = un.every(n => n.state === 'locked');
@@ -83,7 +88,7 @@ function renderPath(view) {
   view.innerHTML = `<div class="home">
     <div class="home-main">
       <div class="course-hero">
-        <div><h1>PostgreSQL с нуля</h1><p class="lead">${esc(COURSE.about)} Все задания выполняются на настоящем Postgres прямо в браузере.</p>
+        <div><h1>${esc(C().hero || C().title)}</h1><p class="lead">${esc(C().about)} Все задания выполняются на настоящем Postgres прямо в браузере.</p>
         ${cur ? `<a class="btn big" href="#lesson-${cur.id}" ${cur.kind === 'chest' ? `data-node="${cur.id}"` : ''}>${icon('play')} ${s.stats.lessons ? 'Продолжить' : 'Начать первый урок'}</a>` : '<p><b>Курс пройден целиком!</b></p>'}</div>
         ${bit(ch.mood, 150, 'hero-bit')}
       </div>
@@ -108,11 +113,13 @@ function renderPath(view) {
         <span class="bar"><i style="width:${lv.pct}%"></i></span>
         <div class="small muted">До уровня ${lv.level + 1}: ${lv.left} XP${rank.next ? ` · следующее звание «${esc(rank.next.title)}» на уровне ${rank.next.from}` : ''}</div>
       </div>
+      ${C().id === 'pg' ? `<button class="card other-path" data-course="ora"><b>${icon('map')} Знаете Oracle?</b><span class="small muted">Есть отдельная тропа: Postgres через отличия от Oracle, без азов.</span></button>` : `<button class="card other-path" data-course="pg"><b>${icon('map')} Курс с нуля</b><span class="small muted">Перейти на тропу «PostgreSQL с нуля».</span></button>`}
       <a class="card" href="#sandbox"><b>${icon('term')} Песочница</b><span class="small muted">Свободные запросы к базе кофейни.</span></a>
     </aside></div>`;
   $$('[data-theory]', view).forEach(b => b.onclick = () => showTheory(Number(b.dataset.theory)));
+  $$('[data-course]', view).forEach(b => b.onclick = () => switchCourse(b.dataset.course));
   $$('[data-node]', view).forEach(b => b.onclick = e => {
-    const node = findNode(COURSE, b.dataset.node);
+    const node = findNode(C(), b.dataset.node);
     if (node.kind === 'chest') { e.preventDefault(); return openChestUI(node, view); }
     location.hash = 'lesson-' + node.id;
   });
@@ -121,7 +128,7 @@ function renderPath(view) {
 }
 
 function showTheory(ui) {
-  const u = COURSE.units[ui];
+  const u = C().units[ui];
   modal(`<div class="theory" style="--uc:${UNIT_COLORS[ui % UNIT_COLORS.length]}"><div class="row gap">${bit('think', 64)}<div><div class="unit-n">Раздел ${ui + 1}</div><h2>${esc(u.title)}</h2></div></div>
     ${u.theory.map(p => `<p>${md(p)}</p>`).join('')}
     <h3>Команды раздела</h3><ul class="cheat-mini">${u.items.map(i => `<li><code>${esc(i.a)}</code><span>${esc(i.q)}</span></li>`).join('')}</ul>
@@ -140,14 +147,15 @@ function openChestUI(node, view) {
 
 // ---------- урок ----------
 function startLesson(view, id) {
-  const node = findNode(COURSE, id);
-  const st = pathState(COURSE, S().done).find(n => n.id === id);
+  if (!findNode(C(), id)) { const other = COURSES.find(c => findNode(c, id)); if (other) { S().course = other.id; store.save(); topStats(); } }
+  const node = findNode(C(), id);
+  const st = pathState(C(), S().done).find(n => n.id === id);
   if (!node || node.kind === 'chest' || st.state === 'locked') { location.hash = 'path'; return; }
   const rng = seeded(Date.now());
-  const steps = node.kind === 'boss' ? buildBoss(COURSE, node.unit, rng) : buildLesson(COURSE, node.unit, node.k, rng);
-  const u = COURSE.units[node.unit];
+  const steps = node.kind === 'boss' ? buildBoss(C(), node.unit, rng) : buildLesson(C(), node.unit, node.k, rng);
+  const u = C().units[node.unit];
   cleanup = renderPlayer(view, {
-    title: u.title, steps, kind: node.kind, nodeId: node.id, ci: COURSE.ci,
+    title: u.title, steps, kind: node.kind, nodeId: node.id, ci: C().ci,
     onExit: () => { location.hash = 'path'; },
     onDone: () => { location.hash = 'path'; }
   });
@@ -155,7 +163,7 @@ function startLesson(view, id) {
 }
 
 function renderReviewIntro(view) {
-  const s = S(), due = G.dueCards(s), known = Object.keys(s.cards).length;
+  const s = S(), due = dueHere(), known = Object.keys(s.cards).filter(ofHere).length;
   view.innerHTML = `<section class="band narrow center">
     ${bit(due.length ? 'think' : 'happy', 140)}
     <h1>Повторение</h1>
@@ -169,19 +177,19 @@ function renderReviewIntro(view) {
 
 function startReview(view) {
   const s = S();
-  let uids = G.dueCards(s).slice(0, 12);
-  if (!uids.length) uids = Object.entries(s.cards).sort((a, b) => a[1].ivl - b[1].ivl).slice(0, 8).map(([u]) => u);
+  let uids = dueHere().slice(0, 12);
+  if (!uids.length) uids = Object.entries(s.cards).filter(([uid]) => ofHere(uid)).sort((a, b) => a[1].ivl - b[1].ivl).slice(0, 8).map(([u]) => u);
   if (!uids.length) { location.hash = 'review'; return; }
   cleanup = renderPlayer(view, {
-    title: 'Повторение', steps: buildReview(COURSE, uids, s.cards, seeded(Date.now())), kind: 'review', nodeId: null, ci: COURSE.ci,
+    title: 'Повторение', steps: buildReview(C(), uids, s.cards, seeded(Date.now())), kind: 'review', nodeId: null, ci: C().ci,
     onExit: () => { location.hash = 'review'; }, onDone: () => { location.hash = 'path'; }
   });
 }
 
 // ---------- шпаргалка ----------
 function renderCheats(view) {
-  const s = S(), pool = coursePool(COURSE);
-  const opened = new Set(pathState(COURSE, s.done).filter(n => n.state !== 'locked').map(n => n.unit));
+  const s = S(), pool = coursePool(C());
+  const opened = new Set(pathState(C(), s.done).filter(n => n.state !== 'locked').map(n => n.unit));
   view.innerHTML = `<section class="band">
     <h1>Шпаргалка</h1>
     <p class="lead">Все команды курса. Точки показывают, насколько прочно команда держится в памяти. Закрытые разделы откроются по мере прохождения.</p>
@@ -189,7 +197,7 @@ function renderCheats(view) {
     <div id="ch-list"></div></section>`;
   const draw = () => {
     const q = $('#ch-q', view).value.trim().toLowerCase();
-    $('#ch-list', view).innerHTML = COURSE.units.map((u, ui) => {
+    $('#ch-list', view).innerHTML = C().units.map((u, ui) => {
       const items = pool.filter(p => p.unit === ui && (!q || (p.a + ' ' + p.q + ' ' + (p.h || '')).toLowerCase().includes(q)));
       if (!items.length) return '';
       const open = opened.has(ui);
@@ -206,15 +214,24 @@ function renderCheats(view) {
 }
 
 // ---------- курсы ----------
+function switchCourse(id) {
+  S().course = courseById(id).id; store.save();
+  if (location.hash === '#path' || !location.hash) route(); else location.hash = 'path';
+}
+
 function renderCourses(view) {
-  const done = Object.keys(S().done).filter(k => k.endsWith('-chest')).length;
+  const s = S();
   view.innerHTML = `<section class="band">
-    <h1>Курсы</h1><p class="lead">Учим компьютерные технологии как иностранный язык: команды — это слова, запросы — предложения.</p>
+    <h1>Тропы</h1><p class="lead">Учим компьютерные технологии как иностранный язык: команды — это слова, запросы — предложения. Опыт, стрик и достижения общие, прогресс у каждой тропы свой.</p>
     <div class="courses">
-      <a class="course-card on" href="#path"><div class="cc-ic">${icon('db')}</div><div><h2>PostgreSQL</h2><p>${esc(COURSE.about)}</p>
-        <span class="small">${COURSE.units.length} разделов · пройдено ${done}</span></div></a>
+      ${COURSES.map(c => {
+        const chests = c.units.filter(u => s.done[u.id + '-chest']).length;
+        return `<button class="course-card ${c.id === C().id ? 'on' : ''}" data-course="${c.id}"><div class="cc-ic">${icon(c.id === 'pg' ? 'db' : 'map')}</div><div><h2>${esc(c.hero || c.title)}</h2><p>${esc(c.about)}</p>
+          <span class="small">${c.units.length} ${plural(c.units.length, 'раздел', 'раздела', 'разделов')} · пройдено ${chests}${c.id === C().id ? ' · сейчас здесь' : ''}</span></div></button>`;
+      }).join('')}
       ${SOON.map(c => `<div class="course-card soon"><div class="cc-ic">${icon('lock')}</div><div><h2>${esc(c.title)}</h2><p>${esc(c.about)}</p><span class="small">Скоро</span></div></div>`).join('')}
     </div></section>`;
+  $$('[data-course]', view).forEach(b => b.onclick = () => switchCourse(b.dataset.course));
 }
 
 // ---------- профиль ----------

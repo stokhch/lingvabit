@@ -2,20 +2,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PGlite } from '@electric-sql/pglite';
-import { COURSE } from '../public/js/data/postgres.js';
+import { COURSES } from '../public/js/data/courses.js';
 import { openDb, runSql, checkQuery, cell } from '../public/js/pg.js';
 
 const db = await openDb(PGlite);
 
-for (const u of COURSE.units) {
-  test(`раздел «${u.title}»: запросы items выполняются`, async () => {
+for (const C of COURSES) for (const u of C.units) {
+  test(`${C.id}: раздел «${u.title}»: запросы items выполняются`, async () => {
     for (const it of u.items) {
       if (it.norun) continue;
       const r = await runSql(db, it.a);
       assert.ok(r.ok, `${it.a}\n→ ${r.error}`);
     }
   });
-  test(`раздел «${u.title}»: задания корректны`, async () => {
+  test(`${C.id}: раздел «${u.title}»: задания корректны`, async () => {
     for (const t of u.tasks) {
       if (t.type === 'query') {
         const r = await checkQuery(db, t, t.sol);
@@ -35,8 +35,10 @@ for (const u of COURSE.units) {
   });
 }
 
-test('у каждого раздела достаточно материала', () => {
-  for (const u of COURSE.units) {
+test('у каждого раздела достаточно материала, id разделов не повторяются', () => {
+  const ids = COURSES.flatMap(c => c.units.map(u => u.id));
+  assert.equal(new Set(ids).size, ids.length);
+  for (const u of COURSES.flatMap(c => c.units)) {
     assert.ok(u.items.length >= 8, u.id);
     assert.ok(u.tasks.length >= 4, u.id);
     assert.ok(u.theory.length >= 2, u.id);
@@ -52,7 +54,7 @@ test('после задания с UPDATE база не меняется', async
 });
 
 test('неверный запрос не засчитывается, верный в другой записи — засчитывается', async () => {
-  const t = COURSE.units.find(u => u.id === 'where').tasks[0];
+  const t = COURSES[0].units.find(u => u.id === 'where').tasks[0];
   assert.equal((await checkQuery(db, t, "SELECT * FROM customers WHERE city = 'Москва'")).ok, false);
   assert.equal((await checkQuery(db, t, "select * from customers where city in ('Казань');")).ok, true);
   const bad = await checkQuery(db, t, 'SELECT * FROM customer');

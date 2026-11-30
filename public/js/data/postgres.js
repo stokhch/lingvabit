@@ -11,7 +11,8 @@
 export const COURSE = {
   id: 'pg',
   title: 'PostgreSQL',
-  short: 'PG',
+  short: 'PostgreSQL',
+  hero: 'PostgreSQL с нуля',
   ci: true, // регистр ключевых слов не важен
   about: 'Самая любимая открытая СУБД: от первого SELECT до JOIN, оконных функций, JSONB и транзакций.',
   units: [

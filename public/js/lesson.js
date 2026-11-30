@@ -61,7 +61,7 @@ export function normalize(s, ci = true) {
   return parts.map((p, i) => {
     if (i % 2) return p;
     let t = p.replace(/[“”«»]/g, '"').replace(/\s+/g, ' ');
-    t = t.replace(/\s*([,()=<>+*\/|:\-@])\s*/g, '$1');
+    t = t.replace(/\s*([,;()=<>+*\/|:\-@])\s*/g, '$1');
     return ci ? t.toLowerCase() : t;
   }).join('').trim();
 }

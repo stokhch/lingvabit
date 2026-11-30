@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { COURSE } from '../public/js/data/postgres.js';
+import { COURSES } from '../public/js/data/courses.js';
+const COURSE = COURSES[0];
 import { buildLesson, buildBoss, buildReview, pathState, pathNodes, normalize, isCorrect, tokenize, seeded, lessonCount, coursePool } from '../public/js/lesson.js';
 
 test('нормализация: регистр, пробелы и ; не важны, текст в кавычках — важен', () => {
@@ -18,7 +19,7 @@ test('плитки: строки в кавычках не режутся', () =>
 
 test('каждый урок каждого раздела собирается, сборка из плиток решаема', () => {
   const rng = seeded(42);
-  COURSE.units.forEach((u, ui) => {
+  for (const COURSE of COURSES) COURSE.units.forEach((u, ui) => {
     for (let k = 0; k < lessonCount(u); k++) {
       const steps = buildLesson(COURSE, ui, k, rng);
       assert.ok(steps.length >= 6, `${u.id}-${k}: ${steps.length}`);
@@ -35,7 +36,7 @@ test('каждый урок каждого раздела собирается, 
 });
 
 test('все особые задания раздела попадают в уроки', () => {
-  COURSE.units.forEach((u, ui) => {
+  for (const COURSE of COURSES) COURSE.units.forEach((u, ui) => {
     const seen = new Set();
     for (let k = 0; k < lessonCount(u); k++) buildLesson(COURSE, ui, k, seeded(k + 1)).filter(s => s.special).forEach(s => seen.add(s.q || s.task || s.code));
     assert.equal(seen.size, u.tasks.length, u.id);

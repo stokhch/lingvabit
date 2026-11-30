@@ -119,7 +119,8 @@ export const BADGES = [
   { id: 'review20', title: 'Память как у сервера', about: '20 ответов в повторении', test: s => s.stats.reviews >= 20 },
   { id: 'sandbox', title: 'Исследователь', about: 'Выполнить 5 запросов в песочнице', test: s => s.stats.sandbox >= 5 },
   { id: 'half', title: 'Половина пути', about: 'Открыть 6 сундуков', test: s => Object.keys(s.done).filter(k => k.endsWith('-chest')).length >= 6 },
-  { id: 'course', title: 'Магистр PostgreSQL', about: 'Пройти весь курс PostgreSQL', test: s => Object.keys(s.done).filter(k => k.endsWith('-chest')).length >= 11 }
+  { id: 'course', title: 'Магистр PostgreSQL', about: 'Пройти весь курс PostgreSQL', test: s => Object.keys(s.done).filter(k => k.endsWith('-chest') && !k.startsWith('o-')).length >= 11 },
+  { id: 'oracle', title: 'Переехал с Oracle', about: 'Пройти тропу для знатоков Oracle', test: s => Object.keys(s.done).filter(k => k.endsWith('-chest') && k.startsWith('o-')).length >= 6 }
 ];
 // Новые достижения (и сразу отмечает их в состоянии)
 export function checkBadges(s, now = Date.now()) {
