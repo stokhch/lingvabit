@@ -30,10 +30,21 @@ npm test           # 38 тестов, включая прогон каждого
 
 Прогресс пока хранится в браузере (`localStorage`). Аккаунты, рейтинг недели, друзей и дуэли можно перенести из Лингвы.
 
+## Публикация на Render (бесплатно)
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/stokhch/lingvabit)
+
+1. Зарегистрируйтесь на [render.com](https://render.com) через GitHub и нажмите кнопку **Deploy to Render** выше (или **New → Blueprint** и выберите репозиторий `lingvabit`). Render прочитает `render.yaml`.
+2. Нажмите **Apply / Deploy Blueprint**. Внешняя база не нужна: прогресс хранится в браузере ученика, а Postgres для заданий запускается прямо в браузере.
+3. Через 2–3 минуты сайт откроется по адресу вида `https://lingvabit-xxxx.onrender.com`.
+
+Дальше каждый коммит в `main` выкатывается автоматически. На бесплатном тарифе сервис засыпает после 15 минут без посетителей, и первое открытие занимает 30–60 секунд.
+
 ## Устройство
 
 ```
-server.js                     статика + /vendor/pglite/ (Postgres для браузера)
+server.js                     статика + /vendor/pglite/ (Postgres для браузера) + /api/health
+render.yaml                   настройка деплоя на Render (Blueprint)
 public/index.html             оболочка
 public/css/app.css            стили
 public/js/app.js              маршруты (#path, #review, #sandbox, #cheats, #profile, #courses, #lesson-…), тропа, шпаргалка, профиль

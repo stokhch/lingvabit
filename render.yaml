@@ -1,0 +1,16 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+# Бесплатный веб-сервис, автодеплой при каждом коммите в main.
+# База данных не нужна: прогресс хранится в браузере, а Postgres для заданий работает в браузере (PGlite).
+services:
+  - type: web
+    name: lingvabit
+    runtime: node
+    plan: free
+    branch: main
+    autoDeploy: true
+    buildCommand: npm install --omit=dev
+    startCommand: node server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"

@@ -1,5 +1,6 @@
 // Лингвабит — простой сервер без внешних зависимостей (Node.js 18+).
 // Раздаёт ./public и Postgres для браузера (PGlite) из node_modules по адресу /vendor/pglite/.
+//   GET /api/health — проверка для Render.
 // Прогресс пока хранится в браузере ученика; аккаунты и рейтинг можно перенести из Лингвы.
 import http from 'node:http';
 import fs from 'node:fs';
@@ -23,6 +24,7 @@ export function resolveFile(urlPath) {
 }
 
 const server = http.createServer((req, res) => {
+  if (req.url === '/api/health') { res.writeHead(200, { 'content-type': 'application/json' }); return res.end('{"ok":true}'); }
   const file = resolveFile(req.url);
   if (!file || !fs.existsSync(file) || !fs.statSync(file).isFile()) { res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' }); return res.end('Не найдено'); }
   const ext = path.extname(file);
