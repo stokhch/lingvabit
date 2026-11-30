@@ -1,5 +1,5 @@
 // Прогресс ученика хранится в браузере (localStorage, а если он недоступен — в памяти).
-const KEY = 'lingvait.v1';
+const KEY = 'lingvabit.v1';
 const mem = {};
 const ls = {
   get(k) { try { return localStorage.getItem(k); } catch { return mem[k] ?? null; } },

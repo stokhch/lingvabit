@@ -19,7 +19,7 @@ const NAV = [['path', 'Учиться', 'map'], ['review', 'Повторение
 
 function shell() {
   app.innerHTML = `<header class="top">
-      <a class="logo" href="#path">${bit('calm', 40)}<span>Лингвайт</span></a>
+      <a class="logo" href="#path">${bit('calm', 40)}<span>Лингвабит</span></a>
       <a class="course-chip" href="#courses" title="Сменить курс">${icon('db')} PostgreSQL</a>
       <div class="top-stats" id="top-stats"></div>
     </header>

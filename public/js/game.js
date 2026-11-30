@@ -19,7 +19,7 @@ export function levelInfo(xp) {
   return { level, from, to, pct: Math.round(((xp - from) / (to - from)) * 100), left: to - xp };
 }
 
-// Звания — лестница айтишника (придуманы для Лингвайта)
+// Звания — лестница айтишника (придуманы для Лингвабита)
 export const RANKS = [
   { from: 1, title: 'Стажёр' },
   { from: 2, title: 'Практикант' },

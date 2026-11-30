@@ -1,4 +1,4 @@
-// Лингвайт — простой сервер без внешних зависимостей (Node.js 18+).
+// Лингвабит — простой сервер без внешних зависимостей (Node.js 18+).
 // Раздаёт ./public и Postgres для браузера (PGlite) из node_modules по адресу /vendor/pglite/.
 // Прогресс пока хранится в браузере ученика; аккаунты и рейтинг можно перенести из Лингвы.
 import http from 'node:http';
@@ -30,4 +30,4 @@ const server = http.createServer((req, res) => {
   fs.createReadStream(file).pipe(res);
 });
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) server.listen(PORT, () => console.log(`Лингвайт: http://localhost:${PORT}`));
+if (process.argv[1] === fileURLToPath(import.meta.url)) server.listen(PORT, () => console.log(`Лингвабит: http://localhost:${PORT}`));
