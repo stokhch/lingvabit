@@ -48,6 +48,16 @@ test('у каждого раздела достаточно материала, 
   }
 });
 
+test('у каждой тропы есть история: рассказ, лента событий и корректная викторина', async () => {
+  const { HISTORY } = await import('../public/js/data/history.js');
+  for (const C of COURSES) {
+    const h = HISTORY[C.id];
+    assert.ok(h, 'нет истории для ' + C.id);
+    assert.ok(h.intro.length >= 2 && h.events.length >= 6 && h.quiz.length >= 5, C.id);
+    for (const q of h.quiz) assert.ok(q.no.length >= 3 && !q.no.includes(q.a) && new Set(q.no).size === q.no.length, q.q);
+  }
+});
+
 test('после задания с UPDATE база не меняется', async () => {
   await runSql(db, "UPDATE products SET price = 1");
   const r = await runSql(db, 'SELECT min(price) FROM products');

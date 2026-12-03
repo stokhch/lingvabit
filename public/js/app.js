@@ -4,7 +4,8 @@ import { esc, md, $, $$, icon, modal, plural, toast, confetti } from './ui.js';
 import { bit } from './mascot.js';
 import * as G from './game.js';
 import { COURSES, SOON, courseById, courseOfUid } from './data/courses.js';
-import { pathState, findNode, buildLesson, buildBoss, buildReview, coursePool, lessonCount, seeded } from './lesson.js';
+import { HISTORY } from './data/history.js';
+import { pathState, findNode, buildLesson, buildBoss, buildReview, coursePool, lessonCount, seeded, taskExercise, shuffle } from './lesson.js';
 import { renderPlayer, batteryHtml } from './views/player.js';
 import { renderSandbox } from './views/sandbox.js';
 import { sfx } from './sfx.js';
@@ -20,7 +21,7 @@ const UNIT_COLORS = ['#0f8f7a', '#4f86f7', '#e0742b', '#8b5cf6', '#d6457a', '#2f
 let cleanup = null;
 
 // Короткое приглашение на другую тропу (карточка на главной)
-const PITCH = { pg: 'Основы PostgreSQL с самого начала.', ora: 'Знаете Oracle? Postgres через отличия, без азов.', git: 'Коммиты, ветки, GitHub и pull request.' };
+const PITCH = { pg: 'Основы PostgreSQL с самого начала.', ora: 'Знаете Oracle? Postgres через отличия, без азов.', git: 'Коммиты, ветки, GitHub и pull request.', pve: 'Свои ВМ и контейнеры, бэкапы и кластер.' };
 
 const NAV = [['path', 'Учиться', 'map'], ['review', 'Повторение', 'repeat'], ['sandbox', 'Песочница', 'term'], ['cheats', 'Шпаргалка', 'book'], ['profile', 'Профиль', 'user']];
 
@@ -52,13 +53,14 @@ function route() {
   cleanup?.(); cleanup = null;
   const h = decodeURIComponent(location.hash.slice(1)) || 'path';
   const view = $('#view');
-  document.body.classList.toggle('in-lesson', h.startsWith('lesson-') || h === 'review-go');
+  document.body.classList.toggle('in-lesson', h.startsWith('lesson-') || h === 'review-go' || h === 'history-quiz');
   $$('[data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === h || (h === 'path' && a.dataset.nav === 'path')));
   topStats();
   window.scrollTo(0, 0);
   if (h.startsWith('lesson-')) return startLesson(view, h.slice(7));
   if (h === 'review-go') return startReview(view);
-  ({ path: renderPath, courses: renderCourses, review: renderReviewIntro, sandbox: renderSandbox, cheats: renderCheats, profile: renderProfile }[h] || renderPath)(view);
+  if (h === 'history-quiz') return startHistoryQuiz(view);
+  ({ path: renderPath, courses: renderCourses, review: renderReviewIntro, sandbox: renderSandbox, cheats: renderCheats, profile: renderProfile, history: renderHistory }[h] || renderPath)(view);
 }
 
 // ---------- тропа ----------
@@ -92,7 +94,8 @@ function renderPath(view) {
     <div class="home-main">
       <div class="course-hero">
         <div><h1>${esc(C().hero || C().title)}</h1><p class="lead">${esc(C().about)}${C().sql === false ? '' : ' Все задания выполняются на настоящем Postgres прямо в браузере.'}</p>
-        ${cur ? `<a class="btn big" href="#lesson-${cur.id}" ${cur.kind === 'chest' ? `data-node="${cur.id}"` : ''}>${icon('play')} ${s.stats.lessons ? 'Продолжить' : 'Начать первый урок'}</a>` : '<p><b>Курс пройден целиком!</b></p>'}</div>
+        ${cur ? `<a class="btn big" href="#lesson-${cur.id}" ${cur.kind === 'chest' ? `data-node="${cur.id}"` : ''}>${icon('play')} ${s.stats.lessons ? 'Продолжить' : 'Начать первый урок'}</a>` : '<p><b>Курс пройден целиком!</b></p>'}
+        ${HISTORY[C().id] ? `<a class="btn ghost-light small hero-hist" href="#history">${icon('scroll')} История ${esc(C().short)}</a>` : ''}</div>
         ${bit(ch.mood, 150, 'hero-bit')}
       </div>
       ${units}
@@ -186,6 +189,33 @@ function startReview(view) {
   cleanup = renderPlayer(view, {
     title: 'Повторение', steps: buildReview(C(), uids, s.cards, seeded(Date.now())), kind: 'review', nodeId: null, ci: C().ci, sql: C().sql,
     onExit: () => { location.hash = 'review'; }, onDone: () => { location.hash = 'path'; }
+  });
+}
+
+// ---------- история технологии ----------
+function renderHistory(view) {
+  const c = C(), hs = HISTORY[c.id], s = S();
+  if (!hs) { location.hash = 'path'; return; }
+  const passed = s.done[c.id + '-history'];
+  view.innerHTML = `<section class="band narrow history">
+    <div class="hist-head">${bit('think', 110)}<div><div class="unit-n">${esc(c.hero || c.title)} · история</div><h1>${esc(hs.title)}</h1></div></div>
+    ${hs.intro.map(p => `<p class="hist-p">${esc(p)}</p>`).join('')}
+    <ol class="timeline">${hs.events.map(e => `<li><b>${esc(e.y)}</b><span>${esc(e.t)}</span></li>`).join('')}</ol>
+    <div class="card hist-quiz"><div class="row gap">${bit(passed ? 'happy' : 'wow', 64)}<div><b>Проверь себя: ${hs.quiz.length} ${plural(hs.quiz.length, 'вопрос', 'вопроса', 'вопросов')} по истории</b>
+      <div class="small muted">${passed ? 'Уже пройдено. Можно ещё раз — за повтор половина опыта.' : 'За викторину — опыт, как за урок, и достижение «Знаток истории».'}</div></div></div>
+      <a class="btn" href="#history-quiz">${icon('play')} ${passed ? 'Пройти ещё раз' : 'Начать викторину'}</a></div>
+    <p><a href="#path">← К тропе</a></p>
+  </section>`;
+}
+
+function startHistoryQuiz(view) {
+  const c = C(), hs = HISTORY[c.id];
+  if (!hs) { location.hash = 'path'; return; }
+  const rng = seeded(Date.now());
+  const steps = shuffle(hs.quiz.map(q => taskExercise({ type: 'choice', ...q }, -1, rng)), rng);
+  cleanup = renderPlayer(view, {
+    title: hs.title, steps, kind: 'lesson', nodeId: c.id + '-history', ci: c.ci, sql: c.sql,
+    onExit: () => { location.hash = 'history'; }, onDone: () => { location.hash = 'history'; }
   });
 }
 

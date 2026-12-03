@@ -90,6 +90,15 @@ body.in-lesson .top,body.in-lesson .nav{display:none}
 .bit-card>.row{flex-wrap:nowrap;align-items:flex-start}.bit-card .bit{flex:none}
 .course-hero{display:flex;align-items:center;gap:20px;justify-content:space-between;background:var(--brand);color:#fff;border-radius:24px;padding:24px 28px;margin-bottom:22px;overflow:hidden}
 .course-hero .lead{color:#e6fff8}.course-hero .btn{background:#fff;color:var(--brand-dark);box-shadow:0 4px 0 #bde9df}
+.course-hero>div:first-child{display:grid;justify-items:start;gap:4px}
+.hero-hist{margin-top:10px}
+.history .hist-head{display:flex;gap:16px;align-items:center;margin-bottom:10px}
+.hist-p{font-size:17px;max-width:66ch}
+.timeline{list-style:none;padding:0;margin:22px 0;border-left:3px solid var(--brand);display:grid;gap:14px}
+.timeline li{position:relative;padding-left:22px;display:grid;gap:2px}
+.timeline li::before{content:"";position:absolute;left:-9px;top:6px;width:15px;height:15px;border-radius:50%;background:var(--card);border:3px solid var(--brand)}
+.timeline b{font-size:20px;font-weight:900;color:var(--brand-ink)}
+.hist-quiz{display:grid;gap:12px;margin:18px 0}
 .hero-bit{flex:none;filter:drop-shadow(0 8px 0 rgba(0,0,0,.12))}
 .unit{margin-bottom:26px}
 .unit-head{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--uc);color:#fff;border-radius:18px;padding:16px 20px;box-shadow:0 4px 0 color-mix(in srgb,var(--uc) 70%,#000)}

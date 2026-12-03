@@ -3,8 +3,9 @@
 import { COURSE, SOON } from './postgres.js';
 import { ORACLE_COURSE } from './oracle.js';
 import { GIT_COURSE } from './git.js';
+import { PROXMOX_COURSE } from './proxmox.js';
 
-export const COURSES = [COURSE, ORACLE_COURSE, GIT_COURSE];
+export const COURSES = [COURSE, ORACLE_COURSE, GIT_COURSE, PROXMOX_COURSE];
 export { SOON };
 export const courseById = id => COURSES.find(c => c.id === id) || COURSES[0];
 // Курс, к которому относится карточка повторения (uid вида «unitId:index»)
