@@ -12,6 +12,7 @@ export const COURSE = {
   id: 'pg',
   title: 'PostgreSQL',
   short: 'PostgreSQL',
+  icon: 'db',
   hero: 'PostgreSQL с нуля',
   ci: true, // регистр ключевых слов не важен
   about: 'Самая любимая открытая СУБД: от первого SELECT до JOIN, оконных функций, JSONB и транзакций.',
@@ -341,7 +342,6 @@ export const COURSE = {
 // Будущие курсы: показываются на витрине как «скоро».
 export const SOON = [
   { id: 'linux', title: 'Терминал Linux', about: 'Команды, файлы, права и конвейеры' },
-  { id: 'git', title: 'Git', about: 'Коммиты, ветки и командная работа' },
   { id: 'python', title: 'Python', about: 'Переменные, условия, циклы и функции' },
   { id: 'web', title: 'HTML и CSS', about: 'Как устроены веб-страницы' },
   { id: 'net', title: 'Сети и интернет', about: 'IP, DNS, HTTP и что происходит при открытии сайта' }

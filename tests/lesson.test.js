@@ -13,6 +13,13 @@ test('нормализация: регистр, пробелы и ; не важ�
   assert.ok(!isCorrect('SELECT title FROM products', { a: 'SELECT title, price FROM products;' }));
 });
 
+test('git: регистр важен, вид кавычек — нет', () => {
+  const it = { a: 'git commit -m "Первый коммит"' };
+  assert.ok(isCorrect("git commit -m 'Первый коммит'", it, false));
+  assert.ok(isCorrect('git  commit -m "Первый коммит"', it, false));
+  assert.ok(!isCorrect('git switch Main', { a: 'git switch main' }, false));
+});
+
 test('плитки: строки в кавычках не режутся', () => {
   assert.deepEqual(tokenize("SELECT title || ' — ' || category FROM products;"), ['SELECT', 'title', '||', "' — '", '||', 'category', 'FROM', 'products']);
 });

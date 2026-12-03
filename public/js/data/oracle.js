@@ -6,6 +6,7 @@ export const ORACLE_COURSE = {
   id: 'ora',
   title: 'Postgres для знатоков Oracle',
   short: 'Oracle → PG',
+  icon: 'map',
   hero: 'Postgres для знатоков Oracle',
   ci: true,
   about: 'Для тех, кто годами пишет на Oracle: что в Postgres так же, что иначе и где грабли. DUAL, NVL, DECODE, ROWNUM, (+), последовательности, MERGE, PL/SQL → PL/pgSQL, словарь данных.',

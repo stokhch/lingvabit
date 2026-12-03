@@ -10,7 +10,7 @@ const db = await openDb(PGlite);
 for (const C of COURSES) for (const u of C.units) {
   test(`${C.id}: раздел «${u.title}»: запросы items выполняются`, async () => {
     for (const it of u.items) {
-      if (it.norun) continue;
+      if (it.norun || C.sql === false) continue;
       const r = await runSql(db, it.a);
       assert.ok(r.ok, `${it.a}\n→ ${r.error}`);
     }
@@ -22,7 +22,8 @@ for (const C of COURSES) for (const u of C.units) {
         assert.ok(r.ok, `${t.sol}\n→ ${r.mine?.error || r.ref?.error}`);
         assert.ok(r.mine.rows.length > 0, `пустой результат: ${t.sol}`);
       }
-      if (t.type === 'output') {
+      if (t.type === 'output' && C.sql === false) assert.ok(t.no.length >= 2 && !t.no.includes(t.a));
+      if (t.type === 'output' && C.sql !== false) {
         const r = await runSql(db, t.code);
         assert.ok(r.ok, t.code + ' → ' + r.error);
         assert.equal(cell(r.rows[0][0]), t.a, t.code);

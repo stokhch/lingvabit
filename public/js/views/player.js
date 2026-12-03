@@ -77,7 +77,7 @@ export function renderPlayer(root, opts) {
     cur = { ex, answer: null };
     body.innerHTML = `<div class="pl-ex pl-${ex.type}">
       <div class="pl-head">${bit(ex.type === 'learn' ? 'wow' : ex.type === 'query' ? 'think' : 'calm', 76)}
-        <div class="bubble"><div class="pl-kind">${ex.retry ? 'Работа над ошибками · ' : ''}${TITLES[ex.type]}</div><div class="pl-q">${prompt(ex)}</div></div></div>
+        <div class="bubble"><div class="pl-kind">${ex.retry ? 'Работа над ошибками · ' : ''}${ex.type === 'output' && opts.sql === false ? 'Что это значит?' : TITLES[ex.type]}</div><div class="pl-q">${prompt(ex)}</div></div></div>
       <div class="pl-area" id="pl-area"></div></div>`;
     RENDER[ex.type](ex, $('#pl-area', body));
     footer();
@@ -90,7 +90,7 @@ export function renderPlayer(root, opts) {
       case 'meaning': return 'Выбери, что делает команда ниже.';
       case 'match': return 'Нажми на команду, а потом на то, что она делает.';
       case 'query': return md(ex.task);
-      case 'output': return 'Посмотри на запрос и выбери, что ответит Postgres.';
+      case 'output': return opts.sql === false ? 'Посмотри на команды и выбери, что получится.' : 'Посмотри на запрос и выбери, что ответит Postgres.';
       case 'bug': return md(ex.q);
       case 'order': return md(ex.q);
       case 'choice': return md(ex.q);
@@ -242,7 +242,7 @@ export function renderPlayer(root, opts) {
     type(ex, area) {
       area.innerHTML = `<label class="sr" for="pl-in">Твой ответ</label>
         <textarea id="pl-in" class="code-in" rows="2" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Пиши команду здесь"></textarea>
-        <div class="small muted">Регистр ключевых слов и точка с запятой в конце не важны. Enter — проверить.</div>`;
+        <div class="small muted">${opts.ci ? 'Регистр ключевых слов и точка с запятой в конце не важны' : 'Лишние пробелы не важны, кавычки можно любые'}. Enter — проверить.</div>`;
       const inp = $('#pl-in', area);
       inp.oninput = () => ready(inp.value.trim() || null);
       setTimeout(() => inp.focus(), 30);
@@ -273,7 +273,7 @@ export function renderPlayer(root, opts) {
         sel = null;
       });
     },
-    output(ex, area) { area.innerHTML = `<pre class="code-big">${esc(ex.code)}</pre><div id="o"></div>`; options($('#o', area), ex.options, true); },
+    output(ex, area) { area.innerHTML = `<pre class="code-big">${esc(ex.code)}</pre><div id="o"></div>`; options($('#o', area), ex.options, opts.sql !== false); },
     choice(ex, area) { options(area, ex.options, false); },
     bug(ex, area) {
       area.innerHTML = `<div class="bug">${ex.lines.map((l, i) => `<button class="bug-line mono" data-i="${i}"><span class="ln">${i + 1}</span><span>${esc(l)}</span></button>`).join('')}</div><div class="small muted">Нажми на строку, в которой ошибка.</div>`;

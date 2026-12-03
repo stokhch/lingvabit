@@ -57,7 +57,9 @@ export function findNode(course, id) { return pathNodes(course).find(n => n.id =
 // ---------- нормализация ответов ----------
 // Регистр ключевых слов (если ci), пробелы, точка с запятой в конце не важны. Текст в кавычках — важен.
 export function normalize(s, ci = true) {
-  const parts = String(s ?? '').trim().replace(/[\s;]+$/, '').split(/('(?:[^']|'')*')/);
+  let str = String(s ?? '').trim().replace(/[\s;]+$/, '');
+  if (!ci) str = str.replace(/'/g, '"'); // в командах терминала 'текст' и "текст" — одно и то же
+  const parts = str.split(/('(?:[^']|'')*')/);
   return parts.map((p, i) => {
     if (i % 2) return p;
     let t = p.replace(/[“”«»]/g, '"').replace(/\s+/g, ' ');
