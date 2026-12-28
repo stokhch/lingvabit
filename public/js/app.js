@@ -10,7 +10,7 @@ import { HISTORY } from './data/history.js';
 import { questFor } from './data/quests.js';
 import { renderBlitz } from './views/blitz.js';
 import { renderKidsMap, renderKidsLevel } from './views/kids.js';
-import { pathState, findNode, buildLesson, buildBoss, buildReview, coursePool, lessonCount, seeded, taskExercise, shuffle } from './lesson.js';
+import { pathState, findNode, buildLesson, buildBoss, buildReview, coursePool, lessonCount, seeded, taskExercise, shuffle, itemKind, cardNoun } from './lesson.js';
 import { renderPlayer, batteryHtml } from './views/player.js';
 import { renderSandbox } from './views/sandbox.js';
 import { renderGitSandbox, renderPveSandbox } from './views/sandboxes.js';
@@ -137,7 +137,7 @@ function renderPath(view) {
       </div>
       <a class="card review-card ${due ? 'hot' : ''}" href="#review">
         <b>${icon('repeat')} Повторение</b>
-        <span class="small">${due ? `${due} ${plural(due, 'команда ждёт', 'команды ждут', 'команд ждут')} повторения` : 'Сейчас повторять нечего. Команды появятся тут по интервалам.'}</span>
+        <span class="small">${due ? `${due} ${plural(due, ...cardNoun(C()))} ${due === 1 ? 'ждёт' : 'ждут'} повторения` : `Сейчас повторять нечего. ${cardNoun(C())[1][0].toUpperCase() + cardNoun(C())[1].slice(1)} появятся тут по интервалам.`}</span>
       </a>
       <div class="card">
         <div class="row gap between"><b>Уровень ${lv.level} · ${esc(rank.title)}</b><span class="small muted">${s.xp} XP</span></div>
@@ -164,7 +164,7 @@ function showTheory(ui) {
   const u = C().units[ui];
   modal(`<div class="theory" style="--uc:${UNIT_COLORS[ui % UNIT_COLORS.length]}"><div class="row gap">${bit('think', 64)}<div><div class="unit-n">Раздел ${ui + 1}</div><h2>${esc(u.title)}</h2></div></div>
     ${u.theory.map(p => `<p>${md(p)}</p>`).join('')}
-    <h3>Команды раздела</h3><ul class="cheat-mini">${u.items.map(i => `<li><code>${esc(i.a)}</code><span>${esc(i.q)}</span></li>`).join('')}</ul>
+    <h3>${{ команда: 'Команды раздела', слово: 'Слова раздела', карточка: 'Слова и команды раздела' }[cardNoun(C())[0]]}</h3><ul class="cheat-mini">${u.items.map(i => `<li>${itemKind(i) === 'code' ? `<code>${esc(i.a)}</code>` : `<b>${esc(i.a)}</b>`}<span>${esc(i.q)}</span></li>`).join('')}</ul>
     <button class="btn" data-close>Понятно</button></div>`, { cls: 'wide' });
 }
 
@@ -201,12 +201,13 @@ function startLesson(view, id) {
 
 function renderReviewIntro(view) {
   const s = S(), due = dueHere(), known = Object.keys(s.cards).filter(ofHere).length;
+  const NC = cardNoun(C())[1][0].toUpperCase() + cardNoun(C())[1].slice(1);
   view.innerHTML = `<section class="band narrow center">
     ${bit(due.length ? 'think' : 'happy', 140)}
     <h1>Повторение</h1>
-    <p class="lead">Команды возвращаются через растущие интервалы: через день, три, неделю, месяц. Так они переходят в долгую память.</p>
-    ${due.length ? `<p><b>${due.length} ${plural(due.length, 'команда', 'команды', 'команд')}</b> пора повторить.</p><a class="btn big" href="#review-go">${icon('repeat')} Повторить ${Math.min(due.length, 12)}</a>`
-      : `<p>${known ? `Все ${known} ${plural(known, 'команда', 'команды', 'команд')} пока свежи в памяти. Загляни завтра.` : 'Пройди первый урок, и команды начнут появляться здесь.'}</p>
+    <p class="lead">${NC} возвращаются через растущие интервалы: через день, три, неделю, месяц. Так они переходят в долгую память.</p>
+    ${due.length ? `<p><b>${due.length} ${plural(due.length, ...cardNoun(C()))}</b> пора повторить.</p><a class="btn big" href="#review-go">${icon('repeat')} Повторить ${Math.min(due.length, 12)}</a>`
+      : `<p>${known ? `Все ${known} ${plural(known, ...cardNoun(C()))} пока свежи в памяти. Загляни завтра.` : `Пройди первый урок, и ${cardNoun(C())[1]} начнут появляться здесь.`}</p>
       ${known ? '<button class="btn ghost" id="rv-any">Всё равно потренироваться</button>' : '<a class="btn" href="#path">К урокам</a>'}`}
   </section>`;
   $('#rv-any', view)?.addEventListener('click', () => { location.hash = 'review-go'; });
@@ -324,7 +325,7 @@ function renderCheats(view) {
   const opened = new Set(pathState(C(), s.done).filter(n => n.state !== 'locked').map(n => n.unit));
   view.innerHTML = `<section class="band">
     <h1>Шпаргалка</h1>
-    <p class="lead">Все команды курса. Точки показывают, насколько прочно команда держится в памяти. Закрытые разделы откроются по мере прохождения.</p>
+    <p class="lead">Все ${cardNoun(C())[1]} курса. Точки показывают, насколько прочно ты это помнишь. Закрытые разделы откроются по мере прохождения.</p>
     <input id="ch-q" type="search" placeholder="Поиск: join, индекс, дата…" aria-label="Поиск по шпаргалке">
     <div id="ch-list"></div></section>`;
   const draw = () => {
@@ -336,7 +337,7 @@ function renderCheats(view) {
       return `<div class="cheat-unit ${open ? '' : 'locked'}" style="--uc:${UNIT_COLORS[ui % UNIT_COLORS.length]}"><h2>${ui + 1}. ${esc(u.title)} ${open ? '' : icon('lock')}</h2>
         <div class="cheat-grid">${items.map(p => {
           const st = G.strength(s.cards[p.uid]);
-          return `<div class="cheat"><code>${esc(p.a)}</code><div>${esc(p.q)}</div><div class="small muted">${esc(p.h || '')}</div>
+          return `<div class="cheat">${itemKind(p) === 'code' ? `<code>${esc(p.a)}</code>` : `<b class="cheat-term">${esc(p.a)}</b>`}<div>${esc(p.q)}</div><div class="small muted">${esc(p.h || '')}</div>
             <span class="dots" title="Прочность памяти ${st} из 4">${[1, 2, 3, 4].map(i => `<i class="${i <= st ? 'on' : ''}"></i>`).join('')}</span></div>`;
         }).join('')}</div></div>`;
     }).join('') || '<p class="muted">Ничего не нашлось.</p>';

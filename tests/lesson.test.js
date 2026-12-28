@@ -67,3 +67,21 @@ test('повторение: свежие карточки — с вариант�
   assert.ok(['type', 'build'].includes(steps.find(s => s.item.uid === uids[0]).type));
   assert.equal(steps.find(s => s.item.uid === uids[1]).type, 'choose');
 });
+
+test('понятия, фразы и ответы не выдаются за команды', async () => {
+  const { itemKind, cardNoun, makeExercise, coursePool } = await import('../public/js/lesson.js');
+  const { COURSES } = await import('../public/js/data/courses.js');
+  assert.equal(itemKind({ a: 'робот' }), 'term');
+  assert.equal(itemKind({ a: 'переобучение (overfitting)' }), 'term');
+  assert.equal(itemKind({ a: 'Объясни проще' }), 'phrase');
+  assert.equal(itemKind({ a: 'pinMode(13, OUTPUT);' }), 'code');
+  assert.equal(itemKind({ a: 'git commit -m "Первый коммит"' }), 'code');
+  assert.equal(itemKind({ a: 'Arduino', kind: 'term' }), 'term');
+  const by = id => COURSES.find(c => c.id === id);
+  assert.deepEqual(cardNoun(by('py')), ['команда', 'команды', 'команд']);
+  assert.deepEqual(cardNoun(by('ai')), ['слово', 'слова', 'слов']);
+  assert.deepEqual(cardNoun(by('rb')), ['карточка', 'карточки', 'карточек']);
+  const pool = coursePool(by('ai')), ans = pool.find(p => p.kind === 'answer');
+  assert.ok(ans, 'в тропе ИИ есть карточки-ответы');
+  assert.equal(makeExercise('meaning', ans, { pool }, Math.random).type, 'choose');
+});

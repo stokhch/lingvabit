@@ -2,7 +2,7 @@
 // Ошибочные упражнения с командами возвращаются в конец урока (один раз), как в языковых приложениях.
 import { esc, md, icon, $, $$, resultTable, plural, confetti } from '../ui.js';
 import { bit, say, glitch } from '../mascot.js';
-import { isCorrect, normalize, exerciseItems, shuffle } from '../lesson.js';
+import { isCorrect, normalize, exerciseItems, shuffle, itemKind } from '../lesson.js';
 import { openDb, runSql, checkQuery } from '../pg.js';
 import { DEMO_TABLES } from '../data/pg-demo.js';
 import { store } from '../store.js';
@@ -14,6 +14,14 @@ const TITLES = {
   type: 'Напиши команду', match: 'Соедини пары', query: 'Запрос к настоящей базе', output: 'Что вернёт запрос?',
   bug: 'Найди баг', order: 'Расставь по порядку', choice: 'Вопрос на понимание'
 };
+// Для понятий, фраз и ответов — свои слова вместо «команды»
+const KIND_TITLES = {
+  term: { learn: 'Новое слово', choose: 'Выбери слово', meaning: 'Что это такое?', build: 'Собери слово', type: 'Напиши слово' },
+  phrase: { learn: 'Новая фраза', choose: 'Выбери фразу', meaning: 'Для чего эта фраза?', build: 'Собери фразу', type: 'Напиши фразу' },
+  answer: { learn: 'Запомни', choose: 'Выбери ответ', meaning: 'Выбери ответ', build: 'Собери ответ', type: 'Напиши ответ' }
+};
+const PLACEHOLDER = { code: 'Пиши команду здесь', term: 'Пиши слово здесь', phrase: 'Пиши фразу здесь', answer: 'Пиши ответ здесь' };
+const exTitle = ex => (ex.item && KIND_TITLES[itemKind(ex.item)]?.[ex.type]) || TITLES[ex.type];
 
 // opts: { title, steps, kind: 'lesson'|'boss'|'review', nodeId, ci, sql, onDone(result), onExit(), onRetry(),
 //         intro: { title, text } — сюжетная заставка перед уроком,
@@ -104,7 +112,7 @@ export function renderPlayer(root, opts) {
     cur = { ex, answer: null };
     body.innerHTML = `<div class="pl-ex pl-${ex.type}">
       <div class="pl-head">${bit(ex.type === 'learn' ? 'wow' : ex.type === 'query' ? 'think' : 'calm', 76)}
-        <div class="bubble"><div class="pl-kind">${ex.retry ? 'Работа над ошибками · ' : ''}${ex.type === 'output' && opts.sql === false ? 'Что это значит?' : TITLES[ex.type]}</div><div class="pl-q">${prompt(ex)}</div></div></div>
+        <div class="bubble"><div class="pl-kind">${ex.retry ? 'Работа над ошибками · ' : ''}${ex.type === 'output' && opts.sql === false ? 'Что это значит?' : exTitle(ex)}</div><div class="pl-q">${prompt(ex)}</div></div></div>
       <div class="pl-area" id="pl-area"></div></div>`;
     RENDER[ex.type](ex, $('#pl-area', body));
     footer();
@@ -114,8 +122,13 @@ export function renderPlayer(root, opts) {
     switch (ex.type) {
       case 'learn': return esc(ex.item.q);
       case 'choose': case 'type': case 'build': return esc(ex.item.q);
-      case 'meaning': return 'Выбери, что делает команда ниже.';
-      case 'match': return 'Нажми на команду, а потом на то, что она делает.';
+      case 'meaning': {
+        const k = itemKind(ex.item);
+        if (k === 'term') return `Что такое «${esc(ex.item.a)}»?`;
+        if (k === 'phrase') return `Зачем писать ИИ такую фразу: «${esc(ex.item.a)}»`;
+        return 'Выбери, что делает команда ниже.';
+      }
+      case 'match': return ex.items.every(i => itemKind(i) === 'code') ? 'Нажми на команду, а потом на то, что она делает.' : ex.items.every(i => itemKind(i) !== 'code') ? 'Нажми на слово, а потом на его объяснение.' : 'Нажми на карточку слева, а потом на её объяснение справа.';
       case 'query': return md(ex.task);
       case 'output': return ex.q ? md(ex.q) : opts.sql === false ? 'Посмотри на команды и выбери, что получится.' : 'Посмотри на запрос и выбери, что ответит Postgres.';
       case 'bug': return md(ex.q);
@@ -192,8 +205,8 @@ export function renderPlayer(root, opts) {
     switch (ex.type) {
       case 'choose': return a === ex.item.a;
       case 'meaning': return a === ex.item.q;
-      case 'build': return isCorrect(a.join(' '), ex.item, opts.ci);
-      case 'type': return isCorrect(a, ex.item, opts.ci);
+      case 'build': return isCorrect(a.join(' '), ex.item, opts.ci || itemKind(ex.item) !== 'code');
+      case 'type': return isCorrect(a, ex.item, opts.ci || itemKind(ex.item) !== 'code');
       case 'output': case 'choice': return a === ex.a;
       case 'bug': return a === ex.bad;
       case 'order': return a.length === ex.parts.length && a.every((v, i) => ex.parts[v] === ex.parts[i]); // одинаковые плитки (например, две «}») взаимозаменяемы
@@ -204,7 +217,7 @@ export function renderPlayer(root, opts) {
 
   function explain(ex, ok) {
     const it = ex.item;
-    if (ex.type === 'match') return ok ? '' : '<div class="pl-ans">Пары собраны, но с ошибками. Эти команды ещё встретятся в повторении.</div>';
+    if (ex.type === 'match') return ok ? '' : '<div class="pl-ans">Пары собраны, но с ошибками. Эти карточки ещё встретятся в повторении.</div>';
     if (it) {
       const shown = ex.type === 'meaning' ? `<code class="pl-code-inline">${esc(it.a)}</code> — ${esc(it.q.toLowerCase())}` : `<code class="pl-code-inline">${esc(it.a)}</code>`;
       return `${ok && ex.type !== 'type' && ex.type !== 'build' ? '' : `<div class="pl-ans">${ok ? 'Ответ' : 'Правильно'}: ${shown}</div>`}<div class="pl-h">${esc(it.h || '')}</div>`;
@@ -257,14 +270,14 @@ export function renderPlayer(root, opts) {
     });
   };
 
-  function tilesUI(area, tiles, label, multiline = false, map = ids => ids) {
+  function tilesUI(area, tiles, label, multiline = false, map = ids => ids, mono = true) {
     // tiles: [{ id, text }]; ответ — массив id в порядке выбора
     const chosen = [];
     area.innerHTML = `<div class="tray ${multiline ? 'tray-lines' : ''}" id="tray" aria-label="${label}"></div><div class="bank" id="bank"></div>`;
     const tray = $('#tray', area), bank = $('#bank', area);
     const draw = () => {
-      tray.innerHTML = chosen.length ? chosen.map(id => `<button class="tile mono" data-id="${id}">${esc(tiles.find(t => t.id === id).text)}</button>`).join('') : '<span class="tray-ph">Нажимай на плитки внизу</span>';
-      bank.innerHTML = tiles.map(t => `<button class="tile mono ${chosen.includes(t.id) ? 'used' : ''}" data-id="${t.id}" ${chosen.includes(t.id) ? 'disabled' : ''}>${esc(t.text)}</button>`).join('');
+      tray.innerHTML = chosen.length ? chosen.map(id => `<button class="tile ${mono ? 'mono' : ''}" data-id="${id}">${esc(tiles.find(t => t.id === id).text)}</button>`).join('') : '<span class="tray-ph">Нажимай на плитки внизу</span>';
+      bank.innerHTML = tiles.map(t => `<button class="tile ${mono ? 'mono' : ''} ${chosen.includes(t.id) ? 'used' : ''}" data-id="${t.id}" ${chosen.includes(t.id) ? 'disabled' : ''}>${esc(t.text)}</button>`).join('');
       $$('.tile', tray).forEach(b => b.onclick = () => { if (phase !== 'answer') return; chosen.splice(chosen.indexOf(Number(b.dataset.id)), 1); draw(); sfx('tap'); });
       $$('.tile', bank).forEach(b => b.onclick = () => { if (phase !== 'answer') return; chosen.push(Number(b.dataset.id)); draw(); sfx('tap'); });
       ready(chosen.length ? map([...chosen]) : null);
@@ -275,22 +288,26 @@ export function renderPlayer(root, opts) {
 
   const RENDER = {
     learn(ex, area) {
-      area.innerHTML = `<div class="learn-card"><pre class="code-big">${esc(ex.item.a)}</pre><p>${esc(ex.item.h || '')}</p>
+      area.innerHTML = `<div class="learn-card">${itemKind(ex.item) === 'code' ? `<pre class="code-big">${esc(ex.item.a)}</pre>` : `<div class="term-big">${esc(ex.item.a)}</div>`}<p>${esc(ex.item.h || '')}</p>
         ${ex.item.alt?.length ? `<p class="small muted">Так тоже можно: ${ex.item.alt.map(a => `<code>${esc(a)}</code>`).join(', ')}</p>` : ''}</div>`;
     },
-    choose(ex, area) { options(area, ex.options, true); },
-    meaning(ex, area) { area.innerHTML = `<pre class="code-big">${esc(ex.item.a)}</pre><div id="o"></div>`; options($('#o', area), ex.options, false); },
+    choose(ex, area) { options(area, ex.options, itemKind(ex.item) === 'code'); },
+    meaning(ex, area) {
+      // у понятий и фраз слово уже стоит в вопросе — второй раз его не показываем
+      if (itemKind(ex.item) !== 'code') return options(area, ex.options, false);
+      area.innerHTML = `<pre class="code-big">${esc(ex.item.a)}</pre><div id="o"></div>`; options($('#o', area), ex.options, false);
+    },
     type(ex, area) {
       area.innerHTML = `<label class="sr" for="pl-in">Твой ответ</label>
-        <textarea id="pl-in" class="code-in" rows="2" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Пиши команду здесь"></textarea>
-        <div class="small muted">${opts.ci ? 'Регистр ключевых слов и точка с запятой в конце не важны' : 'Лишние пробелы не важны, кавычки можно любые'}. Enter — проверить.</div>`;
+        <textarea id="pl-in" class="code-in" rows="2" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="${PLACEHOLDER[itemKind(ex.item)]}"></textarea>
+        <div class="small muted">${itemKind(ex.item) !== 'code' ? 'Большие и маленькие буквы и лишние пробелы не важны' : opts.ci ? 'Регистр ключевых слов и точка с запятой в конце не важны' : 'Лишние пробелы не важны, кавычки можно любые'}. Enter — проверить.</div>`;
       const inp = $('#pl-in', area);
       inp.oninput = () => ready(inp.value.trim() || null);
       setTimeout(() => inp.focus(), 30);
     },
     build(ex, area) {
       const tiles = ex.tiles.map((text, id) => ({ id, text }));
-      tilesUI(area, tiles, 'Собранная команда', false, ids => ids.map(id => tiles[id].text));
+      tilesUI(area, tiles, 'Собранный ответ', false, ids => ids.map(id => tiles[id].text), itemKind(ex.item) === 'code');
     },
     order(ex, area) {
       const tiles = ex.tiles.map(t => ({ id: t.i, text: t.p }));
@@ -298,7 +315,7 @@ export function renderPlayer(root, opts) {
     },
     match(ex, area) {
       const byId = Object.fromEntries(ex.items.map(i => [i.uid, i]));
-      area.innerHTML = `<div class="match"><div class="mcol">${ex.left.map(id => `<button class="mbtn mono" data-id="${id}" data-side="l">${esc(byId[id].a)}</button>`).join('')}</div>
+      area.innerHTML = `<div class="match"><div class="mcol">${ex.left.map(id => `<button class="mbtn ${itemKind(byId[id]) === 'code' ? 'mono' : ''}" data-id="${id}" data-side="l">${esc(byId[id].a)}</button>`).join('')}</div>
         <div class="mcol">${ex.right.map(id => `<button class="mbtn" data-id="${id}" data-side="r">${esc(byId[id].q)}</button>`).join('')}</div></div>`;
       let sel = null, done = 0, missed = false;
       $$('.mbtn', area).forEach(b => b.onclick = () => {

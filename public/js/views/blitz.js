@@ -2,7 +2,7 @@
 // Верно — очко (в серии больше) и +2 секунды, ошибка — минус 3 секунды. Рекорд свой у каждой тропы.
 import { esc, icon, $, $$, plural, confetti } from '../ui.js';
 import { bit } from '../mascot.js';
-import { coursePool, makeExercise, pathState, shuffle } from '../lesson.js';
+import { coursePool, makeExercise, pathState, shuffle, itemKind, cardNoun } from '../lesson.js';
 import { store } from '../store.js';
 import * as G from '../game.js';
 import { sfx } from '../sfx.js';
@@ -48,7 +48,7 @@ export function renderBlitz(root, { course, onExit, onAgain }) {
     body.innerHTML = `<div class="intro">${bit('wow', 130)}
       <div class="unit-n">${esc(course.hero || course.title)}</div>
       <h1>${icon('bolt')} Молния</h1>
-      <p class="intro-say">${BLITZ_SECONDS} секунд и ${items.length} ${plural(items.length, 'команда', 'команды', 'команд')} из открытых разделов. Отвечай как можно быстрее!</p>
+      <p class="intro-say">${BLITZ_SECONDS} секунд и ${items.length} ${plural(items.length, ...cardNoun(course))} из открытых разделов. Отвечай как можно быстрее!</p>
       <ul class="bz-rules"><li>Верно — очко и +2 секунды</li><li>Серия 5 подряд — по 2 очка, 10 подряд — по 3</li><li>Ошибка — минус 3 секунды</li></ul>
       <p class="small muted">${best ? `Твой рекорд здесь: <b>${best}</b>` : 'Рекорда пока нет — самое время поставить.'} · клавиши 1–4</p></div>`;
     foot.className = 'pl-foot';
@@ -81,12 +81,12 @@ export function renderBlitz(root, { course, onExit, onAgain }) {
     if (!bag.length) bag = shuffle(items);
     const it = bag.pop();
     const ex = makeExercise(Math.random() < 0.5 ? 'choose' : 'meaning', it, { pool }, Math.random);
-    const right = ex.type === 'choose' ? it.a : it.q;
+    const right = ex.type === 'choose' ? it.a : it.q, kind = itemKind(it);
     const tier = G.comboTier(res.combo);
     body.innerHTML = `<div class="bz-q">
       <div class="bz-combo ${tier ? 't' + tier.mult : ''}">${tier ? `${icon('flame')} ${res.combo} подряд${tier.mult > 1 ? ` · ×${tier.mult}` : ''}` : '&nbsp;'}</div>
-      ${ex.type === 'choose' ? `<h2>${esc(it.q)}</h2>` : `<pre class="code-big">${esc(it.a)}</pre><div class="small muted">Что делает эта команда?</div>`}
-      <div class="opts">${ex.options.map((o, i) => `<button class="opt ${ex.type === 'choose' ? 'mono' : ''}" data-v="${esc(o)}"><kbd>${i + 1}</kbd><span>${esc(o)}</span></button>`).join('')}</div></div>`;
+      ${ex.type === 'choose' ? `<h2>${esc(it.q)}</h2>` : kind === 'code' ? `<pre class="code-big">${esc(it.a)}</pre><div class="small muted">Что делает эта команда?</div>` : `<h2>${kind === 'phrase' ? `Зачем писать ИИ такую фразу: «${esc(it.a)}»` : `Что такое «${esc(it.a)}»?`}</h2>`}
+      <div class="opts">${ex.options.map((o, i) => `<button class="opt ${ex.type === 'choose' && kind === 'code' ? 'mono' : ''}" data-v="${esc(o)}"><kbd>${i + 1}</kbd><span>${esc(o)}</span></button>`).join('')}</div></div>`;
     lock = false;
     $$('.opt', body).forEach(b => b.onclick = () => {
       if (lock || !timer) return;

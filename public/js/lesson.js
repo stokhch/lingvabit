@@ -64,7 +64,7 @@ export function normalize(s, ci = true) {
     if (i % 2) return p;
     let t = p.replace(/[“”«»]/g, '"').replace(/\s+/g, ' ');
     t = t.replace(/\s*([,;()=<>+*\/|:\-@\[\]{}])\s*/g, "$1");
-    return ci ? t.toLowerCase() : t;
+    return ci ? t.toLowerCase().replace(/ё/g, 'е') : t;
   }).join('').trim();
 }
 export function isCorrect(answer, item, ci = true) {
@@ -83,6 +83,7 @@ function choices(correct, pool, rng, n = 3) {
 
 export function makeExercise(type, item, ctx, rng) {
   const { pool } = ctx; // pool — все items курса с полем uid
+  if (type === 'meaning' && itemKind(item) === 'answer') type = 'choose';
   const sameUnit = pool.filter(p => p.unit === item.unit && p.uid !== item.uid);
   const near = sameUnit.length >= 3 ? sameUnit : pool.filter(p => p.uid !== item.uid);
   switch (type) {
@@ -102,6 +103,23 @@ export function makeExercise(type, item, ctx, rng) {
 export function makeMatch(items, rng) {
   const four = items.slice(0, 4);
   return { type: 'match', items: four, left: shuffle(four.map(i => i.uid), rng), right: shuffle(four.map(i => i.uid), rng) };
+}
+
+// Вид карточки: code — команда или строчка кода, term — понятие («робот», «нейросеть»),
+// phrase — готовая фраза (запрос к ИИ), answer — просто ответ на вопрос («врача»).
+// Можно указать явно (item.kind), иначе: всё, что начинается не с русской буквы, — код;
+// русское с большой буквы — фраза, с маленькой — понятие.
+export function itemKind(it) {
+  if (it.kind) return it.kind;
+  if (!/^[а-яё]/i.test(it.a)) return 'code';
+  return /^[А-ЯЁ]/.test(it.a) ? 'phrase' : 'term';
+}
+// Как называть карточки курса: команды, слова или и то и другое
+export function cardNoun(course) {
+  const kinds = new Set(course.units.flatMap(u => u.items.map(itemKind)));
+  if (kinds.size === 1 && kinds.has('code')) return ['команда', 'команды', 'команд'];
+  if (!kinds.has('code')) return ['слово', 'слова', 'слов'];
+  return ['карточка', 'карточки', 'карточек'];
 }
 
 // Особое задание раздела → упражнение (варианты ответа перемешаны)
