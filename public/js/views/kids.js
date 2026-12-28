@@ -8,6 +8,7 @@ import { store } from '../store.js';
 import * as G from '../game.js';
 import { sfx } from '../sfx.js';
 import { saveBar } from './projects.js';
+import * as fx from '../fx.js';
 
 const TOOLS = {
   fwd: { label: 'Вперёд', make: () => ({ t: 'fwd' }) },
@@ -177,7 +178,7 @@ export function renderKidsLevel(view, id, { onExit, onNext }) {
     playing = null; $('#k-run', view).disabled = false; draw();
     if (out.result !== 'win') { sfx('bad'); place(...[out.trace.at(-1)?.r ?? m.start.r, out.trace.at(-1)?.c ?? m.start.c, out.trace.at(-1)?.d ?? m.dir], 'oops'); talk(FAIL[out.result], 'oops'); return; }
     if (level.sandbox) {
-      sfx('done'); place(m.goal.r, m.goal.c, out.trace.at(-1).d, 'wow');
+      sfx('done'); place(m.goal.r, m.goal.c, out.trace.at(-1).d, 'wow'); fx.burst(bot, { n: 20, colors: ['#ffc94a', '#3cc7a8', '#ffffff'], spread: 90 }); fx.ring(bot, '#ffc94a', 140);
       say.innerHTML = `<div class="k-win">${bit('wow', 64)}<div><b>Бит дошёл!</b> Блоков: ${out.blocks}, битов собрано ${out.bits} из ${out.totalBits}.
         <p>Попробуй собрать программу, которая пройдёт <b>любой</b> лабиринт, — и нажми «Новая карта».</p></div></div>`;
       S.stats.sandbox = (S.stats.sandbox || 0) + 1; store.save();
@@ -185,7 +186,7 @@ export function renderKidsLevel(view, id, { onExit, onNext }) {
     }
     const n = stars(level, out);
     const res = G.finishKids(S, id, n);
-    store.save(); sfx('done'); place(m.goal.r, m.goal.c, out.trace.at(-1).d, 'wow');
+    store.save(); sfx('done'); place(m.goal.r, m.goal.c, out.trace.at(-1).d, 'wow'); fx.burst(bot, { n: 20, colors: ['#ffc94a', '#3cc7a8', '#ffffff'], spread: 90 }); fx.ring(bot, '#ffc94a', 140);
     if (n === 3) confetti();
     const tips = [];
     if (out.blocks > level.par) tips.push(`Можно короче: норма ${level.par} ${plural(level.par, 'блок', 'блока', 'блоков')}, а у тебя ${out.blocks}.`);

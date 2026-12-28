@@ -2,6 +2,7 @@
 // Верно — очко (в серии больше) и +2 секунды, ошибка — минус 3 секунды. Рекорд свой у каждой тропы.
 import { esc, icon, $, $$, plural, confetti } from '../ui.js';
 import { bit } from '../mascot.js';
+import * as fx from '../fx.js';
 import { coursePool, makeExercise, pathState, shuffle, itemKind, cardNoun } from '../lesson.js';
 import { store } from '../store.js';
 import * as G from '../game.js';
@@ -97,10 +98,10 @@ export function renderBlitz(root, { course, onExit, onAgain }) {
         res.correct++; res.combo++; res.bestCombo = Math.max(res.bestCombo, res.combo);
         const pts = res.combo >= 10 ? 3 : res.combo >= 5 ? 2 : 1;
         res.score += pts; timeLeft += 2000;
-        b.classList.add('right'); sfx('ok'); pop(`+${pts}`);
+        b.classList.add('right'); sfx('ok'); pop(`+${pts}`); fx.burst(b, { n: 8 + pts * 4, spread: 60 + pts * 15 });
       } else {
         res.combo = 0; timeLeft -= 3000;
-        b.classList.add('wrong'); $$('.opt', body).find(o => o.dataset.v === right)?.classList.add('right'); sfx('bad'); pop('−3 с', 'bad');
+        b.classList.add('wrong'); $$('.opt', body).find(o => o.dataset.v === right)?.classList.add('right'); sfx('bad'); pop('−3 с', 'bad'); fx.shake(b, 6); fx.flash();
       }
       G.practiced(S, it.uid, ok);
       $('#bz-score', root).textContent = res.score;

@@ -2,6 +2,7 @@
 // Ошибочные упражнения с командами возвращаются в конец урока (один раз), как в языковых приложениях.
 import { esc, md, icon, $, $$, resultTable, plural, confetti } from '../ui.js';
 import { bit, say, glitch } from '../mascot.js';
+import * as fx from '../fx.js';
 import { isCorrect, normalize, exerciseItems, shuffle, itemKind } from '../lesson.js';
 import { openDb, runSql, checkQuery } from '../pg.js';
 import { DEMO_TABLES } from '../data/pg-demo.js';
@@ -81,10 +82,12 @@ export function renderPlayer(root, opts) {
     $('#pl-progress', root).style.width = `${Math.round((boss ? (boss.max - boss.hp) / boss.max : pos / total) * 100)}%`;
     const c = $('#pl-combo', root);
     const tier = G.comboTier(res.combo);
+    const was = c.className;
     c.hidden = !tier;
     c.querySelector('b').textContent = res.combo;
     c.querySelector('small').textContent = tier && tier.mult > 1 ? `×${tier.mult}` : '';
     c.className = 'pl-combo' + (tier ? ' t' + tier.mult : '');
+    if (tier && c.className !== was) { fx.ring(c, tier.mult >= 3 ? '#e03131' : '#ff922b', 90); fx.burst(c, { n: 10, colors: ['#ff922b', '#ffc94a', '#e03131'], spread: 50, size: 6 }); }
     if (boss) {
       $('#bs-hp', root).style.width = `${Math.round((boss.hp / boss.max) * 100)}%`;
       $('#bs-shields', root).innerHTML = Array.from({ length: G.SHIELDS }, (_, i) => `<i class="${i < boss.shields ? 'on' : ''}">${icon('shield')}</i>`).join('');
@@ -181,13 +184,22 @@ export function renderPlayer(root, opts) {
       res.correct++; res.combo++; res.bestCombo = Math.max(res.bestCombo, res.combo); if (ex.type === 'query') res.queries++; sfx('ok');
       const b = G.comboBonus(res.combo);
       res.bonus += b;
+      const spot = $('.opt.sel', body) || $('.mbtn.right', body) || $('#pl-area', body);
+      fx.burst(spot, { n: 10 + Math.min(res.combo, 12), spread: 70 + Math.min(res.combo, 10) * 6 });
+      fx.hop($('.pl-head .bit', body));
+      if (res.combo >= 5 && res.combo % 5 === 0) fx.fly(spot, $('#pl-progress', root), '★');
       if (b) floatText(`+${b} XP`, 'bonus');
       if (boss) {
         boss.hp--; foe(boss.hp ? 'hit' : 'down');
+        const fe = $('#bs-foe', root);
+        fx.pop(fe, '−1', 'dmg'); fx.burst(fe, { n: 12, colors: [boss.color, '#ffffff', '#ffc94a'], spread: 50, size: 6 });
+        if (!boss.hp) setTimeout(() => fx.explode(fe, boss.color), 120);
         if (res.combo % 5 === 0 && boss.shields < G.SHIELDS) { boss.shields++; shieldBack = true; floatText('+1 щит', 'shield'); }
       }
     } else {
       res.mistakes++; res.combo = 0; sfx('bad');
+      fx.flash(); fx.nope($('.pl-head .bit', body)); fx.shake($('#pl-area', body), 7);
+      if (boss) fx.pop($('#bs-shields', root), '−1', 'lost');
       if (boss) { boss.shields--; foe('laugh'); $('#boss-strip', root).classList.add('hurt'); setTimeout(() => $('#boss-strip', root)?.classList.remove('hurt'), 500); }
     }
     for (const it of exerciseItems(ex)) G.practiced(S, it.uid, ok);
@@ -365,7 +377,7 @@ export function renderPlayer(root, opts) {
     const extra = opts.onFinish?.(out) || ''; // например, награда за задание дня
     store.save();
     sfx('done');
-    if (out.perfect || out.level) confetti();
+    if ((out.perfect || out.level) && !boss && out.grade.letter !== 'S') confetti();
     const secs = Math.round((Date.now() - startedAt) / 1000);
     const acc = res.answers ? Math.round((res.correct / res.answers) * 100) : 100;
     const ch = G.charge(S);
@@ -375,8 +387,8 @@ export function renderPlayer(root, opts) {
       <h1>${boss ? `Победа! «${esc(boss.name)}» больше не страшен` : out.perfect ? 'Идеально!' : opts.kind === 'review' ? 'Повторение готово' : 'Урок пройден!'}</h1>
       <p class="lead">${esc(boss ? boss.win : out.perfect ? say('perfect') : say('done'))}</p>
       <div class="fin-stats">
-        <div class="fs xp"><b>+${out.xp}</b><span>опыта</span></div>
-        <div class="fs coin"><b>+${out.coins}</b><span>${plural(out.coins, 'монета', 'монеты', 'монет')}</span></div>
+        <div class="fs xp"><b data-count="${out.xp}" data-pre="+">+${out.xp}</b><span>опыта</span></div>
+        <div class="fs coin"><b data-count="${out.coins}" data-pre="+">+${out.coins}</b><span>${plural(out.coins, 'монета', 'монеты', 'монет')}</span></div>
         <div class="fs acc"><b>${acc}%</b><span>точность</span></div>
         <div class="fs time"><b>${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}</b><span>время</span></div>
         <div class="fs streak"><b>${S.streak}</b><span>${plural(S.streak, 'день', 'дня', 'дней')} подряд</span></div>
@@ -393,6 +405,10 @@ export function renderPlayer(root, opts) {
     $('#pl-go', root).onclick = () => opts.onDone?.(out);
     $('#pl-go', root).focus();
     $('#pl-progress', root).style.width = '100%';
+    fx.countUp(body);
+    const g = $('.grade', body);
+    setTimeout(() => { fx.ring(g, out.grade.letter === 'S' ? '#ffc94a' : '#3cc7a8', 140); if (out.grade.letter === 'S') fx.burst(g, { n: 22, star: true, colors: ['#ffc94a', '#fff3bf', '#ffffff'], spread: 120, size: 10 }); }, 380);
+    if (boss || out.grade.letter === 'S') setTimeout(() => confetti(out.grade.letter === 'S' ? 110 : 70), 300);
   }
 
   // ---------- поражение в битве ----------

@@ -22,6 +22,7 @@ import { dailyTask, finishDaily, liveDaily, doneToday, DAILY_REWARDS } from './d
 import { PY_TEMPLATE } from './views/pysandbox.js';
 import { randomMaze } from './kids/maze.js';
 import { sfx } from './sfx.js';
+import * as fx from './fx.js';
 
 store.load();
 const S = () => store.state;
@@ -176,6 +177,7 @@ function openChestUI(node, view) {
     <p class="lead">+${out.xp} XP, +${out.coins} монет${out.freeze ? ' и заморозка стрика' : ''}.</p>
     ${out.badges.map(b => `<p class="notice">${icon('trophy')} Достижение: <b>${esc(b.title)}</b></p>`).join('')}
     <button class="btn" data-close>Забрать</button></div>`, { onClose: () => route() });
+  setTimeout(() => { const c = document.querySelector('.chest-big'); fx.explode(c, '#ffc94a'); }, 200);
 }
 
 // ---------- урок ----------
@@ -454,6 +456,12 @@ function renderProfile(view) {
 setSkin(S().skin);
 shell();
 window.addEventListener('hashchange', route);
+// Бит отзывается на касание: подпрыгивает и сыплет искрами
+document.addEventListener('click', e => {
+  const b = e.target.closest('.hero-bit, .bit-card .bit, .kids-hero .bit, .sb-head .bit, .shop-head .bit');
+  if (!b) return;
+  fx.hop(b); fx.burst({ x: e.clientX, y: e.clientY }, { n: 12, spread: 60, size: 7 }); sfx('tap');
+});
 route();
 // Вошли раньше — подтянуть прогресс с сервера (если сервер доступен)
 if (account.token) account.pull().then(() => { setSkin(S().skin); topStats(); }).catch(() => {});
