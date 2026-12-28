@@ -17,6 +17,7 @@ import { renderGitSandbox, renderPveSandbox } from './views/sandboxes.js';
 import { renderPySandbox } from './views/pysandbox.js';
 import { renderAiSandbox, renderRoboSandbox } from './views/labs.js';
 import { renderProjects, renderShared } from './views/projects.js';
+import { animFor } from './views/anim.js';
 import { KINDS, kindForCourse } from './projects.js';
 import { dailyTask, finishDaily, liveDaily, doneToday, DAILY_REWARDS } from './daily.js';
 import { PY_TEMPLATE } from './views/pysandbox.js';
@@ -165,7 +166,7 @@ function renderPath(view) {
 function showTheory(ui) {
   const u = C().units[ui];
   modal(`<div class="theory" style="--uc:${UNIT_COLORS[ui % UNIT_COLORS.length]}"><div class="row gap">${bit('think', 64)}<div><div class="unit-n">Раздел ${ui + 1}</div><h2>${esc(u.title)}</h2></div></div>
-    ${u.theory.map(p => `<p>${md(p)}</p>`).join('')}
+    ${animFor(u.id)}${u.theory.map(p => `<p>${md(p)}</p>`).join('')}
     <h3>${{ команда: 'Команды раздела', слово: 'Слова раздела', карточка: 'Слова и команды раздела' }[cardNoun(C())[0]]}</h3><ul class="cheat-mini">${u.items.map(i => `<li>${itemKind(i) === 'code' ? `<code>${esc(i.a)}</code>` : `<b>${esc(i.a)}</b>`}<span>${esc(i.q)}</span></li>`).join('')}</ul>
     <button class="btn" data-close>Понятно</button></div>`, { cls: 'wide' });
 }
@@ -183,7 +184,7 @@ function openChestUI(node, view) {
 
 // ---------- урок ----------
 function startLesson(view, id) {
-  if (!findNode(C(), id)) { const other = COURSES.find(c => findNode(c, id)); if (other) { S().course = other.id; store.save(); topStats(); } }
+  if (!findNode(C(), id)) { const other = COURSES.find(c => findNode(c, id)); if (other) { S().course = other.id; store.save(); topStats(); setTopic(other.id); } }
   const node = findNode(C(), id);
   const st = pathState(C(), S().done).find(n => n.id === id);
   if (!node || node.kind === 'chest' || st.state === 'locked') { location.hash = 'path'; return; }
@@ -192,7 +193,7 @@ function startLesson(view, id) {
   const u = C().units[node.unit], q = questFor(u);
   const boss = node.kind === 'boss' ? { name: q.boss, taunt: q.taunt, win: q.win, color: UNIT_COLORS[node.unit % UNIT_COLORS.length] } : null;
   // перед первым уроком раздела — сюжетная заставка с миссией
-  const intro = node.kind === 'lesson' && node.k === 0 && !S().done[node.id] ? { title: `Миссия: ${u.title}`, text: q.story, theory: u.theory, sub: `В конце раздела тебя ждёт глюк «${q.boss}».` } : null;
+  const intro = node.kind === 'lesson' && node.k === 0 && !S().done[node.id] ? { title: `Миссия: ${u.title}`, text: q.story, theory: u.theory, anim: animFor(u.id), sub: `В конце раздела тебя ждёт глюк «${q.boss}».` } : null;
   cleanup = renderPlayer(view, {
     title: `Раздел ${node.unit + 1}`, steps, kind: node.kind, nodeId: node.id, ci: C().ci, sql: C().sql, boss, intro,
     onExit: () => { location.hash = 'path'; },
@@ -457,6 +458,11 @@ function renderProfile(view) {
 setSkin(S().skin);
 shell();
 window.addEventListener('hashchange', route);
+// Если долго ничего не трогать, Бит на главной начинает скучать и покачиваться
+let idleT = null;
+const wake = () => { $$('.bit.bored').forEach(b => b.classList.remove('bored')); clearTimeout(idleT); idleT = setTimeout(() => $$('.hero-bit, .kids-hero .bit').forEach(b => b.classList.add('bored')), 25000); };
+['pointerdown', 'keydown', 'scroll'].forEach(ev => addEventListener(ev, wake, { passive: true }));
+wake();
 // Бит отзывается на касание: подпрыгивает и сыплет искрами
 document.addEventListener('click', e => {
   const b = e.target.closest('.hero-bit, .bit-card .bit, .kids-hero .bit, .sb-head .bit, .shop-head .bit');

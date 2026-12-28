@@ -519,3 +519,83 @@ body.in-lesson .top,body.in-lesson .nav{display:none}
 .pl-combo.t3 .ic{animation-name:flick3}
 @keyframes flick3{from{transform:scale(1.5) rotate(-8deg)}to{transform:scale(1.75) rotate(7deg) translateY(-2px)}}
 .grade{will-change:transform}
+/* ---------- анимированная теория (views/anim.js) ---------- */
+.an-scene{margin:10px 0 14px;background:#fff;border:2px solid var(--line);border-radius:16px;padding:8px 8px 10px}
+.an-scene svg{width:100%;height:auto;display:block;max-height:220px}
+.an-scene figcaption{font-size:13px;font-weight:800;color:var(--muted);text-align:center;margin-top:4px}
+.an-scene g,.an-scene circle,.an-scene rect,.an-scene text{transform-box:fill-box;transform-origin:center}
+/* цикл */
+.an-step circle{fill:#e9f7f3;stroke:#16302c;stroke-width:3}
+.an-step{animation:stepOn 3s infinite}.an-step.s2{animation-delay:1s}.an-step.s3{animation-delay:2s}
+@keyframes stepOn{0%,30%{opacity:1;transform:scale(1.12)}36%,100%{opacity:.45;transform:scale(1)}}
+.an-step circle{transition:none}.an-dash{animation:dash 1s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-12}}
+/* мигалка */
+.an-hl{fill:#3cc7a8;opacity:0;animation:hl 4s infinite}.an-hl.h2{animation-delay:1s}.an-hl.h3{animation-delay:2s}.an-hl.h4{animation-delay:3s}
+@keyframes hl{0%,24%{opacity:.35}25%,100%{opacity:0}}
+.an-led{fill:#ffe066;animation:led 4s steps(1) infinite}.an-glow{opacity:.35;animation:glow 4s steps(1) infinite}
+@keyframes led{0%{fill:#ffe066}50%{fill:#adb5bd}}@keyframes glow{0%{opacity:.4}50%{opacity:0}}
+/* датчик */
+.an-wave{animation:wave 2s linear infinite}.an-echo{opacity:0;animation:echo 2s linear infinite}
+@keyframes wave{0%{transform:translateX(0);opacity:1}45%{transform:translateX(160px);opacity:1}50%,100%{opacity:0;transform:translateX(160px)}}
+@keyframes echo{0%,48%{opacity:0;transform:translateX(0)}50%{opacity:1}95%{opacity:1;transform:translateX(-160px)}100%{opacity:0;transform:translateX(-160px)}}
+/* моторы */
+.an-spin{animation:spin 1.2s linear infinite;transform-box:view-box!important;transform-origin:0 0!important}
+@keyframes spin{to{transform:rotate(360deg)}}
+.an-servo{animation:servo 3s ease-in-out infinite;transform-box:view-box!important;transform-origin:0 0!important}
+@keyframes servo{0%,10%{transform:rotate(-80deg)}45%,60%{transform:rotate(80deg)}95%,100%{transform:rotate(-80deg)}}
+/* умный робот */
+.an-drive{animation:drive 4s ease-in-out infinite}
+@keyframes drive{0%{transform:translate(40px,110px) rotate(0)}50%{transform:translate(240px,110px) rotate(0)}65%{transform:translate(240px,110px) rotate(-90deg)}100%{transform:translate(240px,20px) rotate(-90deg);opacity:0}}
+.an-say{opacity:0;animation:say 4s infinite}@keyframes say{0%,45%{opacity:0}50%,70%{opacity:1}80%,100%{opacity:0}}
+/* нейросеть */
+.an-sig{transform-box:view-box!important;transform-origin:0 0!important;animation:sig 1.8s ease-in infinite;opacity:0}
+@keyframes sig{0%{transform:translate(var(--x1),var(--y1));opacity:1}33%{transform:translate(var(--x2),var(--y2));opacity:1}34%,100%{opacity:0;transform:translate(var(--x2),var(--y2))}}
+/* обучение */
+.an-card{animation:card 4s ease-in-out infinite}
+@keyframes card{0%{transform:translate(40px,80px);opacity:0}10%{opacity:1}40%{transform:translate(150px,80px) scale(.6);opacity:0}100%{opacity:0;transform:translate(150px,80px)}}
+.an-gear{animation:spin 1s linear infinite}
+.an-verdict text{opacity:0;animation:verd 8s infinite}.an-verdict text:first-child{animation-name:verd0}
+.an-verdict .v1{animation-delay:0s}.an-verdict .v2{animation-name:verd2}
+@keyframes verd0{0%,40%{opacity:0}45%,95%{opacity:1}100%{opacity:0}}
+@keyframes verd{0%,48%{opacity:0}50%,95%{opacity:1}100%{opacity:0}}
+@keyframes verd2{0%,90%{opacity:0}92%,99%{opacity:1}100%{opacity:0}}
+/* чат-бот */
+.an-tok{opacity:0;animation:tok 5s infinite}
+@keyframes tok{0%{opacity:0;transform:translateY(6px)}6%,85%{opacity:1;transform:none}100%{opacity:0}}
+.an-caret{animation:blink .8s steps(1) infinite}
+/* цикл for */
+.an-step3{animation:walk 3s steps(1) infinite}
+@keyframes walk{0%{transform:translate(215px,104px)}33%{transform:translate(255px,104px)}66%{transform:translate(295px,104px)}}
+.an-cnt{opacity:0;animation:cnt 3s steps(1) infinite}.an-cnt.c1{animation-delay:1s}.an-cnt.c2{animation-delay:2s}
+@keyframes cnt{0%{opacity:1}33.3%{opacity:0}}
+/* условие */
+.an-ball{animation:ball 4s ease-in-out infinite;transform-box:view-box!important;transform-origin:0 0!important}
+@keyframes ball{0%{transform:translate(40px,90px)}20%{transform:translate(140px,90px)}45%{transform:translate(240px,40px)}50%{transform:translate(40px,90px);opacity:0}52%{opacity:1}70%{transform:translate(140px,90px)}95%{transform:translate(240px,140px)}100%{transform:translate(240px,140px);opacity:0}}
+/* переменная */
+.an-drop{animation:drop 3s ease-in infinite}
+@keyframes drop{0%{transform:translateY(20px);opacity:0}15%{opacity:1}55%{transform:translateY(110px);opacity:1}70%,100%{transform:translateY(118px);opacity:0}}
+
+/* ---------- Бит живёт: моргает, оглядывается ---------- */
+.bit-eyes{transform-box:fill-box;transform-origin:center;animation:bitBlink 4.6s infinite var(--bd,0s),bitLook 9s infinite var(--bd,0s)}
+@keyframes bitBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes bitLook{0%,40%,100%{translate:0 0}45%,58%{translate:-3px 0}62%,78%{translate:3px 1px}}
+.bit-happy .bit-eyes,.bit-sleepy .bit-eyes{animation:none}
+.bit.bored{animation:bored 2.4s ease-in-out infinite}
+@keyframes bored{0%,100%{transform:rotate(0)}50%{transform:rotate(-4deg) translateY(2px)}}
+
+/* ---------- переходы ---------- */
+#view>*{animation:viewIn .22s ease-out}
+@keyframes viewIn{from{opacity:0;transform:translateY(8px)}}
+.pl-ex{animation:exIn .24s ease-out}
+@keyframes exIn{from{opacity:0;transform:translateX(18px)}}
+.pl-ex .opt{animation:optIn .2s ease-out backwards}
+.pl-ex .opt:nth-child(2){animation-delay:.03s}.pl-ex .opt:nth-child(3){animation-delay:.06s}.pl-ex .opt:nth-child(4){animation-delay:.09s}
+@keyframes optIn{from{opacity:.2;transform:translateY(6px)}}
+.pl-foot.is-ok,.pl-foot.is-bad{animation:footIn .2s ease-out}
+@keyframes footIn{from{transform:translateY(14px)}}
+
+/* ---------- глюк двигается ---------- */
+.bs-foe svg{animation:foeFloat 2.2s ease-in-out infinite,foeGlitch 5s steps(1) infinite}
+@keyframes foeFloat{0%,100%{translate:0 0}50%{translate:0 -5px}}
+@keyframes foeGlitch{0%,93%,100%{filter:none}94%{filter:drop-shadow(3px 0 #ff00c8) drop-shadow(-3px 0 #00e5ff)}96%{filter:drop-shadow(-2px 1px #ff00c8) drop-shadow(2px -1px #00e5ff)}}

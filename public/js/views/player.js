@@ -199,7 +199,7 @@ export function renderPlayer(root, opts) {
     } else {
       res.mistakes++; res.combo = 0; sfx('bad');
       fx.flash(); fx.nope($('.pl-head .bit', body)); fx.shake($('#pl-area', body), 7);
-      if (boss) fx.pop($('#bs-shields', root), '−1', 'lost');
+      if (boss) { fx.pop($('#bs-shields', root), '−1', 'lost'); fx.lunge($('#bs-foe svg', root)); }
       if (boss) { boss.shields--; foe('laugh'); $('#boss-strip', root).classList.add('hurt'); setTimeout(() => $('#boss-strip', root)?.classList.remove('hurt'), 500); }
     }
     for (const it of exerciseItems(ex)) G.practiced(S, it.uid, ok);
@@ -438,7 +438,7 @@ export function renderPlayer(root, opts) {
       <div class="unit-n">${boss ? 'Проверка раздела' : esc(opts.title)}</div>
       <h1>${esc(it.title)}</h1>
       <p class="intro-say">${boss ? '«' + esc(it.text) + '»' : md(it.text)}</p>
-      ${it.theory?.length ? `<div class="intro-theory"><b>Что нужно знать</b>${it.theory.map(t => `<p>${md(t)}</p>`).join('')}</div>` : ''}
+      ${it.theory?.length ? `<div class="intro-theory"><b>Что нужно знать</b>${it.anim || ''}${it.theory.map(t => `<p>${md(t)}</p>`).join('')}</div>` : ''}
       ${it.sub ? `<p class="small muted">${esc(it.sub)}</p>` : ''}
     </div>`;
     foot.className = 'pl-foot';

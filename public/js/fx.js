@@ -106,6 +106,12 @@ export function nope(el) {
   el.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-9deg)' }, { transform: 'rotate(8deg)' }, { transform: 'rotate(-5deg)' }, { transform: 'none' }], { duration: 450 });
 }
 
+// Выпад: глюк бросается на игрока и возвращается
+export function lunge(el, dx = -46) {
+  if (reduced() || !el?.animate) return;
+  el.animate([{ transform: 'none' }, { transform: `translateX(${-dx * 0.2}px) scale(.95)`, offset: 0.2 }, { transform: `translateX(${dx}px) scale(1.25) rotate(-8deg)`, offset: 0.45 }, { transform: 'none' }], { duration: 520, easing: 'ease-in-out' });
+}
+
 // Большой взрыв: победа над боссом
 export function explode(el, color = '#d6457a') {
   if (reduced()) return;

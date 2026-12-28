@@ -90,7 +90,7 @@ export function bit(mood = 'calm', size = 140, cls = '', skin = null) {
   <path d="M48 104C48 76 72 60 100 60s52 16 52 44c0 18-22 26-52 26s-52-8-52-26z" fill="${K.face}" stroke="${INK}" stroke-width="4"/>
   <path d="M62 82q10-14 30-17" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".45"/>
   <ellipse cx="68" cy="108" rx="8" ry="5" fill="#ff8a7a" opacity=".55"/><ellipse cx="132" cy="108" rx="8" ry="5" fill="#ff8a7a" opacity=".55"/>
-  ${eyes}${mouth}
+  <g class="bit-eyes" style="--bd:-${(Math.random() * 4).toFixed(2)}s">${eyes}</g>${mouth}
   <g class="bit-db" transform="translate(128 124)">${held()}</g>
   <ellipse cx="128" cy="152" rx="9" ry="7" fill="${K.face}" stroke="${INK}" stroke-width="3.5"/>
   ${accessory(acc)}
