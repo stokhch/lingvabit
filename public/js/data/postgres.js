@@ -342,7 +342,6 @@ export const COURSE = {
 // Будущие курсы: показываются на витрине как «скоро».
 export const SOON = [
   { id: 'linux', title: 'Терминал Linux', about: 'Команды, файлы, права и конвейеры' },
-  { id: 'python', title: 'Python', about: 'Переменные, условия, циклы и функции' },
   { id: 'web', title: 'HTML и CSS', about: 'Как устроены веб-страницы' },
   { id: 'net', title: 'Сети и интернет', about: 'IP, DNS, HTTP и что происходит при открытии сайта' }
 ];

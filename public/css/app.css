@@ -273,7 +273,7 @@ body.in-lesson .top,body.in-lesson .nav{display:none}
   .sb-grid{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:600px){
-  .logo span,.course-chip{display:none}
+  .logo span{display:none}
   .top-stats{gap:10px}
   .nav{justify-content:flex-start}.nav a span{display:none}.nav a{padding:8px 12px}
   .course-hero{flex-direction:column-reverse;align-items:flex-start;padding:20px}
@@ -416,3 +416,4 @@ body.in-lesson .top,body.in-lesson .nav{display:none}
 .lvl.l2{background:color-mix(in srgb,#e0742b 20%,transparent);color:#b4532a}.lvl.l3{background:color-mix(in srgb,var(--coral) 20%,transparent);color:var(--coral)}
 .kids-card.on{outline:3px solid #8b5cf6}
 .k-nextpath{display:grid;gap:4px;margin-top:18px}
+@media (max-width:600px){.course-chip{max-width:46vw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:13px;padding:6px 10px;display:inline-block}.course-chip .ic{vertical-align:-4px}.course-chip::after{content:" ▾"}}

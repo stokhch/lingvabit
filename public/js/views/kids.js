@@ -43,7 +43,7 @@ export function renderKidsMap(view) {
         return `<a class="k-level ${open ? '' : 'locked'} ${n ? 'done' : ''}" ${open ? `href="#kids-${l.id}"` : 'aria-disabled="true"'}>
           <b>${i + 1}</b><span>${esc(l.title)}</span>${open ? starsHtml(n) : icon('lock')}</a>`;
       }).join('')}</div></div>`).join('')}
-    <a class="card k-nextpath" href="#courses"><b>${icon('map')} Что дальше?</b><span class="small muted">Когда пройдёшь лабиринт, переходи к настоящим командам: тропа «Git и GitHub с нуля», потом PostgreSQL. Все тропы — от простой к сложной.</span></a></section>`;
+    <a class="card k-nextpath" href="#courses"><b>${icon('map')} Что дальше?</b><span class="small muted">Когда пройдёшь лабиринт, переходи к настоящим командам: тропа «Python для начинающих». Там те же шаги, циклы и условия, но уже словами. Все тропы — от простой к сложной.</span></a></section>`;
 }
 
 // ---------- уровень ----------

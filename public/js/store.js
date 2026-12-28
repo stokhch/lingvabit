@@ -9,7 +9,7 @@ const ls = {
 
 export function emptyState() {
   return {
-    v: 1, name: 'Ученик', home: 'kids', course: 'git', goal: 30, mute: false, createdAt: Date.now(),
+    v: 1, name: 'Ученик', home: 'kids', course: 'py', goal: 30, mute: false, createdAt: Date.now(),
     xp: 0, xpLog: {}, streak: 0, bestStreak: 0, lastActive: null, freezes: 0,
     done: {},          // пройденные узлы тропы: { nodeId: время }
     cards: {},         // интервальные повторения: { itemUid: карточка SM-2 }

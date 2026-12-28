@@ -24,9 +24,9 @@ const UNIT_COLORS = ['#0f8f7a', '#4f86f7', '#e0742b', '#8b5cf6', '#d6457a', '#2f
 let cleanup = null;
 
 // Короткое приглашение на другую тропу (карточка на главной)
-const PITCH = { pg: 'Основы PostgreSQL с самого начала.', ora: 'Знаете Oracle? Postgres через отличия, без азов.', git: 'Коммиты, ветки, GitHub и pull request.', pve: 'Свои ВМ и контейнеры, бэкапы и кластер.' };
+const PITCH = { py: 'Первый настоящий язык: print, if, циклы и игры.', pg: 'Основы PostgreSQL с самого начала.', ora: 'Знаете Oracle? Postgres через отличия, без азов.', git: 'Коммиты, ветки, GitHub и pull request.', pve: 'Свои ВМ и контейнеры, бэкапы и кластер.' };
 
-const NAV = [['path', 'Учиться', 'map'], ['review', 'Повторение', 'repeat'], ['sandbox', 'Песочница', 'term'], ['cheats', 'Шпаргалка', 'book'], ['profile', 'Профиль', 'user']];
+const NAV = [['path', 'Учиться', 'map'], ['courses', 'Тропы', 'grid'], ['review', 'Повторение', 'repeat'], ['sandbox', 'Песочница', 'term'], ['cheats', 'Шпаргалка', 'book'], ['profile', 'Профиль', 'user']];
 
 function shell() {
   app.innerHTML = `<header class="top">
@@ -272,8 +272,8 @@ function switchCourse(id) {
 }
 
 // Тропы по порядку: от самого простого к сложному
-const LEVEL_OF = { git: ['Новичкам', 'Командная строка и первые программы'], pg: ['Новичкам', 'Базы данных с самого начала'], pve: ['Посложнее', 'Нужно знать основы Linux'], ora: ['Для опытных', 'Тем, кто уже знает Oracle'] };
-const ORDER = ['git', 'pg', 'pve', 'ora'];
+const LEVEL_OF = { py: ['Новичкам', 'Первый настоящий язык после лабиринта'], git: ['Новичкам', 'Командная строка и первые программы'], pg: ['Новичкам', 'Базы данных с самого начала'], pve: ['Посложнее', 'Нужно знать основы Linux'], ora: ['Для опытных', 'Тем, кто уже знает Oracle'] };
+const ORDER = ['py', 'git', 'pg', 'pve', 'ora'];
 
 function renderCourses(view) {
   const s = S();
@@ -286,7 +286,7 @@ function renderCourses(view) {
         <span class="small">12 уровней · звёзд ${kidsStars} из 36${s.home === 'kids' ? ' · сейчас здесь' : ''}</span></div></a>
       ${ORDER.map(id => courseById(id)).map((c, i) => {
         const chests = c.units.filter(u => s.done[u.id + '-chest']).length, [lvl, why] = LEVEL_OF[c.id] || ['', ''];
-        return `<button class="course-card ${here(c.id) ? 'on' : ''}" data-course="${c.id}"><div class="cc-ic">${icon(c.icon || 'map')}</div><div><span class="lvl l${i < 2 ? 1 : i}">${esc(lvl)} · ${esc(why)}</span><h2>${esc(c.hero || c.title)}</h2><p>${esc(c.about)}</p>
+        return `<button class="course-card ${here(c.id) ? 'on' : ''}" data-course="${c.id}"><div class="cc-ic">${icon(c.icon || 'map')}</div><div><span class="lvl l${i < 3 ? 1 : i - 1}">${esc(lvl)} · ${esc(why)}</span><h2>${esc(c.hero || c.title)}</h2><p>${esc(c.about)}</p>
           <span class="small">${c.units.length} ${plural(c.units.length, 'раздел', 'раздела', 'разделов')} · пройдено ${chests}${here(c.id) ? ' · сейчас здесь' : ''}</span></div></button>`;
       }).join('')}
       ${SOON.map(c => `<div class="course-card soon"><div class="cc-ic">${icon('lock')}</div><div><h2>${esc(c.title)}</h2><p>${esc(c.about)}</p><span class="small">Скоро</span></div></div>`).join('')}
