@@ -40,7 +40,7 @@ function shell() {
 
 function topStats() {
   const s = S(), ch = G.charge(s), lv = G.levelInfo(s.xp), streak = G.liveStreak(s);
-  $('#course-chip').innerHTML = `${icon(C().icon || 'db')} ${esc(C().short)}`;
+  $('#course-chip').innerHTML = s.home === 'kids' ? `${icon('grid')} Бит в лабиринте` : `${icon(C().icon || 'db')} ${esc(C().short)}`;
   $('#top-stats').innerHTML = `
     <span class="ts streak ${streak ? '' : 'off'}" title="Дней подряд">${icon('flame')}<b>${streak}</b></span>
     <span class="ts freeze" title="Заморозки стрика" ${s.freezes ? '' : 'hidden'}>${icon('snow')}<b>${s.freezes}</b></span>
@@ -65,6 +65,8 @@ function route() {
   if (h === 'history-quiz') return startHistoryQuiz(view);
   if (h === 'blitz') return startBlitz(view);
   if (h.startsWith('kids-')) { cleanup = renderKidsLevel(view, h.slice(5), { onExit: () => { location.hash = 'kids'; }, onNext: id => { location.hash = 'kids-' + id; } }); return; }
+  if (h === 'kids' && S().home !== 'kids') { S().home = 'kids'; store.save(); topStats(); }
+  if (h === 'path' && S().home === 'kids') return renderKidsMap(view);
   ({ path: renderPath, courses: renderCourses, review: renderReviewIntro, sandbox: renderSandbox, kids: renderKidsMap, cheats: renderCheats, profile: renderProfile, history: renderHistory }[h] || renderPath)(view);
 }
 
@@ -265,22 +267,28 @@ function renderCheats(view) {
 
 // ---------- курсы ----------
 function switchCourse(id) {
-  S().course = courseById(id).id; store.save();
+  S().course = courseById(id).id; S().home = 'course'; store.save();
   if (location.hash === '#path' || !location.hash) route(); else location.hash = 'path';
 }
 
+// Тропы по порядку: от самого простого к сложному
+const LEVEL_OF = { git: ['Новичкам', 'Командная строка и первые программы'], pg: ['Новичкам', 'Базы данных с самого начала'], pve: ['Посложнее', 'Нужно знать основы Linux'], ora: ['Для опытных', 'Тем, кто уже знает Oracle'] };
+const ORDER = ['git', 'pg', 'pve', 'ora'];
+
 function renderCourses(view) {
   const s = S();
+  const here = id => s.home !== 'kids' && id === C().id;
+  const kidsStars = Object.values(s.kids || {}).reduce((a, b) => a + b, 0);
   view.innerHTML = `<section class="band">
-    <h1>Тропы</h1><p class="lead">Учим компьютерные технологии как иностранный язык: команды — это слова, запросы — предложения. Опыт, стрик и достижения общие, прогресс у каждой тропы свой.</p>
+    <h1>Тропы</h1><p class="lead">Учим компьютерные технологии как иностранный язык. Тропы идут от самой простой к сложным. Если ты только начинаешь, начни с первой. Опыт, стрик и достижения общие, а прогресс у каждой тропы свой.</p>
     <div class="courses">
-      ${COURSES.map(c => {
-        const chests = c.units.filter(u => s.done[u.id + '-chest']).length;
-        return `<button class="course-card ${c.id === C().id ? 'on' : ''}" data-course="${c.id}"><div class="cc-ic">${icon(c.icon || 'map')}</div><div><h2>${esc(c.hero || c.title)}</h2><p>${esc(c.about)}</p>
-          <span class="small">${c.units.length} ${plural(c.units.length, 'раздел', 'раздела', 'разделов')} · пройдено ${chests}${c.id === C().id ? ' · сейчас здесь' : ''}</span></div></button>`;
+      <a class="course-card kids-card ${s.home === 'kids' ? 'on' : ''}" href="#kids"><div class="cc-ic">${bit('happy', 56)}</div><div><span class="lvl l0">Начни отсюда · 10+ лет</span><h2>Бит в лабиринте</h2><p>Основы программирования без единой строчки кода: собери программу из блоков, чтобы Бит дошёл до зарядки. Шаги, циклы, условия и первый взгляд на Python.</p>
+        <span class="small">12 уровней · звёзд ${kidsStars} из 36${s.home === 'kids' ? ' · сейчас здесь' : ''}</span></div></a>
+      ${ORDER.map(id => courseById(id)).map((c, i) => {
+        const chests = c.units.filter(u => s.done[u.id + '-chest']).length, [lvl, why] = LEVEL_OF[c.id] || ['', ''];
+        return `<button class="course-card ${here(c.id) ? 'on' : ''}" data-course="${c.id}"><div class="cc-ic">${icon(c.icon || 'map')}</div><div><span class="lvl l${i < 2 ? 1 : i}">${esc(lvl)} · ${esc(why)}</span><h2>${esc(c.hero || c.title)}</h2><p>${esc(c.about)}</p>
+          <span class="small">${c.units.length} ${plural(c.units.length, 'раздел', 'раздела', 'разделов')} · пройдено ${chests}${here(c.id) ? ' · сейчас здесь' : ''}</span></div></button>`;
       }).join('')}
-      <a class="course-card kids-card" href="#kids"><div class="cc-ic">${bit('happy', 56)}</div><div><h2>Бит в лабиринте</h2><p>Детская тропа для 10–12 лет: собери программу из блоков, чтобы Бит дошёл до зарядки. Шаги, циклы, условия и первый взгляд на Python.</p>
-        <span class="small">12 уровней · звёзд ${Object.values(s.kids || {}).reduce((a, b) => a + b, 0)} из 36</span></div></a>
       ${SOON.map(c => `<div class="course-card soon"><div class="cc-ic">${icon('lock')}</div><div><h2>${esc(c.title)}</h2><p>${esc(c.about)}</p><span class="small">Скоро</span></div></div>`).join('')}
     </div></section>`;
   $$('[data-course]', view).forEach(b => b.onclick = () => switchCourse(b.dataset.course));

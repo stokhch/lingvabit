@@ -411,3 +411,8 @@ body.in-lesson .top,body.in-lesson .nav{display:none}
 .k-foot .pl-foot-in .btn{flex:1}
 .k-foot .pl-foot-in .btn.big{flex:2}
 @media (max-width:600px){.k-board{width:min(100%,calc(40vh * var(--w) / var(--h)))}.kids-hero{align-items:flex-start}.k-foot{gap:6px;padding-top:8px}}
+.lvl{display:inline-block;font-size:12px;font-weight:900;border-radius:8px;padding:2px 8px;margin-bottom:4px;background:var(--line)}
+.lvl.l0{background:#8b5cf6;color:#fff}.lvl.l1{background:color-mix(in srgb,var(--brand) 20%,transparent);color:var(--brand)}
+.lvl.l2{background:color-mix(in srgb,#e0742b 20%,transparent);color:#b4532a}.lvl.l3{background:color-mix(in srgb,var(--coral) 20%,transparent);color:var(--coral)}
+.kids-card.on{outline:3px solid #8b5cf6}
+.k-nextpath{display:grid;gap:4px;margin-top:18px}
