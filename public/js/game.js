@@ -141,6 +141,8 @@ export const BADGES = [
   { id: 'slayer', title: 'Охотник на глюки', about: 'Победить 5 глюков-боссов', test: s => s.stats.bosses >= 5 },
   { id: 'blitz', title: 'Молниеносный', about: 'Набрать 20 очков в «Молнии»', test: s => Object.values(s.blitz || {}).some(v => v >= 20) },
   { id: 'gradeS', title: 'Оценка S', about: 'Победить глюка, не потеряв ни одного щита', test: s => s.stats.flawless >= 1 },
+  { id: 'kids', title: 'Юный программист', about: 'Пройти детскую тропу «Бит в лабиринте»', test: s => Object.keys(s.kids || {}).length >= 12 },
+  { id: 'kids3', title: 'Три звезды', about: 'Пройти уровень лабиринта на три звезды', test: s => Object.values(s.kids || {}).some(v => v >= 3) },
   { id: 'history', title: 'Знаток истории', about: 'Пройти викторину по истории технологии', test: s => Object.keys(s.done).some(k => k.endsWith('-history')) }
 ];
 // Новые достижения (и сразу отмечает их в состоянии)
@@ -198,6 +200,18 @@ export function finishBlitz(s, courseId, result, now = new Date()) {
   const xp = Math.min(XP.blitzMax, Math.ceil(result.score / 2));
   const gain = addXp(s, xp, now);
   return { xp, record, prev, ...gain, badges: checkBadges(s, now.getTime()) };
+}
+
+// Детская тропа: уровень лабиринта пройден на stars звёзд (1–3).
+// Опыт: 10 за первое прохождение и по 3 за каждую новую звезду сверх прежнего рекорда.
+export function finishKids(s, levelId, stars, now = new Date()) {
+  s.kids = s.kids || {};
+  const prev = s.kids[levelId] || 0;
+  if (stars <= prev) return { xp: 0, prev, first: false, level: false, badges: [] };
+  s.kids[levelId] = stars;
+  const xp = (prev ? 0 : 10) + (stars - Math.max(prev, 1)) * 3;
+  const gain = addXp(s, xp, now);
+  return { xp, prev, first: !prev, ...gain, badges: checkBadges(s, now.getTime()) };
 }
 
 export function openChest(s, nodeId, now = new Date()) {

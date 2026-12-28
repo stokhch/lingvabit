@@ -30,8 +30,10 @@
 | [ryanb/ruby-warrior](https://github.com/ryanb/ruby-warrior) | MIT | Башня из этажей и оценка за прохождение. У нас оценка S/A/B/C в конце урока. |
 | [AlexNisnevich/untrusted](https://github.com/AlexNisnevich/untrusted) | — | Каждый уровень — эпизод приключения. У нас миссии разделов от Бита. |
 | [wolandark/bash-dungeon](https://github.com/wolandark/bash-dungeon) | BSD-3-Clause | Изучение команд как прохождение подземелья. Та же идея сюжета вокруг команд. |
-| [blockly-games/blockly-games](https://github.com/blockly-games/blockly-games) | Apache-2.0 | Короткие уровни-головоломки для детей. Отсюда «Молния»: быстрые раунды по уже открытому. |
-| [hedyorg/hedy](https://github.com/hedyorg/hedy) | EUPL-1.2 | Постепенное усложнение по уровням. Подтверждает устройство тропы: от простых команд к сложным. |
+| [blockly-games/blockly-games](https://github.com/blockly-games/blockly-games) | Apache-2.0 | Короткие уровни-головоломки для детей и показ кода, в который превращаются блоки. Отсюда «Молния» и идея детской тропы: персонаж в лабиринте, программа из блоков, лимит блоков на уровень. Рисунки, лабиринты и код свои. |
+| [fredoverflow/karel](https://github.com/fredoverflow/karel) | — | Робот Карел: исполнитель с командами «вперёд/поворот» и условиями «впереди свободно». Та же модель у Бита в лабиринте. |
+| [scratchfoundation/scratch-gui](https://github.com/scratchfoundation/scratch-gui) | AGPL-3.0 | Цветные блоки-«ящики» для циклов и условий. У нас блоки ставятся касанием, без перетаскивания. Код не копировался. |
+| [hedyorg/hedy](https://github.com/hedyorg/hedy) | EUPL-1.2 | Постепенный переход к настоящему языку. В детской тропе рядом с блоками сразу виден Python. |
 | [open-spaced-repetition/ts-fsrs](https://github.com/open-spaced-repetition/ts-fsrs) | MIT | Кандидат на замену SM-2 в повторениях. |
 
 Код этих игр не копировался, взяты только механики. Название, маскот (жучок Бит), глюки-боссы, тексты, учебная база и все задания — оригинальные. Имена, персонажи и графика коммерческих приложений для изучения языков не использовались. Слонёнок — символ PostgreSQL, поэтому он не стал маскотом Лингвабита.

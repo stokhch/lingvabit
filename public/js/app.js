@@ -7,6 +7,7 @@ import { COURSES, SOON, courseById, courseOfUid } from './data/courses.js';
 import { HISTORY } from './data/history.js';
 import { questFor } from './data/quests.js';
 import { renderBlitz } from './views/blitz.js';
+import { renderKidsMap, renderKidsLevel } from './views/kids.js';
 import { pathState, findNode, buildLesson, buildBoss, buildReview, coursePool, lessonCount, seeded, taskExercise, shuffle } from './lesson.js';
 import { renderPlayer, batteryHtml } from './views/player.js';
 import { renderSandbox } from './views/sandbox.js';
@@ -55,7 +56,7 @@ function route() {
   cleanup?.(); cleanup = null;
   const h = decodeURIComponent(location.hash.slice(1)) || 'path';
   const view = $('#view');
-  document.body.classList.toggle('in-lesson', h.startsWith('lesson-') || h === 'review-go' || h === 'history-quiz' || h === 'blitz');
+  document.body.classList.toggle('in-lesson', h.startsWith('lesson-') || h === 'review-go' || h === 'history-quiz' || h === 'blitz' || h.startsWith('kids-'));
   $$('[data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === h || (h === 'path' && a.dataset.nav === 'path')));
   topStats();
   window.scrollTo(0, 0);
@@ -63,7 +64,8 @@ function route() {
   if (h === 'review-go') return startReview(view);
   if (h === 'history-quiz') return startHistoryQuiz(view);
   if (h === 'blitz') return startBlitz(view);
-  ({ path: renderPath, courses: renderCourses, review: renderReviewIntro, sandbox: renderSandbox, cheats: renderCheats, profile: renderProfile, history: renderHistory }[h] || renderPath)(view);
+  if (h.startsWith('kids-')) { cleanup = renderKidsLevel(view, h.slice(5), { onExit: () => { location.hash = 'kids'; }, onNext: id => { location.hash = 'kids-' + id; } }); return; }
+  ({ path: renderPath, courses: renderCourses, review: renderReviewIntro, sandbox: renderSandbox, kids: renderKidsMap, cheats: renderCheats, profile: renderProfile, history: renderHistory }[h] || renderPath)(view);
 }
 
 // ---------- тропа ----------
@@ -124,6 +126,7 @@ function renderPath(view) {
         <div class="small muted">До уровня ${lv.level + 1}: ${lv.left} XP${rank.next ? ` · следующее звание «${esc(rank.next.title)}» на уровне ${rank.next.from}` : ''}</div>
       </div>
       ${COURSES.filter(c => c.id !== C().id).map(c => `<button class="card other-path" data-course="${c.id}"><b>${icon(c.icon || 'map')} ${esc(c.hero || c.title)}</b><span class="small muted">${esc(PITCH[c.id] || c.about)}</span></button>`).join('')}
+      <a class="card kids-side" href="#kids"><b>${icon('grid')} Бит в лабиринте</b><span class="small muted">Детская тропа 10–12 лет: программы из блоков и первый Python.</span></a>
       <a class="card blitz-card" href="#blitz"><b>${icon('bolt')} Молния</b><span class="small muted">60 секунд на скорость по открытым командам.${s.blitz?.[C().id] ? ` Рекорд: <b>${s.blitz[C().id]}</b>.` : ''}</span></a>
       <a class="card" href="#sandbox"><b>${icon('term')} Песочница</b><span class="small muted">Свободные запросы к базе кофейни.</span></a>
     </aside></div>`;
@@ -276,6 +279,8 @@ function renderCourses(view) {
         return `<button class="course-card ${c.id === C().id ? 'on' : ''}" data-course="${c.id}"><div class="cc-ic">${icon(c.icon || 'map')}</div><div><h2>${esc(c.hero || c.title)}</h2><p>${esc(c.about)}</p>
           <span class="small">${c.units.length} ${plural(c.units.length, 'раздел', 'раздела', 'разделов')} · пройдено ${chests}${c.id === C().id ? ' · сейчас здесь' : ''}</span></div></button>`;
       }).join('')}
+      <a class="course-card kids-card" href="#kids"><div class="cc-ic">${bit('happy', 56)}</div><div><h2>Бит в лабиринте</h2><p>Детская тропа для 10–12 лет: собери программу из блоков, чтобы Бит дошёл до зарядки. Шаги, циклы, условия и первый взгляд на Python.</p>
+        <span class="small">12 уровней · звёзд ${Object.values(s.kids || {}).reduce((a, b) => a + b, 0)} из 36</span></div></a>
       ${SOON.map(c => `<div class="course-card soon"><div class="cc-ic">${icon('lock')}</div><div><h2>${esc(c.title)}</h2><p>${esc(c.about)}</p><span class="small">Скоро</span></div></div>`).join('')}
     </div></section>`;
   $$('[data-course]', view).forEach(b => b.onclick = () => switchCourse(b.dataset.course));
