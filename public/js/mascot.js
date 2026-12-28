@@ -91,32 +91,52 @@ export function bit(mood = 'calm', size = 140, cls = '', skin = null) {
   <path d="M62 82q10-14 30-17" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".45"/>
   <ellipse cx="68" cy="108" rx="8" ry="5" fill="#ff8a7a" opacity=".55"/><ellipse cx="132" cy="108" rx="8" ry="5" fill="#ff8a7a" opacity=".55"/>
   ${eyes}${mouth}
-  <g class="bit-db" transform="translate(128 124)">
-    <path d="M0 6v34c0 4 7 7 15 7s15-3 15-7V6" fill="#4f86f7" stroke="${INK}" stroke-width="3.5"/>
-    <path d="M0 18c0 4 7 7 15 7s15-3 15-7M0 30c0 4 7 7 15 7s15-3 15-7" fill="none" stroke="${INK}" stroke-width="3"/>
-    <ellipse cx="15" cy="6" rx="15" ry="6" fill="#8fb4ff" stroke="${INK}" stroke-width="3.5"/>
-    <circle cx="23" cy="34" r="2" fill="#b9ffef"/>
-  </g>
+  <g class="bit-db" transform="translate(128 124)">${held()}</g>
   <ellipse cx="128" cy="152" rx="9" ry="7" fill="${K.face}" stroke="${INK}" stroke-width="3.5"/>
   ${accessory(acc)}
   ${zz}
 </svg>`;
 }
 
+// ---------- что Бит держит в лапках: у каждой тропы своё ----------
+let TOPIC = 'pg';
+export function setTopic(id) { TOPIC = id || 'pg'; }
+const HELD = {
+  db: `<path d="M0 6v34c0 4 7 7 15 7s15-3 15-7V6" fill="#4f86f7" stroke="${INK}" stroke-width="3.5"/><path d="M0 18c0 4 7 7 15 7s15-3 15-7M0 30c0 4 7 7 15 7s15-3 15-7" fill="none" stroke="${INK}" stroke-width="3"/><ellipse cx="15" cy="6" rx="15" ry="6" fill="#8fb4ff" stroke="${INK}" stroke-width="3.5"/><circle cx="23" cy="34" r="2" fill="#b9ffef"/>`,
+  term: `<rect x="-2" y="8" width="34" height="34" rx="5" fill="#16302c" stroke="${INK}" stroke-width="3.5"/><path d="M5 19l6 5-6 5" stroke="#7ef0d4" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 31h10" stroke="#ffc94a" stroke-width="3" stroke-linecap="round"/>`,
+  branch: `<rect x="-2" y="6" width="34" height="38" rx="6" fill="#fff" stroke="${INK}" stroke-width="3.5"/><path d="M9 14v22M9 28c0-6 12-4 12-10" stroke="#e0742b" stroke-width="3" fill="none"/><circle cx="9" cy="14" r="3.5" fill="#e0742b"/><circle cx="9" cy="36" r="3.5" fill="#e0742b"/><circle cx="21" cy="17" r="3.5" fill="#4f86f7"/>`,
+  server: `<rect x="-2" y="8" width="34" height="16" rx="3" fill="#5b6475" stroke="${INK}" stroke-width="3.5"/><rect x="-2" y="26" width="34" height="16" rx="3" fill="#5b6475" stroke="${INK}" stroke-width="3.5"/><circle cx="5" cy="16" r="2.4" fill="#69db7c"/><circle cx="5" cy="34" r="2.4" fill="#ffc94a"/><path d="M12 16h14M12 34h14" stroke="#c1c8d4" stroke-width="2.5" stroke-linecap="round"/>`,
+  bulb: `<path d="M15 4a13 13 0 0 0-8 23c2 2 3 4 3 7h10c0-3 1-5 3-7A13 13 0 0 0 15 4z" fill="#ffe066" stroke="${INK}" stroke-width="3.5"/><path d="M10 38h10M11 43h8" stroke="${INK}" stroke-width="3.5" stroke-linecap="round"/><path d="M11 22l4 4 4-4" stroke="#e0a800" stroke-width="2.5" fill="none"/><path d="M8 12q3-4 7-4" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+  gear: `<g transform="translate(15 25)"><path d="M-3-17h6l1 5 4 2 4-3 4 4-3 4 2 4 5 1v6l-5 1-2 4 3 4-4 4-4-3-4 2-1 5h-6l-1-5-4-2-4 3-4-4 3-4-2-4-5-1v-6l5-1 2-4-3-4 4-4 4 3 4-2z" fill="#adb5bd" stroke="${INK}" stroke-width="3"/><circle r="5" fill="#fff" stroke="${INK}" stroke-width="3"/></g>`,
+  battery: `<rect x="1" y="10" width="28" height="34" rx="5" fill="#fff" stroke="${INK}" stroke-width="3.5"/><rect x="9" y="5" width="12" height="6" rx="2" fill="${INK}"/><rect x="6" y="30" width="18" height="10" rx="2" fill="#69db7c"/><path d="M17 15l-5 8h6l-4 7" stroke="#e0a800" stroke-width="2.5" fill="none" stroke-linejoin="round"/>`
+};
+const HELD_OF = { pg: 'db', ora: 'db', py: 'term', git: 'branch', pve: 'server', ai: 'bulb', rb: 'gear', kids: 'battery' };
+const held = () => HELD[HELD_OF[TOPIC] || 'db'];
+
 // ---------- реплики Бита ----------
 const LINES = {
-  right: ['Точно! Запрос как по учебнику.', 'Есть! Postgres доволен.', 'Чисто. Ни одного бага.', 'Да! Так и пишут сеньоры.', 'Верно! Ещё одна команда в копилке.', 'Компилируется! В смысле, выполняется. Отлично!'],
-  wrong: ['Почти. Это не баг, это опыт.', 'Не беда: ошибка — лучший учитель.', 'Упс. Давай разберём и вернёмся к этому в конце урока.', 'Ничего, даже у Postgres бывают ERROR.', 'Сейчас запомним — и в следующий раз будет зелёным.'],
+  right: ['Точно!', 'Есть! Так держать.', 'Чисто, без единой ошибки.', 'Верно! Ещё одна карточка в копилке.', 'Да! Отличный ответ.', 'В точку!'],
+  wrong: ['Почти. Это не провал, это опыт.', 'Не беда: ошибка — лучший учитель.', 'Упс. Давай разберём и вернёмся к этому в конце урока.', 'Сейчас запомним — и в следующий раз будет зелёным.'],
   boss: ['Попадание! Глюк шатается.', 'Бах! Минус одна жизнь у глюка.', 'Точный удар!', 'Глюк такого не ожидал!'],
   shield: ['Ай, глюк пробил щит. Держимся!', 'Глюк попал. Соберись, у нас ещё есть щиты.', 'Минус щит. Сейчас отыграемся!'],
   combo: ['Комбо ×{n}! Не останавливайся!', '{n} подряд! Ты в потоке.', 'Серия {n}! Антенны дымятся!'],
-  start: ['Поехали! Я рядом.', 'Включаю Postgres. Начинаем!', 'Кофе налит, база запущена. Вперёд!'],
-  done: ['Урок пройден! Батарейка заряжается.', 'Готово! Эти команды теперь твои.', 'Сделано! Postgres пожал бы тебе руку, если бы она у него была.'],
-  perfect: ['Без единой ошибки! Это уровень продакшена.', 'Ни одного бага за урок. Так держать!'],
+  start: ['Поехали! Я рядом.', 'Начинаем! Я подскажу, если что.'],
+  done: ['Урок пройден! Батарейка заряжается.', 'Готово! Это теперь твоё.', 'Сделано! Ещё шаг вперёд.'],
+  perfect: ['Без единой ошибки! Вот это класс.', 'Ни одной ошибки за урок. Так держать!'],
   query: ['Это настоящий Postgres — пиши запрос смело, база откатится сама.', 'Можно сначала нажать «Выполнить» и посмотреть результат.', 'Не помнишь столбцы? Они в списке таблиц под заданием.']
 };
+// Фразы, которые подходят только к своей тропе: добавляются к общим
+const TOPIC_LINES = {
+  pg: { right: ['Запрос как по учебнику.', 'Postgres доволен.'], wrong: ['Ничего, даже у Postgres бывают ERROR.'], done: ['Postgres пожал бы тебе руку, если бы она у него была.'], perfect: ['Это уровень продакшена.'] },
+  ora: { right: ['Запрос как по учебнику.', 'Postgres доволен.'], wrong: ['Ничего, даже у Postgres бывают ERROR.'] },
+  py: { right: ['Python бы тебя похвалил.', 'Так пишут настоящие программисты!'], wrong: ['Даже у опытных бывает SyntaxError.'], done: ['Ещё немного — и напишешь свою игру.'] },
+  git: { right: ['Можно коммитить!', 'Чистая история!'], wrong: ['Не страшно: в git почти всё можно откатить.'] },
+  pve: { right: ['Сервер одобряет.', 'Кластер доволен.'], wrong: ['Не страшно: на то и снимки, чтобы откатиться.'] },
+  ai: { right: ['Модель бы позавидовала!', 'Нейроны в ударе!'], wrong: ['Даже нейросети ошибаются, а потом учатся.'], done: ['Теперь ты можешь объяснить это друзьям.'] },
+  rb: { right: ['Робот поехал бы как надо!', 'Датчики довольны.'], wrong: ['Даже роботы иногда врезаются. Пробуем ещё!'], done: ['Ещё немного — и соберёшь своего робота.'] }
+};
 export function say(kind, n = 0) {
-  const arr = LINES[kind] || LINES.right;
+  const arr = [...(LINES[kind] || LINES.right), ...(TOPIC_LINES[TOPIC]?.[kind] || [])];
   return arr[Math.floor(Math.random() * arr.length)].replace('{n}', n);
 }
 

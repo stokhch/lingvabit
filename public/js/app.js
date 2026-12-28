@@ -1,7 +1,7 @@
 // Точка входа: шапка, маршрутизация по #хэшу, тропа курса, шпаргалка, профиль.
 import { store } from './store.js';
 import { esc, md, $, $$, icon, modal, plural, toast, confetti } from './ui.js';
-import { bit, glitch, setSkin } from './mascot.js';
+import { bit, glitch, setSkin, setTopic } from './mascot.js';
 import { renderShop } from './views/shop.js';
 import { account } from './account.js';
 import * as G from './game.js';
@@ -67,6 +67,7 @@ function topStats() {
 function route() {
   cleanup?.(); cleanup = null;
   const h = decodeURIComponent(location.hash.slice(1)) || 'path';
+  setTopic(S().home === 'kids' || h.startsWith('kids') ? 'kids' : C().id); // Бит держит предмет своей тропы, реплики под тропу
   const view = $('#view');
   document.body.classList.toggle('in-lesson', h.startsWith('lesson-') || h === 'review-go' || h === 'history-quiz' || h === 'blitz' || h.startsWith('kids-'));
   $$('[data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === h || (h === 'path' && a.dataset.nav === 'path')));
@@ -428,7 +429,7 @@ function renderProfile(view) {
       <span class="bar"><i style="width:${lv.pct}%"></i></span></div></div>
     <div id="acc-box" class="card acc-box"><span class="small muted">Проверяю аккаунт…</span></div>
     <div class="stats-grid">
-      ${[['Уроков', st.lessons], ['Без ошибок', st.perfect], ['Глюков повержено', st.bosses], ['Рекорд «Молнии»', Math.max(0, ...Object.values(s.blitz || {}))], ['SQL-заданий решено', st.queries], ['Точность', acc + '%'], ['Лучшее комбо', st.bestCombo], ['Рекорд стрика', s.bestStreak], ['Команд в памяти', Object.keys(s.cards).length]]
+      ${[['Уроков', st.lessons], ['Без ошибок', st.perfect], ['Глюков повержено', st.bosses], ['Рекорд «Молнии»', Math.max(0, ...Object.values(s.blitz || {}))], ...(st.queries ? [['SQL-заданий решено', st.queries]] : []), ['Точность', acc + '%'], ['Лучшее комбо', st.bestCombo], ['Рекорд стрика', s.bestStreak], ['Карточек в памяти', Object.keys(s.cards).length]]
         .map(([t, v]) => `<div class="stat"><b>${v}</b><span>${t}</span></div>`).join('')}
     </div>
     <a class="card shop-link" href="#shop">${bit('happy', 56)}<div><b>${icon('coin')} ${s.coins || 0} монет · Магазин Бита</b><div class="small muted">Скины и аксессуары за монеты, заработанные учёбой.</div></div></a>

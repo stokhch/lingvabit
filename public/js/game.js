@@ -49,8 +49,8 @@ export const RANKS = [
   { from: 7, title: 'Крепкий мидл' },
   { from: 9, title: 'Сеньор' },
   { from: 12, title: 'Тимлид' },
-  { from: 15, title: 'Архитектор баз данных' },
-  { from: 20, title: 'Гуру запросов' }
+  { from: 15, title: 'Архитектор' },
+  { from: 20, title: 'Гуру технологий' }
 ];
 export function rankFor(level) {
   let i = 0;
@@ -127,8 +127,8 @@ export const strength = c => !c ? 0 : c.ivl >= 21 ? 4 : c.ivl >= 7 ? 3 : c.ivl >
 
 // ---------- достижения ----------
 export const BADGES = [
-  { id: 'first', title: 'Первый запрос', about: 'Пройти первый урок', test: s => s.stats.lessons >= 1 },
-  { id: 'perfect', title: 'Ни одного бага', about: 'Пройти урок без ошибок', test: s => s.stats.perfect >= 1 },
+  { id: 'first', title: 'Первый шаг', about: 'Пройти первый урок', test: s => s.stats.lessons >= 1 },
+  { id: 'perfect', title: 'Без единой ошибки', about: 'Пройти урок без ошибок', test: s => s.stats.perfect >= 1 },
   { id: 'streak3', title: 'Три дня подряд', about: 'Стрик 3 дня', test: s => s.bestStreak >= 3 },
   { id: 'streak7', title: 'Неделя в продакшене', about: 'Стрик 7 дней', test: s => s.bestStreak >= 7 },
   { id: 'streak30', title: 'Аптайм 30 дней', about: 'Стрик 30 дней', test: s => s.bestStreak >= 30 },
@@ -137,7 +137,7 @@ export const BADGES = [
   { id: 'queries10', title: 'Пишу SQL сам', about: 'Решить 10 заданий на настоящей базе', test: s => s.stats.queries >= 10 },
   { id: 'combo10', title: 'Комбо ×10', about: '10 верных ответов подряд', test: s => s.stats.bestCombo >= 10 },
   { id: 'review20', title: 'Память как у сервера', about: '20 ответов в повторении', test: s => s.stats.reviews >= 20 },
-  { id: 'sandbox', title: 'Исследователь', about: 'Выполнить 5 запросов в песочнице', test: s => s.stats.sandbox >= 5 },
+  { id: 'sandbox', title: 'Исследователь', about: '5 раз запустить что-нибудь в песочнице', test: s => s.stats.sandbox >= 5 },
   { id: 'half', title: 'Половина пути', about: 'Открыть 6 сундуков', test: s => Object.keys(s.done).filter(k => k.endsWith('-chest')).length >= 6 },
   { id: 'course', title: 'Магистр PostgreSQL', about: 'Пройти весь курс PostgreSQL', test: s => Object.keys(s.done).filter(k => k.endsWith('-chest') && /^(psql|select|where|order|agg|ddl|dml|join|sub|pgfeat|tx)-/.test(k)).length >= 11 },
   { id: 'oracle', title: 'Переехал с Oracle', about: 'Пройти тропу для знатоков Oracle', test: s => Object.keys(s.done).filter(k => k.endsWith('-chest') && k.startsWith('o-')).length >= 6 },
