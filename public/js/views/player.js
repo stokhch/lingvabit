@@ -1,7 +1,7 @@
 // Экран урока: одно упражнение за другим, проверка, обратная связь от Бита, итоги.
 // Ошибочные упражнения с командами возвращаются в конец урока (один раз), как в языковых приложениях.
 import { esc, md, icon, $, $$, resultTable, plural, confetti } from '../ui.js';
-import { bit, say } from '../mascot.js';
+import { bit, say, glitch } from '../mascot.js';
 import { isCorrect, normalize, exerciseItems, shuffle } from '../lesson.js';
 import { openDb, runSql, checkQuery } from '../pg.js';
 import { DEMO_TABLES } from '../data/pg-demo.js';
@@ -15,12 +15,15 @@ const TITLES = {
   bug: 'Найди баг', order: 'Расставь по порядку', choice: 'Вопрос на понимание'
 };
 
-// opts: { title, steps, kind: 'lesson'|'boss'|'review', nodeId, ci, onDone(result) }
+// opts: { title, steps, kind: 'lesson'|'boss'|'review', nodeId, ci, sql, onDone(result), onExit(), onRetry(),
+//         intro: { title, text } — сюжетная заставка перед уроком,
+//         boss: { name, taunt, win, color } — битва с глюком: у глюка здоровье по числу заданий, у игрока щиты }
 export function renderPlayer(root, opts) {
   const S = store.state;
   const queue = opts.steps.map(s => ({ ...s }));
   let pos = 0, total = queue.length;
-  const res = { kind: opts.kind, mistakes: 0, answers: 0, correct: 0, queries: 0, combo: 0, bestCombo: 0 };
+  const res = { kind: opts.kind, mistakes: 0, answers: 0, correct: 0, queries: 0, combo: 0, bestCombo: 0, bonus: 0 };
+  const boss = opts.boss ? { ...opts.boss, hp: queue.length, max: queue.length, shields: G.SHIELDS } : null;
   const startedAt = Date.now();
   let cur = null; // { ex, answer, ready, check }
   let phase = 'answer';
@@ -29,8 +32,12 @@ export function renderPlayer(root, opts) {
     <div class="pl-top">
       <button class="icon-btn" id="pl-exit" aria-label="Выйти из урока">${icon('x')}</button>
       <div class="pl-bar"><i id="pl-progress"></i></div>
-      <div class="pl-combo" id="pl-combo" hidden>${icon('flame')}<b>0</b></div>
+      <div class="pl-combo" id="pl-combo" hidden>${icon('flame')}<b>0</b><small></small></div>
     </div>
+    ${boss ? `<div class="boss-strip" id="boss-strip">
+      <div class="bs-me">${bit('calm', 44)}<span class="shields" id="bs-shields"></span></div>
+      <div class="bs-hp"><div class="bs-name">${esc(boss.name)}</div><div class="hp"><i id="bs-hp"></i></div></div>
+      <div class="bs-foe" id="bs-foe">${glitch('idle', 56, boss.color)}</div></div>` : ''}
     <div class="pl-body" id="pl-body"></div>
     <div class="pl-foot" id="pl-foot"></div>
   </div>`;
@@ -63,14 +70,34 @@ export function renderPlayer(root, opts) {
   document.addEventListener('keydown', onKey);
 
   function progress() {
-    $('#pl-progress', root).style.width = `${Math.round((pos / total) * 100)}%`;
+    $('#pl-progress', root).style.width = `${Math.round((boss ? (boss.max - boss.hp) / boss.max : pos / total) * 100)}%`;
     const c = $('#pl-combo', root);
-    c.hidden = res.combo < 3;
+    const tier = G.comboTier(res.combo);
+    c.hidden = !tier;
     c.querySelector('b').textContent = res.combo;
+    c.querySelector('small').textContent = tier && tier.mult > 1 ? `×${tier.mult}` : '';
+    c.className = 'pl-combo' + (tier ? ' t' + tier.mult : '');
+    if (boss) {
+      $('#bs-hp', root).style.width = `${Math.round((boss.hp / boss.max) * 100)}%`;
+      $('#bs-shields', root).innerHTML = Array.from({ length: G.SHIELDS }, (_, i) => `<i class="${i < boss.shields ? 'on' : ''}">${icon('shield')}</i>`).join('');
+    }
+  }
+  function floatText(text, cls = '') {
+    const f = document.createElement('div');
+    f.className = 'float-xp ' + cls; f.textContent = text;
+    $('.pl-top', root).append(f);
+    setTimeout(() => f.remove(), 1100);
+  }
+  function foe(mood) {
+    if (!boss) return;
+    const el = $('#bs-foe', root);
+    el.innerHTML = glitch(mood, 56, boss.color);
+    el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
   }
 
   function next() {
     progress();
+    if (boss && boss.shields <= 0) return defeat();
     if (pos >= queue.length) return finish();
     phase = 'answer';
     const ex = queue[pos];
@@ -136,13 +163,27 @@ export function renderPlayer(root, opts) {
     } else ok = judge(ex, cur.answer);
     phase = 'feedback';
     res.answers++;
-    if (ok) { res.correct++; res.combo++; res.bestCombo = Math.max(res.bestCombo, res.combo); if (ex.type === 'query') res.queries++; sfx('ok'); }
-    else { res.mistakes++; res.combo = 0; sfx('bad'); }
+    let shieldBack = false;
+    if (ok) {
+      res.correct++; res.combo++; res.bestCombo = Math.max(res.bestCombo, res.combo); if (ex.type === 'query') res.queries++; sfx('ok');
+      const b = G.comboBonus(res.combo);
+      res.bonus += b;
+      if (b) floatText(`+${b} XP`, 'bonus');
+      if (boss) {
+        boss.hp--; foe(boss.hp ? 'hit' : 'down');
+        if (res.combo % 5 === 0 && boss.shields < G.SHIELDS) { boss.shields++; shieldBack = true; floatText('+1 щит', 'shield'); }
+      }
+    } else {
+      res.mistakes++; res.combo = 0; sfx('bad');
+      if (boss) { boss.shields--; foe('laugh'); $('#boss-strip', root).classList.add('hurt'); setTimeout(() => $('#boss-strip', root)?.classList.remove('hurt'), 500); }
+    }
     for (const it of exerciseItems(ex)) G.practiced(S, it.uid, ok);
-    // ошибку в команде — повторить в конце урока (один раз)
-    if (!ok && ex.item && !ex.retry) { queue.push({ ...ex, retry: true, options: ex.options && shuffle(ex.options), tiles: ex.tiles && shuffle(ex.tiles) }); total++; }
+    // ошибку в команде — повторить в конце урока (один раз); в битве с глюком — любое задание, пока глюк жив
+    const again = boss ? !ok : !ok && ex.item && !ex.retry;
+    if (again) { queue.push({ ...ex, retry: true, options: ex.options && shuffle(ex.options), tiles: ex.tiles && shuffle(ex.tiles) }); total++; }
     lockArea(ex, ok);
-    const line = ok ? (res.combo >= 5 && res.combo % 5 === 0 ? say('combo', res.combo) : say('right')) : say('wrong');
+    let line = ok ? (res.combo >= 5 && res.combo % 5 === 0 ? say('combo', res.combo) : say('right')) : say('wrong');
+    if (boss) line = ok ? (shieldBack ? `Серия ${res.combo}! Щит восстановлен.` : boss.hp ? say('boss') : 'Глюк повержен!') : boss.shields ? say('shield') : 'Щиты кончились…';
     footer(ok ? 'ok' : 'bad', { line, html: explain(ex, ok) + extra });
     progress();
   }
@@ -311,9 +352,10 @@ export function renderPlayer(root, opts) {
     const acc = res.answers ? Math.round((res.correct / res.answers) * 100) : 100;
     const ch = G.charge(S);
     body.innerHTML = `<div class="finish">
-      ${bit(out.perfect ? 'wow' : 'happy', 150)}
-      <h1>${out.perfect ? 'Идеально!' : opts.kind === 'review' ? 'Повторение готово' : 'Урок пройден!'}</h1>
-      <p class="lead">${esc(out.perfect ? say('perfect') : say('done'))}</p>
+      ${boss ? `<div class="fin-duel">${bit('wow', 130)}${glitch('down', 90, boss.color)}</div>` : bit(out.perfect ? 'wow' : 'happy', 150)}
+      <div class="grade g${out.grade.letter}" title="${esc(out.grade.title)}"><b>${out.grade.letter}</b><span>${esc(out.grade.title)}</span></div>
+      <h1>${boss ? `Победа! «${esc(boss.name)}» больше не страшен` : out.perfect ? 'Идеально!' : opts.kind === 'review' ? 'Повторение готово' : 'Урок пройден!'}</h1>
+      <p class="lead">${esc(boss ? boss.win : out.perfect ? say('perfect') : say('done'))}</p>
       <div class="fin-stats">
         <div class="fs xp"><b>+${out.xp}</b><span>опыта</span></div>
         <div class="fs acc"><b>${acc}%</b><span>точность</span></div>
@@ -321,6 +363,7 @@ export function renderPlayer(root, opts) {
         <div class="fs streak"><b>${S.streak}</b><span>${plural(S.streak, 'день', 'дня', 'дней')} подряд</span></div>
       </div>
       <div class="battery-line">${batteryHtml(ch)}<span>${esc(ch.title)}${ch.left ? ` · до цели ${ch.left} XP` : ''}</span></div>
+      ${out.bonus ? `<p class="notice">${icon('flame')} Бонус за комбо: +${out.bonus} XP (лучшая серия ${res.bestCombo})</p>` : ''}
       ${out.streak?.used ? `<p class="notice">${icon('snow')} Заморозка спасла стрик за ${out.streak.used} ${plural(out.streak.used, 'день', 'дня', 'дней')}.</p>` : ''}
       ${out.level ? `<p class="notice">${icon('star')} Новый уровень ${out.level}: ${esc(G.rankFor(out.level).title)}</p>` : ''}
       ${out.badges.map(b => `<p class="notice">${icon('trophy')} Достижение: <b>${esc(b.title)}</b></p>`).join('')}
@@ -332,7 +375,42 @@ export function renderPlayer(root, opts) {
     $('#pl-progress', root).style.width = '100%';
   }
 
-  next();
+  // ---------- поражение в битве ----------
+  function defeat() {
+    document.removeEventListener('keydown', onKey);
+    const out = G.failBoss(S, res);
+    store.save();
+    body.innerHTML = `<div class="finish">
+      <div class="fin-duel">${bit('sad', 120)}${glitch('laugh', 100, boss.color)}</div>
+      <h1>«${esc(boss.name)}» пока сильнее</h1>
+      <p class="lead">Щиты кончились, но глюк потерял ${boss.max - boss.hp} из ${boss.max} жизней. Повтори теорию и возвращайся: каждая попытка учит.</p>
+      <div class="fin-stats"><div class="fs xp"><b>+${out.xp}</b><span>опыта за попытку</span></div>
+        <div class="fs acc"><b>${res.correct}</b><span>${plural(res.correct, 'удар', 'удара', 'ударов')}</span></div></div>
+    </div>`;
+    foot.className = 'pl-foot is-bad';
+    foot.innerHTML = `<div class="pl-foot-in"><button class="btn ghost" id="pl-out">К тропе</button><button class="btn big" id="pl-go">Реванш!</button></div>`;
+    $('#pl-out', root).onclick = () => opts.onExit?.();
+    $('#pl-go', root).onclick = () => (opts.onRetry || opts.onExit)?.();
+    $('#pl-go', root).focus();
+  }
+
+  // ---------- заставка: миссия раздела или вызов глюка ----------
+  function intro() {
+    const it = boss ? { title: `Битва: ${boss.name}`, text: boss.taunt, sub: `У глюка ${boss.max} ${plural(boss.max, 'жизнь', 'жизни', 'жизней')}: каждый верный ответ — удар. У тебя ${G.SHIELDS} щита, ошибка стоит щита. 5 верных подряд возвращают щит.` } : opts.intro;
+    body.innerHTML = `<div class="intro ${boss ? 'is-boss' : ''}">
+      ${boss ? `<div class="fin-duel">${bit('think', 120)}<div class="vs">VS</div>${glitch('laugh', 120, boss.color)}</div>` : bit('wow', 140)}
+      <div class="unit-n">${boss ? 'Проверка раздела' : esc(opts.title)}</div>
+      <h1>${esc(it.title)}</h1>
+      <p class="intro-say">${boss ? '«' + esc(it.text) + '»' : md(it.text)}</p>
+      ${it.sub ? `<p class="small muted">${esc(it.sub)}</p>` : ''}
+    </div>`;
+    foot.className = 'pl-foot';
+    foot.innerHTML = `<div class="pl-foot-in"><span></span><button class="btn big" id="pl-go">${boss ? 'В бой!' : 'Принять миссию'}</button></div>`;
+    $('#pl-go', root).onclick = () => { sfx('tap'); next(); };
+    $('#pl-go', root).focus({ preventScroll: true });
+  }
+
+  if (boss || opts.intro) { progress(); intro(); } else next();
   return () => document.removeEventListener('keydown', onKey);
 }
 

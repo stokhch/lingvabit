@@ -14,7 +14,8 @@ export function emptyState() {
     done: {},          // пройденные узлы тропы: { nodeId: время }
     cards: {},         // интервальные повторения: { itemUid: карточка SM-2 }
     badges: {},        // { badgeId: время }
-    stats: { lessons: 0, perfect: 0, answers: 0, correct: 0, queries: 0, reviews: 0, sandbox: 0, bestCombo: 0, bosses: 0 }
+    blitz: {},         // рекорды «Молнии»: { courseId: очки }
+    stats: { lessons: 0, perfect: 0, answers: 0, correct: 0, queries: 0, reviews: 0, sandbox: 0, bestCombo: 0, bosses: 0, flawless: 0, bossLost: 0, blitz: 0 }
   };
 }
 

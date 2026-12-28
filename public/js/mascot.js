@@ -59,6 +59,8 @@ export function bit(mood = 'calm', size = 140, cls = '') {
 const LINES = {
   right: ['Точно! Запрос как по учебнику.', 'Есть! Postgres доволен.', 'Чисто. Ни одного бага.', 'Да! Так и пишут сеньоры.', 'Верно! Ещё одна команда в копилке.', 'Компилируется! В смысле, выполняется. Отлично!'],
   wrong: ['Почти. Это не баг, это опыт.', 'Не беда: ошибка — лучший учитель.', 'Упс. Давай разберём и вернёмся к этому в конце урока.', 'Ничего, даже у Postgres бывают ERROR.', 'Сейчас запомним — и в следующий раз будет зелёным.'],
+  boss: ['Попадание! Глюк шатается.', 'Бах! Минус одна жизнь у глюка.', 'Точный удар!', 'Глюк такого не ожидал!'],
+  shield: ['Ай, глюк пробил щит. Держимся!', 'Глюк попал. Соберись, у нас ещё есть щиты.', 'Минус щит. Сейчас отыграемся!'],
   combo: ['Комбо ×{n}! Не останавливайся!', '{n} подряд! Ты в потоке.', 'Серия {n}! Антенны дымятся!'],
   start: ['Поехали! Я рядом.', 'Включаю Postgres. Начинаем!', 'Кофе налит, база запущена. Вперёд!'],
   done: ['Урок пройден! Батарейка заряжается.', 'Готово! Эти команды теперь твои.', 'Сделано! Postgres пожал бы тебе руку, если бы она у него была.'],
@@ -68,4 +70,28 @@ const LINES = {
 export function say(kind, n = 0) {
   const arr = LINES[kind] || LINES.right;
   return arr[Math.floor(Math.random() * arr.length)].replace('{n}', n);
+}
+
+// ---------- глюк — босс раздела (оригинальный рисунок) ----------
+// Угловатый пиксельный монстрик с одним глазом и антенной-молнией. Настроения: idle, hit, down, laugh.
+export function glitch(mood = 'idle', size = 120, color = '#d6457a', cls = '') {
+  const body = mood === 'down' ? '#9aa6a3' : color;
+  const eye = {
+    hit: `<path d="M46 50l10 6-10 6M74 50l-10 6 10 6" stroke="${INK}" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+    down: `<path d="M50 48l14 14M64 48L50 62M66 48l14 14M80 48L66 62" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>`,
+    laugh: `<path d="M48 58q12-14 24 0" stroke="${INK}" stroke-width="5" fill="none" stroke-linecap="round"/>`
+  }[mood] || `<circle cx="60" cy="56" r="15" fill="#fff" stroke="${INK}" stroke-width="3.5"/><circle cx="63" cy="58" r="7" fill="${INK}"/><circle cx="65" cy="55" r="2.2" fill="#fff"/><path d="M44 38l12 6M76 38l-12 6" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>`;
+  const mouth = {
+    laugh: `<path d="M40 76h40l-6 14h-28z" fill="${INK}"/><path d="M46 76l4 5 4-5 4 5 4-5 4 5 4-5" fill="#fff"/>`,
+    down: `<path d="M44 84q16-8 32 0" stroke="${INK}" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+    hit: `<ellipse cx="60" cy="82" rx="8" ry="6" fill="${INK}"/>`
+  }[mood] || `<path d="M42 80l6-5 6 5 6-5 6 5 6-5 6 5" stroke="${INK}" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round"/>`;
+  return `<svg class="glitch glitch-${mood} ${cls}" width="${size}" height="${size}" viewBox="0 0 120 120" role="img" aria-label="Глюк">
+  <ellipse cx="60" cy="113" rx="34" ry="5" fill="${INK}" opacity=".15"/>
+  <path d="M60 22l-6-14 12 4 4-10" stroke="${INK}" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M22 40l12-12h52l12 12-4 10 6 8-6 10 4 12-10 14H70l-4 8-6-8-6 8-4-8H34L24 90l4-12-6-10 6-8z" fill="${body}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M30 44h10M80 44h8M26 64h6M88 70h6" stroke="#fff" stroke-width="3" opacity=".45" stroke-linecap="round"/>
+  <rect x="32" y="92" width="7" height="7" fill="${INK}" opacity=".35"/><rect x="82" y="30" width="6" height="6" fill="#fff" opacity=".35"/>
+  ${eye}${mouth}
+</svg>`;
 }

@@ -288,3 +288,53 @@ body.in-lesson .top,body.in-lesson .nav{display:none}
   .seg{grid-template-columns:repeat(2,minmax(0,1fr))}
   .unit-head{flex-direction:column;align-items:flex-start}
 }
+
+/* ---------- игровые механики: миссии, битвы с глюками, комбо, оценка, «Молния» ---------- */
+.unit-head .mission{opacity:.95;max-width:56ch}
+.unit-head .mission b{font-weight:900}
+.node.boss{background:#22313a;box-shadow:0 6px 0 #0d161b;width:92px;height:92px}
+.node.boss .glitch{width:72px;height:72px}
+.node.boss.done{background:var(--gold);box-shadow:0 6px 0 #b8860b}
+.node.boss.locked{background:var(--line)}.node.boss.locked .glitch{filter:grayscale(1);opacity:.55}
+.node.boss.current .glitch{animation:wobble 1.4s ease-in-out infinite}
+@keyframes wobble{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg) translateY(-2px)}}
+.pl-top{position:relative}
+.pl-combo small{font-size:13px;margin-left:3px;background:var(--coral);color:#fff;border-radius:8px;padding:0 5px}
+.pl-combo.t2{color:#e0742b}.pl-combo.t3{color:#e03131;animation:blink .6s infinite}
+.pl-combo.t3 small{background:#e03131}
+.float-xp{position:absolute;right:24px;top:44px;font-weight:900;color:var(--gold);font-size:20px;pointer-events:none;animation:floatUp 1s ease-out forwards;z-index:5;text-shadow:0 1px 0 #0003}
+.float-xp.bad{color:var(--coral)}.float-xp.shield{color:#4f86f7;right:auto;left:70px}
+@keyframes floatUp{from{opacity:0;transform:translateY(8px)}20%{opacity:1}to{opacity:0;transform:translateY(-36px)}}
+.boss-strip{display:flex;align-items:center;gap:12px;max-width:900px;width:100%;margin:0 auto;padding:0 16px 6px}
+.boss-strip.hurt{animation:shake .25s 2}
+.bs-me{display:flex;align-items:center;gap:6px}
+.shields{display:flex;gap:2px}.shields i{display:grid;color:var(--line)}.shields i.on{color:#4f86f7}
+.shields .ic{width:22px;height:22px;fill:currentColor;stroke:none}
+.bs-hp{flex:1;display:grid;gap:3px}
+.bs-name{font-weight:900;font-size:13px;color:var(--muted);text-align:right}
+.hp{height:12px;border-radius:7px;background:var(--line);overflow:hidden}
+.hp i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#e03131,#ff6a4d);transition:width .4s;margin-left:auto}
+.bs-foe.shake{animation:shake .3s}
+.intro{text-align:center;display:grid;justify-items:center;gap:6px;padding-top:24px;max-width:620px;margin:0 auto}
+.intro h1{margin:4px 0}
+.intro-say{font-size:20px;line-height:1.45;font-weight:700}
+.intro.is-boss .intro-say{color:#e03131;font-style:italic}
+.fin-duel{display:flex;align-items:flex-end;justify-content:center;gap:16px}
+.vs{font-weight:900;font-size:34px;color:var(--coral);align-self:center}
+.grade{display:grid;justify-items:center;margin:6px 0 -4px}
+.grade b{font-size:54px;line-height:1;font-weight:900;width:84px;height:84px;display:grid;place-items:center;border-radius:50%;border:5px solid currentColor;transform:rotate(-8deg);animation:stamp .45s cubic-bezier(.2,1.6,.4,1)}
+.grade span{font-size:12px;font-weight:800;color:var(--muted);margin-top:4px}
+.grade.gS{color:var(--gold)}.grade.gA{color:var(--brand)}.grade.gB{color:#4f86f7}.grade.gC{color:var(--muted)}
+@keyframes stamp{from{transform:scale(2.4) rotate(-20deg);opacity:0}}
+.bz-score{display:flex;align-items:center;gap:3px;font-weight:900;font-size:20px;color:var(--gold)}.bz-score .ic{fill:currentColor;stroke:none}
+.bz-time i{background:linear-gradient(90deg,#f0b400,#ffd24a);transition:width .1s linear}
+.bz-time.low i{background:linear-gradient(90deg,#e03131,#ff6a4d)}
+.bz-q{display:grid;gap:12px;max-width:720px;margin:0 auto;padding-top:10px}
+.bz-q h2{margin:0}
+.bz-combo{font-weight:900;color:var(--coral);min-height:22px}.bz-combo .ic{width:18px;height:18px;fill:currentColor;stroke:none;vertical-align:-3px}
+.bz-combo.t3{color:#e03131}
+.bz-rules{text-align:left;font-weight:700;line-height:1.7}
+.blitz-card{display:grid;gap:4px;border-color:color-mix(in srgb,var(--gold) 55%,var(--line))}
+.player:has(.boss-strip){grid-template-rows:auto auto 1fr auto}
+.float-xp{top:58px}
+.hero-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.hero-links .hero-hist{margin:0}

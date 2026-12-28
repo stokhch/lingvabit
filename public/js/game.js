@@ -10,7 +10,22 @@ export const dayKey = (d = new Date()) => {
 const daysBetween = (a, b) => Math.round((new Date(b + 'T12:00') - new Date(a + 'T12:00')) / DAY);
 
 // ---------- опыт и уровни ----------
-export const XP = { lesson: 10, perfect: 5, boss: 20, bossPerfect: 10, query: 2, reviewAnswer: 1, chest: 15 };
+export const XP = { lesson: 10, perfect: 5, boss: 20, bossPerfect: 10, query: 2, reviewAnswer: 1, chest: 15, blitzMax: 25 };
+
+// ---------- игровые механики урока ----------
+// Комбо: с 5 верных подряд каждый ответ даёт +1 XP сверху, с 10 подряд — +2
+export const comboBonus = combo => combo >= 10 ? 2 : combo >= 5 ? 1 : 0;
+export const comboTier = combo => combo >= 10 ? { mult: 3, title: 'Огонь' } : combo >= 5 ? { mult: 2, title: 'В ударе' } : combo >= 3 ? { mult: 1, title: 'Разогрев' } : null;
+// Оценка в конце урока (как в башенных играх-тренажёрах): по точности
+export function grade(result) {
+  const acc = result.answers ? result.correct / result.answers : 1;
+  if (result.mistakes === 0) return { letter: 'S', title: 'Без единой ошибки' };
+  if (acc >= 0.85) return { letter: 'A', title: 'Отлично' };
+  if (acc >= 0.65) return { letter: 'B', title: 'Хорошо' };
+  return { letter: 'C', title: 'Пройдено' };
+}
+// Битва с глюком: щиты игрока. Каждые 5 верных подряд возвращают один щит.
+export const SHIELDS = 3;
 export const LEVEL_STEP = 15;
 export const levelOf = xp => Math.floor(Math.sqrt(Math.max(0, xp) / LEVEL_STEP)) + 1;
 export const levelStart = lvl => LEVEL_STEP * (lvl - 1) ** 2;
@@ -123,6 +138,9 @@ export const BADGES = [
   { id: 'oracle', title: 'Переехал с Oracle', about: 'Пройти тропу для знатоков Oracle', test: s => Object.keys(s.done).filter(k => k.endsWith('-chest') && k.startsWith('o-')).length >= 6 },
   { id: 'git', title: 'Мастер веток', about: 'Пройти тропу «Git и GitHub»', test: s => Object.keys(s.done).filter(k => k.endsWith('-chest') && k.startsWith('g-')).length >= 7 },
   { id: 'pve', title: 'Повелитель гипервизора', about: 'Пройти тропу «Proxmox VE»', test: s => Object.keys(s.done).filter(k => k.endsWith('-chest') && k.startsWith('px-')).length >= 7 },
+  { id: 'slayer', title: 'Охотник на глюки', about: 'Победить 5 глюков-боссов', test: s => s.stats.bosses >= 5 },
+  { id: 'blitz', title: 'Молниеносный', about: 'Набрать 20 очков в «Молнии»', test: s => Object.values(s.blitz || {}).some(v => v >= 20) },
+  { id: 'gradeS', title: 'Оценка S', about: 'Победить глюка, не потеряв ни одного щита', test: s => s.stats.flawless >= 1 },
   { id: 'history', title: 'Знаток истории', about: 'Пройти викторину по истории технологии', test: s => Object.keys(s.done).some(k => k.endsWith('-history')) }
 ];
 // Новые достижения (и сразу отмечает их в состоянии)
@@ -142,17 +160,44 @@ export function finishSession(s, nodeId, result, now = new Date()) {
   else if (result.kind === 'boss') xp = XP.boss + (perfect ? XP.bossPerfect : 0);
   else xp = XP.lesson + (perfect ? XP.perfect : 0);
   xp += (result.queries || 0) * XP.query;
+  xp += result.bonus || 0;
   const first = nodeId && !s.done[nodeId];
   if (nodeId && first) s.done[nodeId] = now.getTime();
   if (nodeId && !first) xp = Math.ceil(xp / 2); // повтор пройденного урока — половина опыта
   if (result.kind === 'lesson') st.lessons++;
-  if (result.kind === 'boss') st.bosses++;
+  if (result.kind === 'boss') { st.bosses++; if (perfect) st.flawless = (st.flawless || 0) + 1; }
   if (result.kind === 'review') st.reviews += result.answers;
   if (perfect && result.kind !== 'review') st.perfect++;
   st.answers += result.answers; st.correct += result.correct; st.queries += result.queries || 0;
   st.bestCombo = Math.max(st.bestCombo, result.bestCombo || 0);
   const gain = addXp(s, xp, now);
-  return { xp, perfect, ...gain, badges: checkBadges(s, now.getTime()) };
+  return { xp, perfect, grade: grade(result), bonus: result.bonus || 0, ...gain, badges: checkBadges(s, now.getTime()) };
+}
+
+// Глюк победил: узел не пройден, но за верные ответы — немного опыта, чтобы попытка не пропала
+export function failBoss(s, result, now = new Date()) {
+  const st = s.stats;
+  st.answers += result.answers; st.correct += result.correct; st.queries += result.queries || 0;
+  st.bossLost = (st.bossLost || 0) + 1;
+  st.bestCombo = Math.max(st.bestCombo, result.bestCombo || 0);
+  const xp = Math.min(10, result.correct);
+  const gain = addXp(s, xp, now);
+  return { xp, ...gain, badges: checkBadges(s, now.getTime()) };
+}
+
+// «Молния»: 60 секунд на скорость. Опыт — половина очков (не больше XP.blitzMax), рекорд — свой у каждой тропы.
+export function finishBlitz(s, courseId, result, now = new Date()) {
+  s.blitz = s.blitz || {};
+  const prev = s.blitz[courseId] || 0;
+  const record = result.score > prev;
+  if (record) s.blitz[courseId] = result.score;
+  const st = s.stats;
+  st.blitz = (st.blitz || 0) + 1;
+  st.answers += result.answers; st.correct += result.correct;
+  st.bestCombo = Math.max(st.bestCombo, result.bestCombo || 0);
+  const xp = Math.min(XP.blitzMax, Math.ceil(result.score / 2));
+  const gain = addXp(s, xp, now);
+  return { xp, record, prev, ...gain, badges: checkBadges(s, now.getTime()) };
 }
 
 export function openChest(s, nodeId, now = new Date()) {

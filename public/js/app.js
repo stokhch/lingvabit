@@ -1,10 +1,12 @@
 // Точка входа: шапка, маршрутизация по #хэшу, тропа курса, шпаргалка, профиль.
 import { store } from './store.js';
 import { esc, md, $, $$, icon, modal, plural, toast, confetti } from './ui.js';
-import { bit } from './mascot.js';
+import { bit, glitch } from './mascot.js';
 import * as G from './game.js';
 import { COURSES, SOON, courseById, courseOfUid } from './data/courses.js';
 import { HISTORY } from './data/history.js';
+import { questFor } from './data/quests.js';
+import { renderBlitz } from './views/blitz.js';
 import { pathState, findNode, buildLesson, buildBoss, buildReview, coursePool, lessonCount, seeded, taskExercise, shuffle } from './lesson.js';
 import { renderPlayer, batteryHtml } from './views/player.js';
 import { renderSandbox } from './views/sandbox.js';
@@ -53,13 +55,14 @@ function route() {
   cleanup?.(); cleanup = null;
   const h = decodeURIComponent(location.hash.slice(1)) || 'path';
   const view = $('#view');
-  document.body.classList.toggle('in-lesson', h.startsWith('lesson-') || h === 'review-go' || h === 'history-quiz');
+  document.body.classList.toggle('in-lesson', h.startsWith('lesson-') || h === 'review-go' || h === 'history-quiz' || h === 'blitz');
   $$('[data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === h || (h === 'path' && a.dataset.nav === 'path')));
   topStats();
   window.scrollTo(0, 0);
   if (h.startsWith('lesson-')) return startLesson(view, h.slice(7));
   if (h === 'review-go') return startReview(view);
   if (h === 'history-quiz') return startHistoryQuiz(view);
+  if (h === 'blitz') return startBlitz(view);
   ({ path: renderPath, courses: renderCourses, review: renderReviewIntro, sandbox: renderSandbox, cheats: renderCheats, profile: renderProfile, history: renderHistory }[h] || renderPath)(view);
 }
 
@@ -74,15 +77,15 @@ function renderPath(view) {
     let zig = 0;
     return `<section class="unit ${locked ? 'locked' : ''}" style="--uc:${UNIT_COLORS[ui % UNIT_COLORS.length]}" id="unit-${u.id}">
       <div class="unit-head">
-        <div><div class="unit-n">Раздел ${ui + 1} · ${doneN} из ${un.length}</div><h2>${esc(u.title)}</h2><p>${esc(u.goal)}</p></div>
+        <div><div class="unit-n">Раздел ${ui + 1} · ${doneN} из ${un.length}</div><h2>${esc(u.title)}</h2><p class="mission"><b>Миссия.</b> ${esc(questFor(u).story)}</p></div>
         <button class="btn ghost-light small" data-theory="${ui}">${icon('bulb')} Теория</button>
       </div>
       <div class="trail">${un.map(n => {
         const off = [0, 1, 2, 1, 0, -1, -2, -1][zig++ % 8];
-        const label = n.kind === 'chest' ? 'Сундук' : n.kind === 'boss' ? 'Проверка раздела' : `Урок ${n.k + 1}`;
-        const ic = n.kind === 'chest' ? icon('chest') : n.kind === 'boss' ? icon('star') : n.state === 'done' ? icon('check') : n.state === 'locked' ? icon('lock') : icon('play');
+        const label = n.kind === 'chest' ? 'Сундук' : n.kind === 'boss' ? `Босс: ${questFor(u).boss}` : `Урок ${n.k + 1}`;
+        const ic = n.kind === 'chest' ? icon('chest') : n.kind === 'boss' ? glitch(n.state === 'done' ? 'down' : n.state === 'current' ? 'laugh' : 'idle', 64, UNIT_COLORS[ui % UNIT_COLORS.length]) : n.state === 'done' ? icon('check') : n.state === 'locked' ? icon('lock') : icon('play');
         return `<div class="node-row" style="--off:${off}">
-          ${n.state === 'current' ? `<div class="here">${n.kind === 'chest' ? 'Открыть!' : 'Начать'}</div>` : ''}
+          ${n.state === 'current' ? `<div class="here">${n.kind === 'chest' ? 'Открыть!' : n.kind === 'boss' ? 'В бой!' : 'Начать'}</div>` : ''}
           <button class="node ${n.kind} ${n.state}" data-node="${n.id}" aria-label="${label}${n.state === 'locked' ? ', закрыт' : n.state === 'done' ? ', пройден' : ''}" ${n.state === 'locked' ? 'disabled' : ''}>${ic}</button>
           <span class="node-l">${label}</span>
           ${n.state === 'current' && n.kind !== 'chest' ? `<div class="node-bit">${bit('happy', 64)}</div>` : ''}
@@ -95,7 +98,8 @@ function renderPath(view) {
       <div class="course-hero">
         <div><h1>${esc(C().hero || C().title)}</h1><p class="lead">${esc(C().about)}${C().sql === false ? '' : ' Все задания выполняются на настоящем Postgres прямо в браузере.'}</p>
         ${cur ? `<a class="btn big" href="#lesson-${cur.id}" ${cur.kind === 'chest' ? `data-node="${cur.id}"` : ''}>${icon('play')} ${s.stats.lessons ? 'Продолжить' : 'Начать первый урок'}</a>` : '<p><b>Курс пройден целиком!</b></p>'}
-        ${HISTORY[C().id] ? `<a class="btn ghost-light small hero-hist" href="#history">${icon('scroll')} История ${esc(C().short)}</a>` : ''}</div>
+        <div class="hero-links"><a class="btn ghost-light small hero-hist" href="#blitz">${icon('bolt')} Молния${s.blitz?.[C().id] ? ` · рекорд ${s.blitz[C().id]}` : ''}</a>
+        ${HISTORY[C().id] ? `<a class="btn ghost-light small hero-hist" href="#history">${icon('scroll')} История ${esc(C().short)}</a>` : ''}</div></div>
         ${bit(ch.mood, 150, 'hero-bit')}
       </div>
       ${units}
@@ -120,6 +124,7 @@ function renderPath(view) {
         <div class="small muted">До уровня ${lv.level + 1}: ${lv.left} XP${rank.next ? ` · следующее звание «${esc(rank.next.title)}» на уровне ${rank.next.from}` : ''}</div>
       </div>
       ${COURSES.filter(c => c.id !== C().id).map(c => `<button class="card other-path" data-course="${c.id}"><b>${icon(c.icon || 'map')} ${esc(c.hero || c.title)}</b><span class="small muted">${esc(PITCH[c.id] || c.about)}</span></button>`).join('')}
+      <a class="card blitz-card" href="#blitz"><b>${icon('bolt')} Молния</b><span class="small muted">60 секунд на скорость по открытым командам.${s.blitz?.[C().id] ? ` Рекорд: <b>${s.blitz[C().id]}</b>.` : ''}</span></a>
       <a class="card" href="#sandbox"><b>${icon('term')} Песочница</b><span class="small muted">Свободные запросы к базе кофейни.</span></a>
     </aside></div>`;
   $$('[data-theory]', view).forEach(b => b.onclick = () => showTheory(Number(b.dataset.theory)));
@@ -159,10 +164,14 @@ function startLesson(view, id) {
   if (!node || node.kind === 'chest' || st.state === 'locked') { location.hash = 'path'; return; }
   const rng = seeded(Date.now());
   const steps = node.kind === 'boss' ? buildBoss(C(), node.unit, rng) : buildLesson(C(), node.unit, node.k, rng);
-  const u = C().units[node.unit];
+  const u = C().units[node.unit], q = questFor(u);
+  const boss = node.kind === 'boss' ? { name: q.boss, taunt: q.taunt, win: q.win, color: UNIT_COLORS[node.unit % UNIT_COLORS.length] } : null;
+  // перед первым уроком раздела — сюжетная заставка с миссией
+  const intro = node.kind === 'lesson' && node.k === 0 && !S().done[node.id] ? { title: `Миссия: ${u.title}`, text: q.story, sub: `В конце раздела тебя ждёт глюк «${q.boss}».` } : null;
   cleanup = renderPlayer(view, {
-    title: u.title, steps, kind: node.kind, nodeId: node.id, ci: C().ci, sql: C().sql,
+    title: `Раздел ${node.unit + 1}`, steps, kind: node.kind, nodeId: node.id, ci: C().ci, sql: C().sql, boss, intro,
     onExit: () => { location.hash = 'path'; },
+    onRetry: () => route(),
     onDone: () => { location.hash = 'path'; }
   });
   void lessonCount;
@@ -217,6 +226,11 @@ function startHistoryQuiz(view) {
     title: hs.title, steps, kind: 'lesson', nodeId: c.id + '-history', ci: c.ci, sql: c.sql,
     onExit: () => { location.hash = 'history'; }, onDone: () => { location.hash = 'history'; }
   });
+}
+
+// ---------- молния ----------
+function startBlitz(view) {
+  cleanup = renderBlitz(view, { course: C(), onExit: () => { location.hash = 'path'; }, onAgain: () => route() });
 }
 
 // ---------- шпаргалка ----------
@@ -277,7 +291,7 @@ function renderProfile(view) {
       <div class="lead">Уровень ${lv.level} · ${esc(rank.title)} · ${s.xp} XP</div>
       <span class="bar"><i style="width:${lv.pct}%"></i></span></div></div>
     <div class="stats-grid">
-      ${[['Уроков', st.lessons], ['Без ошибок', st.perfect], ['Проверок разделов', st.bosses], ['SQL-заданий решено', st.queries], ['Точность', acc + '%'], ['Лучшее комбо', st.bestCombo], ['Рекорд стрика', s.bestStreak], ['Команд в памяти', Object.keys(s.cards).length]]
+      ${[['Уроков', st.lessons], ['Без ошибок', st.perfect], ['Глюков повержено', st.bosses], ['Рекорд «Молнии»', Math.max(0, ...Object.values(s.blitz || {}))], ['SQL-заданий решено', st.queries], ['Точность', acc + '%'], ['Лучшее комбо', st.bestCombo], ['Рекорд стрика', s.bestStreak], ['Команд в памяти', Object.keys(s.cards).length]]
         .map(([t, v]) => `<div class="stat"><b>${v}</b><span>${t}</span></div>`).join('')}
     </div>
     <h2>Достижения</h2>
