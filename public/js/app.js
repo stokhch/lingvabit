@@ -15,6 +15,7 @@ import { renderPlayer, batteryHtml } from './views/player.js';
 import { renderSandbox } from './views/sandbox.js';
 import { renderGitSandbox, renderPveSandbox } from './views/sandboxes.js';
 import { renderPySandbox } from './views/pysandbox.js';
+import { renderAiSandbox, renderRoboSandbox } from './views/labs.js';
 import { randomMaze } from './kids/maze.js';
 import { sfx } from './sfx.js';
 
@@ -29,7 +30,7 @@ const UNIT_COLORS = ['#0f8f7a', '#4f86f7', '#e0742b', '#8b5cf6', '#d6457a', '#2f
 let cleanup = null;
 
 // Короткое приглашение на другую тропу (карточка на главной)
-const PITCH = { py: 'Первый настоящий язык: print, if, циклы и игры.', pg: 'Основы PostgreSQL с самого начала.', ora: 'Знаете Oracle? Postgres через отличия, без азов.', git: 'Коммиты, ветки, GitHub и pull request.', pve: 'Свои ВМ и контейнеры, бэкапы и кластер.' };
+const PITCH = { py: 'Первый настоящий язык: print, if, циклы и игры.', ai: 'Как учатся машины, нейросети, чат-боты и хорошие промпты.', rb: 'Датчики, моторы и программы для Arduino без железа.', pg: 'Основы PostgreSQL с самого начала.', ora: 'Знаете Oracle? Postgres через отличия, без азов.', git: 'Коммиты, ветки, GitHub и pull request.', pve: 'Свои ВМ и контейнеры, бэкапы и кластер.' };
 
 const NAV = [['path', 'Учиться', 'map'], ['courses', 'Тропы', 'grid'], ['review', 'Повторение', 'repeat'], ['sandbox', 'Песочница', 'term'], ['cheats', 'Шпаргалка', 'book'], ['profile', 'Профиль', 'user']];
 
@@ -240,7 +241,7 @@ function startHistoryQuiz(view) {
 }
 
 // ---------- песочница под текущую тропу ----------
-const SANDBOX_ABOUT = { pg: 'Свободные запросы к базе кофейни.', ora: 'Свободные запросы к базе кофейни.', py: 'Настоящий Python прямо в браузере.', git: 'Симулятор git с графом коммитов.', pve: 'Симулятор консоли Proxmox.' };
+const SANDBOX_ABOUT = { pg: 'Свободные запросы к базе кофейни.', ora: 'Свободные запросы к базе кофейни.', py: 'Настоящий Python прямо в браузере.', git: 'Симулятор git с графом коммитов.', pve: 'Симулятор консоли Proxmox.', ai: 'Научи машину на своих примерах.', rb: 'Робот-пылесос с датчиком расстояния.' };
 function renderSandboxHere(view) {
   if (S().home === 'kids') {
     const level = { id: 'sandbox', sandbox: true, title: 'Свободное поле', dir: 1, grid: randomMaze(Date.now(), 9), tools: ['fwd', 'left', 'right', 'repeat', 'until', 'if'], max: 40, par: 99,
@@ -248,7 +249,7 @@ function renderSandboxHere(view) {
     cleanup = renderKidsLevel(view, level, { onExit: () => { location.hash = 'kids'; }, onNext: () => route() });
     return;
   }
-  ({ py: renderPySandbox, git: renderGitSandbox, pve: renderPveSandbox }[C().id] || renderSandbox)(view);
+  cleanup = ({ py: renderPySandbox, git: renderGitSandbox, pve: renderPveSandbox, ai: renderAiSandbox, rb: renderRoboSandbox }[C().id] || renderSandbox)(view) || null;
 }
 
 // ---------- молния ----------
@@ -290,8 +291,8 @@ function switchCourse(id) {
 }
 
 // Тропы по порядку: от самого простого к сложному
-const LEVEL_OF = { py: ['Новичкам', 'Первый настоящий язык после лабиринта'], git: ['Новичкам', 'Командная строка и первые программы'], pg: ['Новичкам', 'Базы данных с самого начала'], pve: ['Посложнее', 'Нужно знать основы Linux'], ora: ['Для опытных', 'Тем, кто уже знает Oracle'] };
-const ORDER = ['py', 'git', 'pg', 'pve', 'ora'];
+const LEVEL_OF = { ai: ['Новичкам · 10+ лет', 'Без программирования'], rb: ['Новичкам · 10+ лет', 'Логика как в лабиринте, плюс датчики'], py: ['Новичкам', 'Первый настоящий язык после лабиринта'], git: ['Новичкам', 'Командная строка и первые программы'], pg: ['Новичкам', 'Базы данных с самого начала'], pve: ['Посложнее', 'Нужно знать основы Linux'], ora: ['Для опытных', 'Тем, кто уже знает Oracle'] };
+const ORDER = ['ai', 'rb', 'py', 'git', 'pg', 'pve', 'ora'];
 
 function renderCourses(view) {
   const s = S();
@@ -304,7 +305,7 @@ function renderCourses(view) {
         <span class="small">12 уровней · звёзд ${kidsStars} из 36${s.home === 'kids' ? ' · сейчас здесь' : ''}</span></div></a>
       ${ORDER.map(id => courseById(id)).map((c, i) => {
         const chests = c.units.filter(u => s.done[u.id + '-chest']).length, [lvl, why] = LEVEL_OF[c.id] || ['', ''];
-        return `<button class="course-card ${here(c.id) ? 'on' : ''}" data-course="${c.id}"><div class="cc-ic">${icon(c.icon || 'map')}</div><div><span class="lvl l${i < 3 ? 1 : i - 1}">${esc(lvl)} · ${esc(why)}</span><h2>${esc(c.hero || c.title)}</h2><p>${esc(c.about)}</p>
+        return `<button class="course-card ${here(c.id) ? 'on' : ''}" data-course="${c.id}"><div class="cc-ic">${icon(c.icon || 'map')}</div><div><span class="lvl l${i < 5 ? 1 : i - 3}">${esc(lvl)} · ${esc(why)}</span><h2>${esc(c.hero || c.title)}</h2><p>${esc(c.about)}</p>
           <span class="small">${c.units.length} ${plural(c.units.length, 'раздел', 'раздела', 'разделов')} · пройдено ${chests}${here(c.id) ? ' · сейчас здесь' : ''}</span></div></button>`;
       }).join('')}
       ${SOON.map(c => `<div class="course-card soon"><div class="cc-ic">${icon('lock')}</div><div><h2>${esc(c.title)}</h2><p>${esc(c.about)}</p><span class="small">Скоро</span></div></div>`).join('')}

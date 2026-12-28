@@ -147,6 +147,8 @@ export const BADGES = [
   { id: 'blitz', title: 'Молниеносный', about: 'Набрать 20 очков в «Молнии»', test: s => Object.values(s.blitz || {}).some(v => v >= 20) },
   { id: 'gradeS', title: 'Оценка S', about: 'Победить глюка, не потеряв ни одного щита', test: s => s.stats.flawless >= 1 },
   { id: 'python', title: 'Питонист', about: 'Пройти тропу «Python для начинающих»', test: s => Object.keys(s.done).filter(k => k.endsWith('-chest') && k.startsWith('py-')).length >= 7 },
+  { id: 'ai', title: 'Друг машин', about: 'Пройти тропу «ИИ для начинающих»', test: s => Object.keys(s.done).filter(k => k.endsWith('-chest') && k.startsWith('ai-')).length >= 6 },
+  { id: 'robo', title: 'Робототехник', about: 'Пройти тропу «Робототехника для начинающих»', test: s => Object.keys(s.done).filter(k => k.endsWith('-chest') && k.startsWith('rb-')).length >= 5 },
   { id: 'kids', title: 'Юный программист', about: 'Пройти детскую тропу «Бит в лабиринте»', test: s => Object.keys(s.kids || {}).length >= 12 },
   { id: 'kids3', title: 'Три звезды', about: 'Пройти уровень лабиринта на три звезды', test: s => Object.values(s.kids || {}).some(v => v >= 3) },
   { id: 'shop', title: 'Модник', about: 'Купить первый скин для Бита', test: s => (s.skin?.owned || []).length > 2 },

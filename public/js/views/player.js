@@ -117,7 +117,7 @@ export function renderPlayer(root, opts) {
       case 'meaning': return 'Выбери, что делает команда ниже.';
       case 'match': return 'Нажми на команду, а потом на то, что она делает.';
       case 'query': return md(ex.task);
-      case 'output': return opts.sql === false ? 'Посмотри на команды и выбери, что получится.' : 'Посмотри на запрос и выбери, что ответит Postgres.';
+      case 'output': return ex.q ? md(ex.q) : opts.sql === false ? 'Посмотри на команды и выбери, что получится.' : 'Посмотри на запрос и выбери, что ответит Postgres.';
       case 'bug': return md(ex.q);
       case 'order': return md(ex.q);
       case 'choice': return md(ex.q);
@@ -196,7 +196,7 @@ export function renderPlayer(root, opts) {
       case 'type': return isCorrect(a, ex.item, opts.ci);
       case 'output': case 'choice': return a === ex.a;
       case 'bug': return a === ex.bad;
-      case 'order': return a.every((v, i) => v === i) && a.length === ex.parts.length;
+      case 'order': return a.length === ex.parts.length && a.every((v, i) => ex.parts[v] === ex.parts[i]); // одинаковые плитки (например, две «}») взаимозаменяемы
       case 'match': return a === true;
     }
     return false;
