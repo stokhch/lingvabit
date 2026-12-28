@@ -430,3 +430,11 @@ body.in-lesson .top,body.in-lesson .nav{display:none}
 .shop-item.on{border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 25%,transparent)}
 .shop-link{display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit;margin:16px 0}
 @media (max-width:600px){.shop-grid{grid-template-columns:repeat(2,1fr)}.shop-head{align-items:flex-start}}
+
+/* ---------- аккаунт ---------- */
+.acc-box{display:grid;gap:10px;margin:16px 0}
+.acc-tabs{max-width:320px}
+.acc-form{display:grid;gap:10px;max-width:360px}
+.acc-form label{display:grid;gap:4px;font-weight:800;font-size:14px}
+.acc-form input{font:inherit;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:inherit}
+.acc-err{color:var(--coral);font-weight:800}

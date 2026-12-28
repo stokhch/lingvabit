@@ -18,3 +18,16 @@ test('у кого уже есть прогресс, тот остаётся на
   assert.equal(store.load().home, 'kids');
   store.reset();
 });
+
+import { mergeStates, emptyState } from '../public/js/store.js';
+test('при входе прогресс браузера и аккаунта объединяется без потерь', () => {
+  const server = { ...emptyState(), xp: 100, done: { 'psql-1': 5 }, kids: { k1: 2 }, coins: 30, skin: { owned: ['classic', 'none', 'cap'], color: 'classic', acc: 'cap' } };
+  const local = { ...emptyState(), xp: 20, done: { 'py-print-1': 7 }, kids: { k1: 3, k2: 1 }, coins: 50, skin: { owned: ['classic', 'none', 'lava'], color: 'lava', acc: 'none' } };
+  const m = mergeStates(server, local);
+  assert.equal(m.xp, 100);
+  assert.deepEqual(Object.keys(m.done).sort(), ['psql-1', 'py-print-1']);
+  assert.equal(m.kids.k1, 3); assert.equal(m.kids.k2, 1);
+  assert.equal(m.coins, 50);
+  assert.deepEqual(m.skin.owned.sort(), ['cap', 'classic', 'lava', 'none']);
+  assert.equal(m.skin.acc, 'cap');
+});

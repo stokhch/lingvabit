@@ -38,3 +38,22 @@ export const store = {
   save() { ls.set(KEY, JSON.stringify(this.state)); },
   reset() { ls.del(KEY); this.state = emptyState(); this.save(); }
 };
+
+// Объединить прогресс из браузера и с сервера (при входе в аккаунт): ничего не теряется.
+// Основа — состояние с большим опытом; пройденное, звёзды, покупки и рекорды складываются.
+export function mergeStates(a, b) {
+  if (!a) return b; if (!b) return a;
+  const [main, other] = (a.xp || 0) >= (b.xp || 0) ? [a, b] : [b, a];
+  const out = structuredClone(main);
+  const maxMap = k => { out[k] = { ...(other[k] || {}), ...(main[k] || {}) }; for (const [id, v] of Object.entries(other[k] || {})) if (typeof v === 'number') out[k][id] = Math.max(v, main[k]?.[id] ?? 0); };
+  for (const k of ['done', 'badges', 'kids', 'blitz', 'xpLog']) maxMap(k);
+  out.cards = { ...(other.cards || {}), ...(main.cards || {}) };
+  out.kidsCode = { ...(other.kidsCode || {}), ...(main.kidsCode || {}) };
+  out.stats = { ...(other.stats || {}), ...(main.stats || {}) };
+  for (const [k, v] of Object.entries(other.stats || {})) out.stats[k] = Math.max(v || 0, main.stats?.[k] || 0);
+  out.bestStreak = Math.max(main.bestStreak || 0, other.bestStreak || 0);
+  out.coins = Math.max(main.coins || 0, other.coins || 0);
+  const owned = new Set([...(main.skin?.owned || []), ...(other.skin?.owned || [])]);
+  out.skin = { ...(other.skin || {}), ...(main.skin || {}), owned: [...owned] };
+  return out;
+}

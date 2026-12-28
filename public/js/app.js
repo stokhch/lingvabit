@@ -3,6 +3,7 @@ import { store } from './store.js';
 import { esc, md, $, $$, icon, modal, plural, toast, confetti } from './ui.js';
 import { bit, glitch, setSkin } from './mascot.js';
 import { renderShop } from './views/shop.js';
+import { account } from './account.js';
 import * as G from './game.js';
 import { COURSES, SOON, courseById, courseOfUid } from './data/courses.js';
 import { HISTORY } from './data/history.js';
@@ -296,6 +297,46 @@ function renderCourses(view) {
   $$('[data-course]', view).forEach(b => b.onclick = () => switchCourse(b.dataset.course));
 }
 
+// ---------- аккаунт ----------
+async function renderAccount(box) {
+  const cfg = await account.loadConfig();
+  if (!box.isConnected) return;
+  const u = account.user;
+  if (!cfg.accounts) {
+    box.innerHTML = `<b>${icon('user')} Аккаунт</b><div class="small muted">Вход и сохранение прогресса на сервере работают на сайте Лингвабита (например, на Render). В этой демо-версии прогресс хранится только в браузере.</div>`;
+    return;
+  }
+  if (u && account.token) {
+    box.innerHTML = `<div class="row gap between"><div><b>${icon('user')} ${esc(u.name || u.email)}</b><div class="small muted">${esc(u.email)}${u.via === 'lingva' ? ' · аккаунт Лингвы' : ''} · прогресс сохраняется на сервере и доступен с любого устройства</div></div>
+      <button class="btn ghost small" id="acc-out">Выйти</button></div>`;
+    $('#acc-out', box).onclick = async () => { await account.logout(); toast('Вы вышли. Прогресс остался и в браузере, и в аккаунте.'); renderAccount(box); };
+    return;
+  }
+  let mode = 'login';
+  const draw = (err = '') => {
+    box.innerHTML = `<b>${icon('user')} Аккаунт</b>
+      <div class="small muted">${cfg.lingva ? 'Есть аккаунт в Лингве? Входи с тем же e-mail и паролем. ' : ''}С аккаунтом прогресс, монеты и скины сохранятся на сервере и будут на любом устройстве. Прогресс из этого браузера перенесётся в аккаунт.</div>
+      <div class="seg acc-tabs"><button class="${mode === 'login' ? 'on' : ''}" data-m="login">Войти</button><button class="${mode === 'register' ? 'on' : ''}" data-m="register">Регистрация</button></div>
+      <form class="acc-form" id="acc-form">
+        ${mode === 'register' ? '<label>Имя или ник <input name="name" maxlength="40" autocomplete="nickname"></label>' : ''}
+        <label>E-mail <input name="email" type="email" required autocomplete="email" inputmode="email"></label>
+        <label>Пароль <input name="password" type="password" required minlength="${mode === 'register' ? 6 : 1}" autocomplete="${mode === 'register' ? 'new-password' : 'current-password'}"></label>
+        ${mode === 'register' && cfg.lingva ? '<div class="small muted">Аккаунт заведётся сразу и в Лингве, и в Лингвабите.</div>' : ''}
+        ${err ? `<div class="acc-err">${esc(err)}</div>` : ''}
+        <button class="btn" type="submit">${mode === 'login' ? 'Войти' : 'Зарегистрироваться'}</button>
+      </form>`;
+    $$('[data-m]', box).forEach(b => b.onclick = () => { mode = b.dataset.m; draw(); });
+    $('#acc-form', box).onsubmit = async e => {
+      e.preventDefault();
+      const form = Object.fromEntries(new FormData(e.target));
+      const btn = $('button[type=submit]', box); btn.disabled = true; btn.textContent = cfg.lingva ? 'Спрашиваю Лингву…' : 'Секунду…';
+      try { const user = await account.enter(mode, form); toast(`Привет, ${esc(user.name || user.email)}! Прогресс сохранён в аккаунте.`); setSkin(S().skin); shell(); route(); }
+      catch (er) { draw(er.message); }
+    };
+  };
+  draw();
+}
+
 // ---------- профиль ----------
 function renderProfile(view) {
   const s = S(), lv = G.levelInfo(s.xp), rank = G.rankFor(lv.level), st = s.stats;
@@ -305,6 +346,7 @@ function renderProfile(view) {
       <label class="name-l">Имя <input id="pf-name" value="${esc(s.name)}" maxlength="40"></label>
       <div class="lead">Уровень ${lv.level} · ${esc(rank.title)} · ${s.xp} XP</div>
       <span class="bar"><i style="width:${lv.pct}%"></i></span></div></div>
+    <div id="acc-box" class="card acc-box"><span class="small muted">Проверяю аккаунт…</span></div>
     <div class="stats-grid">
       ${[['Уроков', st.lessons], ['Без ошибок', st.perfect], ['Глюков повержено', st.bosses], ['Рекорд «Молнии»', Math.max(0, ...Object.values(s.blitz || {}))], ['SQL-заданий решено', st.queries], ['Точность', acc + '%'], ['Лучшее комбо', st.bestCombo], ['Рекорд стрика', s.bestStreak], ['Команд в памяти', Object.keys(s.cards).length]]
         .map(([t, v]) => `<div class="stat"><b>${v}</b><span>${t}</span></div>`).join('')}
@@ -320,6 +362,7 @@ function renderProfile(view) {
       <div class="row gap between"><b>Звуки</b><button class="btn ghost small" id="pf-mute">${icon(s.mute ? 'mute' : 'sound')} ${s.mute ? 'Выключены' : 'Включены'}</button></div>
       <div class="row gap between"><b>Начать заново</b><button class="btn ghost danger small" id="pf-reset">Сбросить прогресс</button></div>
     </div></section>`;
+  renderAccount($('#acc-box', view));
   $('#pf-name', view).onchange = e => { s.name = e.target.value.trim() || 'Ученик'; store.save(); toast('Имя сохранено'); };
   $$('#pf-goal button', view).forEach(b => b.onclick = () => { s.goal = Number(b.dataset.g); store.save(); route(); });
   $('#pf-mute', view).onclick = () => { s.mute = !s.mute; store.save(); route(); };
@@ -334,3 +377,5 @@ setSkin(S().skin);
 shell();
 window.addEventListener('hashchange', route);
 route();
+// Вошли раньше — подтянуть прогресс с сервера (если сервер доступен)
+if (account.token) account.pull().then(() => { setSkin(S().skin); topStats(); }).catch(() => {});

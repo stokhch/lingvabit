@@ -1,6 +1,6 @@
 # Render Blueprint: https://render.com/docs/blueprint-spec
 # Бесплатный веб-сервис, автодеплой при каждом коммите в main.
-# База данных не нужна: прогресс хранится в браузере, а Postgres для заданий работает в браузере (PGlite).
+# Postgres для заданий работает в браузере (PGlite). База на сервере нужна только для аккаунтов.
 services:
   - type: web
     name: lingvabit
@@ -14,3 +14,11 @@ services:
     envVars:
       - key: NODE_VERSION
         value: "22"
+      # Строка подключения к бесплатному PostgreSQL (Neon и т. п.) — можно ту же, что у Лингвы:
+      # Лингвабит заводит свою таблицу lingvabit_store и не трогает таблицы Лингвы.
+      # Без неё аккаунты пропадут при перезапуске: диск на бесплатном тарифе временный.
+      - key: DATABASE_URL
+        sync: false
+      # Адрес Лингвы (например https://lingva-xxxx.onrender.com), чтобы входить тем же e-mail и паролем.
+      - key: LINGVA_URL
+        sync: false
