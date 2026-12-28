@@ -29,7 +29,7 @@ export const SHIELDS = 3;
 
 // ---------- монеты ----------
 // Монеты даются только за учёбу (никаких покупок за деньги) и тратятся в магазине скинов Бита.
-export const COINS = { lesson: 5, perfect: 3, boss: 15, review: 2, chest: 10, kidsStar: 4, blitzMax: 10 };
+export const COINS = { project: 10, lesson: 5, perfect: 3, boss: 15, review: 2, chest: 10, kidsStar: 4, blitzMax: 10 };
 export function addCoins(s, n) { if (n > 0) s.coins = (s.coins || 0) + n; return n > 0 ? n : 0; }
 export const LEVEL_STEP = 15;
 export const levelOf = xp => Math.floor(Math.sqrt(Math.max(0, xp) / LEVEL_STEP)) + 1;
@@ -149,6 +149,10 @@ export const BADGES = [
   { id: 'python', title: 'Питонист', about: 'Пройти тропу «Python для начинающих»', test: s => Object.keys(s.done).filter(k => k.endsWith('-chest') && k.startsWith('py-')).length >= 7 },
   { id: 'ai', title: 'Друг машин', about: 'Пройти тропу «ИИ для начинающих»', test: s => Object.keys(s.done).filter(k => k.endsWith('-chest') && k.startsWith('ai-')).length >= 6 },
   { id: 'robo', title: 'Робототехник', about: 'Пройти тропу «Робототехника для начинающих»', test: s => Object.keys(s.done).filter(k => k.endsWith('-chest') && k.startsWith('rb-')).length >= 5 },
+  { id: 'daily', title: 'Каждый день', about: 'Решить задание дня', test: s => (s.daily?.total || 0) >= 1 },
+  { id: 'daily7', title: 'Упорство', about: 'Решать задание дня 7 дней подряд', test: s => (s.daily?.best || 0) >= 7 },
+  { id: 'maker', title: 'Создатель', about: 'Сохранить свой первый проект', test: s => (s.projects || []).length >= 1 },
+  { id: 'maker4', title: 'Мастер на все руки', about: 'Сделать проекты всех четырёх видов', test: s => Object.keys(s.projectKinds || {}).length >= 4 },
   { id: 'kids', title: 'Юный программист', about: 'Пройти детскую тропу «Бит в лабиринте»', test: s => Object.keys(s.kids || {}).length >= 12 },
   { id: 'kids3', title: 'Три звезды', about: 'Пройти уровень лабиринта на три звезды', test: s => Object.values(s.kids || {}).some(v => v >= 3) },
   { id: 'shop', title: 'Модник', about: 'Купить первый скин для Бита', test: s => (s.skin?.owned || []).length > 2 },
@@ -244,6 +248,7 @@ export function openChest(s, nodeId, now = new Date()) {
 export function buySkin(s, kind, item) {
   s.skin = s.skin || { owned: ['classic', 'none'], color: 'classic', acc: 'none' };
   if (s.skin.owned.includes(item.id)) { s.skin[kind] = item.id; return { ok: true, equipped: true }; }
+  if (item.rare) return { ok: false, rare: item.rare }; // редкое не купить, только заработать
   if ((s.coins || 0) < item.price) return { ok: false, need: item.price - (s.coins || 0) };
   s.coins -= item.price;
   s.skin.owned.push(item.id);

@@ -17,6 +17,9 @@ export function emptyState() {
     blitz: {},         // рекорды «Молнии»: { courseId: очки }
     kids: {},          // детская тропа: { levelId: звёзды }
     kidsCode: {},      // последняя программа на каждом уровне лабиринта
+    projects: [],      // свои проекты (projects.js)
+    projectKinds: {},  // виды проектов, которые уже делал: { kind: время }
+    daily: { last: null, streak: 0, best: 0, total: 0 }, // задание дня
     coins: 0,          // монеты: зарабатываются только учёбой, тратятся в магазине
     skin: { owned: ['classic', 'none'], color: 'classic', acc: 'none' }, // скины Бита
     stats: { lessons: 0, perfect: 0, answers: 0, correct: 0, queries: 0, reviews: 0, sandbox: 0, bestCombo: 0, bosses: 0, flawless: 0, bossLost: 0, blitz: 0 }
@@ -51,6 +54,12 @@ export function mergeStates(a, b) {
   out.kidsCode = { ...(other.kidsCode || {}), ...(main.kidsCode || {}) };
   out.stats = { ...(other.stats || {}), ...(main.stats || {}) };
   for (const [k, v] of Object.entries(other.stats || {})) out.stats[k] = Math.max(v || 0, main.stats?.[k] || 0);
+  const pj = new Map([...(other.projects || []), ...(main.projects || [])].map(p => [p.id, p]));
+  out.projects = [...pj.values()].sort((x, y) => (y.at || 0) - (x.at || 0)).slice(0, 20);
+  out.projectKinds = { ...(other.projectKinds || {}), ...(main.projectKinds || {}) };
+  const da = main.daily || {}, db = other.daily || {};
+  out.daily = (db.last || '') > (da.last || '') ? { ...db } : { ...da };
+  out.daily.best = Math.max(da.best || 0, db.best || 0); out.daily.total = Math.max(da.total || 0, db.total || 0);
   out.bestStreak = Math.max(main.bestStreak || 0, other.bestStreak || 0);
   out.coins = Math.max(main.coins || 0, other.coins || 0);
   const owned = new Set([...(main.skin?.owned || []), ...(other.skin?.owned || [])]);

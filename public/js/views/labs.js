@@ -5,13 +5,15 @@ import { esc, $, $$ } from '../ui.js';
 import { bit } from '../mascot.js';
 import { predict, accuracy, DATASETS } from '../sim/knn.js';
 import * as robo from '../sim/robosim.js';
+import { saveBar } from './projects.js';
 
 const COLORS = ['#ff7a59', '#16a36a'];
 const N = 14; // клеток в фоне по каждой оси
 
-export function renderAiSandbox(view) {
-  let ds = 'fruit', cls = 0, k = 3;
-  let points = DATASETS[ds].points.map(([x, y, c]) => ({ x, y, c }));
+export function renderAiSandbox(view, opts = {}) {
+  const pj = opts.project;
+  let ds = pj?.d.ds || 'fruit', cls = 0, k = 3;
+  let points = pj ? pj.d.pts.map(([x, y, c]) => ({ x, y, c })) : opts.initial ? [] : DATASETS[ds].points.map(([x, y, c]) => ({ x, y, c }));
   view.innerHTML = `<section class="band lab">
     <div class="sb-head">${bit('think', 72)}<div><h1>Научи машину</h1>
       <p class="lead">Ты — учитель, а компьютер — ученик. Ставь на поле примеры двух видов, и модель раскрасит всё поле: где, по её мнению, какой ответ. Попробуй поставить неправильный пример и посмотри, как модель ошибается.</p></div></div>
@@ -25,7 +27,7 @@ export function renderAiSandbox(view) {
         <p class="lab-acc"></p>
         <p class="small muted">Модель «k ближайших соседей» смотрит на k самых близких примеров и выбирает тот ответ, которого среди них больше. Так учатся многие настоящие модели: по примерам, а не по правилам.</p>
       </div>
-    </div></section>`;
+    </div><div id="pj-host"></div></section>`;
   const svg = $('.lab-field', view);
   const draw = () => {
     const d = DATASETS[ds];
@@ -53,14 +55,16 @@ export function renderAiSandbox(view) {
   $('[data-clear]', view).onclick = () => { points = []; draw(); };
   $('#lab-k', view).onchange = e => { k = +e.target.value; draw(); };
   draw();
+  saveBar($('#pj-host', view), 'ai', () => ({ ds, pts: points.map(p => [p.x, p.y, p.c]) }), pj);
 }
 
 const ACTS = { left: 'Повернуть налево', right: 'Повернуть направо', random: 'Повернуть куда попало', forward: 'Ехать вперёд', stop: 'Остановиться' };
 const ARROW = ['↑', '→', '↓', '←'];
 
-export function renderRoboSandbox(view) {
-  let seed = 1 + Math.floor(Math.random() * 1000), room = robo.newRoom(seed), timer = null;
-  const rule = { near: 20, close: 'random', far: 'forward' };
+export function renderRoboSandbox(view, opts = {}) {
+  const pj = opts.project;
+  let seed = pj?.d.seed || 1 + Math.floor(Math.random() * 1000), room = robo.newRoom(seed), timer = null;
+  const rule = pj ? { ...pj.d.rule } : { near: 20, close: 'random', far: 'forward' };
   const opt = (keys, v) => keys.map(k => `<option value="${k}" ${k === v ? 'selected' : ''}>${ACTS[k]}</option>`).join('');
   view.innerHTML = `<section class="band lab">
     <div class="sb-head">${bit('happy', 72)}<div><h1>Робот-пылесос</h1>
@@ -76,7 +80,7 @@ export function renderRoboSandbox(view) {
         <p class="small muted">Так это выглядит на Arduino:</p>
         <pre class="code robo-code"></pre>
       </div>
-    </div></section>`;
+    </div><div id="pj-host"></div></section>`;
   const box = $('.robo-room', view), stat = $('.robo-stat', view);
   const paint = (st, seen) => {
     box.style.gridTemplateColumns = `repeat(${room.grid[0].length},1fr)`;
@@ -109,5 +113,6 @@ export function renderRoboSandbox(view) {
   $('#rb-run', view).onclick = go;
   $('#rb-new', view).onclick = () => { stop(); seed++; room = robo.newRoom(seed); paint(room.start, new Set()); stat.textContent = ''; };
   code(); paint(room.start, new Set());
+  saveBar($('#pj-host', view), 'robot', () => ({ seed, rule: { ...rule } }), pj);
   return stop;
 }

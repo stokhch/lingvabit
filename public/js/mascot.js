@@ -13,7 +13,9 @@ export const SKINS = [
   { id: 'ocean', title: 'Океан', price: 60, shell: '#1864ab', dark: '#0f4a80', face: '#4dabf7', chip: '#a5d8ff' },
   { id: 'berry', title: 'Ягодка', price: 80, shell: '#c2255c', dark: '#8f1a44', face: '#f06595', chip: '#ffdeeb' },
   { id: 'night', title: 'Ночной режим', price: 100, shell: '#212529', dark: '#000000', face: '#495057', chip: '#69db7c' },
-  { id: 'gold', title: 'Золотой', price: 200, shell: '#e0a800', dark: '#b07f00', face: '#ffd43b', chip: '#fff3bf' }
+  { id: 'gold', title: 'Золотой', price: 200, shell: '#e0a800', dark: '#b07f00', face: '#ffd43b', chip: '#fff3bf' },
+  // редкие: не продаются, открываются серией заданий дня (daily.js)
+  { id: 'aurora', title: 'Северное сияние', price: 0, rare: '3 дня заданий дня подряд', shell: '#3b5bdb', dark: '#0ca678', face: '#63e6be', chip: '#ffd43b' }
 ];
 // Аксессуары рисуются поверх Бита в той же системе координат 200×200
 export const ACCS = [
@@ -23,7 +25,9 @@ export const ACCS = [
   { id: 'bow', title: 'Бабочка', price: 40 },
   { id: 'headphones', title: 'Наушники', price: 70 },
   { id: 'wizard', title: 'Шляпа волшебника', price: 120 },
-  { id: 'crown', title: 'Корона', price: 250 }
+  { id: 'crown', title: 'Корона', price: 250 },
+  { id: 'medal', title: 'Медаль упорства', price: 0, rare: '7 дней заданий дня подряд' },
+  { id: 'rocket', title: 'Ракетный ранец', price: 0, rare: '14 дней заданий дня подряд' }
 ];
 let SKIN = SKINS[0], ACC = 'none';
 export function setSkin(skin = {}) {
@@ -38,6 +42,8 @@ function accessory(id) {
     case 'headphones': return `<path d="M40 104C40 54 68 34 100 34s60 20 60 70" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="M40 104C40 54 68 34 100 34s60 20 60 70" fill="none" stroke="#495057" stroke-width="3" stroke-linecap="round"/><rect x="28" y="92" width="22" height="34" rx="9" fill="#4f86f7" stroke="${INK}" stroke-width="4"/><rect x="150" y="92" width="22" height="34" rx="9" fill="#4f86f7" stroke="${INK}" stroke-width="4"/>`;
     case 'wizard': return `<path d="M62 70L104 2l34 68z" fill="#5f3dc4" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M50 72q50-16 100 0q-50 12-100 0z" fill="#432a8f" stroke="${INK}" stroke-width="4"/><path d="M100 30l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z" fill="#ffd43b"/><circle cx="116" cy="54" r="3" fill="#ffd43b"/><circle cx="86" cy="50" r="2.5" fill="#fff"/>`;
     case 'crown': return `<path d="M66 64l-4-30 20 16 18-26 18 26 20-16-4 30z" fill="#ffd43b" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><circle cx="100" cy="52" r="5" fill="#e03131" stroke="${INK}" stroke-width="2.5"/><circle cx="80" cy="56" r="3.5" fill="#4f86f7"/><circle cx="120" cy="56" r="3.5" fill="#4f86f7"/>`;
+    case 'medal': return `<path d="M86 116l14 22 14-22" fill="none" stroke="#e03131" stroke-width="7" stroke-linejoin="round"/><circle cx="100" cy="148" r="13" fill="#ffd43b" stroke="${INK}" stroke-width="4"/><path d="M100 140l2.4 5 5.6.8-4 3.9 1 5.5-5-2.6-5 2.6 1-5.5-4-3.9 5.6-.8z" fill="#e0a800"/>`;
+    case 'rocket': return `<g stroke="${INK}" stroke-width="4" stroke-linejoin="round"><path d="M30 150l6 22 6-22z" fill="#ff922b"/><path d="M158 150l6 22 6-22z" fill="#ff922b"/><rect x="24" y="96" width="24" height="54" rx="10" fill="#adb5bd"/><rect x="152" y="96" width="24" height="54" rx="10" fill="#adb5bd"/></g><path d="M36 154l3 10 3-10zM164 154l3 10 3-10z" fill="#ffe066"/><rect x="24" y="110" width="24" height="8" fill="#e03131"/><rect x="152" y="110" width="24" height="8" fill="#e03131"/>`;
   }
   return '';
 }

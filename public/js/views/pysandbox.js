@@ -3,6 +3,7 @@ import { esc, icon, $, $$, toast } from '../ui.js';
 import { bit } from '../mascot.js';
 import { store } from '../store.js';
 import { checkBadges } from '../game.js';
+import { saveBar } from './projects.js';
 
 const EXAMPLES = [
   ['Привет', 'name = input("Как тебя зовут? ")\nprint(f"Привет, {name}! Я Бит.")'],
@@ -27,7 +28,27 @@ const HINTS = [
 const TIMEOUT = 8000;
 let worker = null;
 
-export function renderPySandbox(view) {
+export const PY_TEMPLATE = `# Мой проект на Python
+# Комментарий (строка после #) — заметка для людей, Python её пропускает.
+# Идея: викторина. Поменяй вопросы и ответы на свои или придумай другую игру!
+
+questions = [
+    ("Сколько ног у жука?", "6"),
+    ("Как зовут маскота Лингвабита?", "Бит"),
+]
+score = 0
+for q, right in questions:
+    answer = input(q + " ")
+    if answer == right:
+        print("Верно!")
+        score += 1
+    else:
+        print("Правильный ответ:", right)
+print(f"Счёт: {score} из {len(questions)}")
+`;
+
+// opts.project — открытый проект (свой или от друга), opts.initial — стартовый код нового проекта
+export function renderPySandbox(view, opts = {}) {
   const S = store.state;
   const saved = sessionStorage.getItem('lingvabit.py');
   view.innerHTML = `<section class="band py-sb">
@@ -41,10 +62,13 @@ export function renderPySandbox(view) {
       <div class="row gap"><button class="btn" id="py-run">${icon('run')} Запустить</button><button class="btn ghost" id="py-stop" hidden>Стоп</button><span class="small muted" id="py-st">Tab — отступ 4 пробела</span></div>
     </div>
     <div class="py-out" id="py-out" aria-live="polite"><span class="muted">Здесь появится результат.</span></div>
+    <div id="pj-host"></div>
   </section>`;
   const code = $('#py-code', view), out = $('#py-out', view), st = $('#py-st', view), inp = $('#py-in', view);
-  code.value = saved ?? EXAMPLES[0][1];
-  if (!saved) inp.value = 'Аня';
+  const start = opts.project?.d.code ?? opts.initial;
+  code.value = start ?? saved ?? EXAMPLES[0][1];
+  if (start) inp.value = '6\nБит'; else if (!saved) inp.value = 'Аня';
+  saveBar($('#pj-host', view), 'py', () => ({ code: code.value }), opts.project);
   code.oninput = () => sessionStorage.setItem('lingvabit.py', code.value);
   code.onkeydown = e => {
     if (e.key === 'Tab') { e.preventDefault(); code.setRangeText('    ', code.selectionStart, code.selectionEnd, 'end'); code.oninput(); }

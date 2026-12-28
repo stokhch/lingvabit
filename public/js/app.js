@@ -16,6 +16,10 @@ import { renderSandbox } from './views/sandbox.js';
 import { renderGitSandbox, renderPveSandbox } from './views/sandboxes.js';
 import { renderPySandbox } from './views/pysandbox.js';
 import { renderAiSandbox, renderRoboSandbox } from './views/labs.js';
+import { renderProjects, renderShared } from './views/projects.js';
+import { KINDS, kindForCourse } from './projects.js';
+import { dailyTask, finishDaily, liveDaily, doneToday, DAILY_REWARDS } from './daily.js';
+import { PY_TEMPLATE } from './views/pysandbox.js';
 import { randomMaze } from './kids/maze.js';
 import { sfx } from './sfx.js';
 
@@ -32,7 +36,7 @@ let cleanup = null;
 // Короткое приглашение на другую тропу (карточка на главной)
 const PITCH = { py: 'Первый настоящий язык: print, if, циклы и игры.', ai: 'Как учатся машины, нейросети, чат-боты и хорошие промпты.', rb: 'Датчики, моторы и программы для Arduino без железа.', pg: 'Основы PostgreSQL с самого начала.', ora: 'Знаете Oracle? Postgres через отличия, без азов.', git: 'Коммиты, ветки, GitHub и pull request.', pve: 'Свои ВМ и контейнеры, бэкапы и кластер.' };
 
-const NAV = [['path', 'Учиться', 'map'], ['courses', 'Тропы', 'grid'], ['review', 'Повторение', 'repeat'], ['sandbox', 'Песочница', 'term'], ['cheats', 'Шпаргалка', 'book'], ['profile', 'Профиль', 'user']];
+const NAV = [['path', 'Учиться', 'map'], ['courses', 'Тропы', 'grid'], ['review', 'Повторение', 'repeat'], ['sandbox', 'Песочница', 'term'], ['projects', 'Проекты', 'star'], ['cheats', 'Шпаргалка', 'book'], ['profile', 'Профиль', 'user']];
 
 function shell() {
   app.innerHTML = `<header class="top">
@@ -71,10 +75,14 @@ function route() {
   if (h === 'review-go') return startReview(view);
   if (h === 'history-quiz') return startHistoryQuiz(view);
   if (h === 'blitz') return startBlitz(view);
+  if (h === 'daily') return startDaily(view);
+  if (h.startsWith('p=')) return renderShared(view, h.slice(2), p => { history.replaceState(null, '', '#shared'); openProject(view, p); });
+  if (h.startsWith('project-')) { const p = (S().projects || []).find(x => x.id === h.slice(8)); return p ? openProject(view, p) : renderProjects(view); }
+  if (h.startsWith('newproject-') && KINDS[h.slice(11)]) return openProject(view, null, h.slice(11));
   if (h.startsWith('kids-')) { cleanup = renderKidsLevel(view, h.slice(5), { onExit: () => { location.hash = 'kids'; }, onNext: id => { location.hash = 'kids-' + id; } }); return; }
   if (h === 'kids' && S().home !== 'kids') { S().home = 'kids'; store.save(); topStats(); }
-  if (h === 'path' && S().home === 'kids') return renderKidsMap(view);
-  ({ path: renderPath, courses: renderCourses, review: renderReviewIntro, sandbox: renderSandboxHere, kids: renderKidsMap, shop: v => renderShop(v, () => { setSkin(S().skin); shell(); route(); }), cheats: renderCheats, profile: renderProfile, history: renderHistory }[h] || renderPath)(view);
+  if ((h === 'path' && S().home === 'kids') || h === 'kids') return kidsMapPlus(view);
+  ({ path: renderPath, courses: renderCourses, review: renderReviewIntro, sandbox: renderSandboxHere, projects: renderProjects, shop: v => renderShop(v, () => { setSkin(S().skin); shell(); route(); }), cheats: renderCheats, profile: renderProfile, history: renderHistory }[h] || renderPath)(view);
 }
 
 // ---------- тропа ----------
@@ -114,8 +122,10 @@ function renderPath(view) {
         ${bit(ch.mood, 150, 'hero-bit')}
       </div>
       ${units}
+      ${finaleCard(kindForCourse(C().id), C().units.every(u => s.done[u.id + '-chest']))}
     </div>
     <aside class="home-side">
+      ${dailyCardHtml()}
       <div class="card bit-card">
         <div class="row gap">${bit(ch.mood, 72)}<div><b>${esc(ch.title)}</b><div class="small muted">${esc(ch.hint)}</div></div></div>
         <div class="battery-big">${batteryHtml(ch)}<span>${ch.xp} / ${ch.goal} XP</span></div>
@@ -243,13 +253,64 @@ function startHistoryQuiz(view) {
 // ---------- песочница под текущую тропу ----------
 const SANDBOX_ABOUT = { pg: 'Свободные запросы к базе кофейни.', ora: 'Свободные запросы к базе кофейни.', py: 'Настоящий Python прямо в браузере.', git: 'Симулятор git с графом коммитов.', pve: 'Симулятор консоли Proxmox.', ai: 'Научи машину на своих примерах.', rb: 'Робот-пылесос с датчиком расстояния.' };
 function renderSandboxHere(view) {
-  if (S().home === 'kids') {
-    const level = { id: 'sandbox', sandbox: true, title: 'Свободное поле', dir: 1, grid: randomMaze(Date.now(), 9), tools: ['fwd', 'left', 'right', 'repeat', 'until', 'if'], max: 40, par: 99,
-      hint: 'Случайный лабиринт. Собери любую программу. А можешь ту, что проходит любой лабиринт: держись правой стены!' };
-    cleanup = renderKidsLevel(view, level, { onExit: () => { location.hash = 'kids'; }, onNext: () => route() });
-    return;
-  }
+  if (S().home === 'kids') return openMaze(view, null);
   cleanup = ({ py: renderPySandbox, git: renderGitSandbox, pve: renderPveSandbox, ai: renderAiSandbox, rb: renderRoboSandbox }[C().id] || renderSandbox)(view) || null;
+}
+
+// ---------- свои проекты ----------
+function openMaze(view, project) {
+  const seed = project?.d.seed || 1 + Math.floor(Math.random() * 2 ** 30);
+  const level = { id: 'sandbox', sandbox: true, seed, project, title: project ? project.t : 'Свободное поле', dir: 1, grid: randomMaze(seed, 9), tools: ['fwd', 'left', 'right', 'repeat', 'until', 'if'], max: 40, par: 99,
+    hint: 'Случайный лабиринт. Собери любую программу. А можешь ту, что проходит любой лабиринт: держись правой стены!' };
+  cleanup = renderKidsLevel(view, level, { onExit: () => { location.hash = project ? 'projects' : 'kids'; }, onNext: () => openMaze(view, null) });
+}
+// project — свой или присланный проект; kind — вид нового проекта (тогда project = null)
+function openProject(view, project, kind = project?.k) {
+  if (kind === 'maze') return openMaze(view, project);
+  const initial = project ? undefined : kind === 'py' ? PY_TEMPLATE : true;
+  cleanup = ({ py: renderPySandbox, ai: renderAiSandbox, robot: renderRoboSandbox }[kind])(view, { project, initial }) || null;
+}
+function finaleCard(kind, allDone) {
+  if (!kind) return '';
+  const k = KINDS[kind], made = S().projectKinds?.[kind];
+  return `<a class="card finale ${allDone ? 'hot' : ''}" href="#newproject-${kind}"><div class="row gap">${bit(allDone ? 'wow' : 'think', 64)}<div><div class="unit-n">Финальный проект</div><b>${esc(k.title)}</b>
+    <div class="small">${esc(k.brief)}</div><div class="small muted">${made ? 'Ты уже делал такой проект. Можно сделать ещё один!' : allDone ? `Тропа пройдена — пора сделать своё! За первый проект +${G.COINS.project} монет.` : 'Можно начать уже сейчас, но после всех разделов получится интереснее.'}</div></div></div></a>`;
+}
+
+// ---------- задание дня ----------
+const dailyCourse = () => S().home === 'kids' ? courseById('ai') : C();
+function dailyCardHtml() {
+  const s = S(), today = doneToday(s), streak = liveDaily(s);
+  const next = DAILY_REWARDS.find(r => !(s.skin?.owned || []).includes(r.id));
+  return `<a class="card daily-card ${today ? 'done' : 'hot'}" href="#daily"><div class="row gap">${icon(today ? 'check' : 'star')}<div><b>Задание дня${today ? ': решено!' : ''}</b>
+    <div class="small">${today ? 'Новое появится завтра.' : 'Одна загадка, пара минут.'} Серия: <b>${streak}</b> ${plural(streak, 'день', 'дня', 'дней')}.</div>
+    ${next ? `<div class="small muted">За ${next.days} ${plural(next.days, 'день', 'дня', 'дней')} подряд — редкий ${esc(next.title)}.</div>` : ''}</div></div></a>`;
+}
+function startDaily(view) {
+  const c = dailyCourse(), d = dailyTask(c, S().done);
+  const already = doneToday(S());
+  const steps = [taskExercise(d.task, d.unit, seeded(Date.now()))];
+  let res = null;
+  cleanup = renderPlayer(view, {
+    title: 'Задание дня', steps, kind: 'lesson', nodeId: null, ci: c.ci, sql: c.sql,
+    intro: { title: 'Задание дня', text: already ? 'Сегодняшняя загадка уже решена, но можно попробовать ещё раз.' : `Загадка из тропы «${c.short}», раздел «${c.units[d.unit].title}». Реши её, чтобы продлить серию!`, sub: 'Серия дней подряд открывает редкие скины, которые не купить за монеты.' },
+    onFinish: () => {
+      if (already) return '';
+      res = finishDaily(S()); const badges = G.checkBadges(S()); store.save();
+      return `<p class="notice">${icon('star')} Задание дня решено! Серия: <b>${res.streak}</b> ${plural(res.streak, 'день', 'дня', 'дней')}, +${res.coins} ${plural(res.coins, 'монета', 'монеты', 'монет')}.</p>
+        ${res.unlocked.map(r => `<p class="notice rare-win">${bit('wow', 56, '', r.kind === 'color' ? { color: r.id, acc: 'none' } : { color: S().skin.color, acc: r.id })} Открыт редкий скин: <b>${esc(r.title)}</b>! Надень его в магазине.</p>`).join('')}
+        ${badges.map(b => `<p class="notice">${icon('trophy')} Достижение: <b>${esc(b.title)}</b></p>`).join('')}
+        ${res.next ? `<p class="small muted">До награды «${esc(res.next.title)}» ещё ${res.next.left} ${plural(res.next.left, 'день', 'дня', 'дней')}.</p>` : ''}`;
+    },
+    onExit: () => { location.hash = 'path'; }, onDone: () => { location.hash = 'path'; }
+  });
+}
+function kidsMapPlus(view) {
+  if (S().home !== 'kids') { S().home = 'kids'; store.save(); topStats(); }
+  renderKidsMap(view);
+  const allDone = Object.keys(S().kids || {}).length >= 12;
+  $('.kids-hero', view)?.insertAdjacentHTML('afterend', `<div class="daily-row">${dailyCardHtml()}</div>`);
+  $('.k-nextpath', view)?.insertAdjacentHTML('beforebegin', finaleCard('maze', allDone));
 }
 
 // ---------- молния ----------

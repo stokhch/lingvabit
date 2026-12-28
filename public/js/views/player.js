@@ -345,6 +345,7 @@ export function renderPlayer(root, opts) {
   function finish() {
     document.removeEventListener('keydown', onKey);
     const out = G.finishSession(S, opts.nodeId, res);
+    const extra = opts.onFinish?.(out) || ''; // например, награда за задание дня
     store.save();
     sfx('done');
     if (out.perfect || out.level) confetti();
@@ -367,6 +368,7 @@ export function renderPlayer(root, opts) {
       ${out.bonus ? `<p class="notice">${icon('flame')} Бонус за комбо: +${out.bonus} XP (лучшая серия ${res.bestCombo})</p>` : ''}
       ${out.streak?.used ? `<p class="notice">${icon('snow')} Заморозка спасла стрик за ${out.streak.used} ${plural(out.streak.used, 'день', 'дня', 'дней')}.</p>` : ''}
       ${out.level ? `<p class="notice">${icon('star')} Новый уровень ${out.level}: ${esc(G.rankFor(out.level).title)}</p>` : ''}
+      ${extra}
       ${out.badges.map(b => `<p class="notice">${icon('trophy')} Достижение: <b>${esc(b.title)}</b></p>`).join('')}
     </div>`;
     foot.className = 'pl-foot';

@@ -7,6 +7,7 @@ import { parseLevel, run, stars, countBlocks, toPython } from '../kids/maze.js';
 import { store } from '../store.js';
 import * as G from '../game.js';
 import { sfx } from '../sfx.js';
+import { saveBar } from './projects.js';
 
 const TOOLS = {
   fwd: { label: 'Вперёд', make: () => ({ t: 'fwd' }) },
@@ -55,7 +56,7 @@ export function renderKidsLevel(view, id, { onExit, onNext }) {
   const m = parseLevel(level);
   let uid = 1;
   const withIds = list => list.map(b => ({ ...b, id: uid++, ...(b.body ? { body: withIds(b.body) } : {}), ...(b.else ? { else: withIds(b.else) } : {}) }));
-  let prog = withIds(S.kidsCode?.[id] || []);
+  let prog = withIds(level.project?.d.prog || S.kidsCode?.[id] || []); // в песочнице может прийти проект
   let target = { id: 0, branch: 'body' }; // куда ставить новые блоки: 0 — сама программа
   let playing = null;
   const showPy = level.sandbox || level.chapter > 0;
@@ -76,6 +77,7 @@ export function renderKidsLevel(view, id, { onExit, onNext }) {
         <div class="k-prog-head"><b>Программа</b><span class="small muted" id="k-count"></span><button class="btn ghost small" id="k-clear">Очистить</button></div>
         <div class="k-prog" id="k-prog"></div>
         <details class="k-py" ${showPy ? 'open' : ''}><summary>Как это выглядит на Python</summary><pre id="k-py"></pre></details>
+        ${level.sandbox && level.seed ? '<div id="pj-host"></div>' : ''}
       </div>
     </div>
     <div class="pl-foot k-foot"><div class="k-palette" id="k-palette">${level.tools.map(t => `<button class="kb-tool kb-${t}" data-tool="${t}">${ARROW[t] ? `<span class="kb-ar">${ARROW[t]}</span>` : ''}${TOOLS[t].label}</button>`).join('')}</div><div class="pl-foot-in"><button class="btn ghost" id="k-reset">${icon('repeat')} Сначала</button><button class="btn big" id="k-run">${icon('run')} Запуск</button></div></div>
@@ -199,6 +201,8 @@ export function renderKidsLevel(view, id, { onExit, onNext }) {
   }
 
   $('#k-new', view)?.addEventListener('click', () => { stop(); onNext?.('new'); });
+  const pjHost = $('#pj-host', view);
+  if (pjHost) saveBar(pjHost, 'maze', () => ({ seed: level.seed, prog: JSON.parse(JSON.stringify(prog, (k, v) => k === 'id' ? undefined : v)) }), level.project);
   resetBoard(); draw();
   return stop;
 }
