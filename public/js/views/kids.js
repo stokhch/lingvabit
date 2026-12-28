@@ -182,7 +182,7 @@ export function renderKidsLevel(view, id, { onExit, onNext }) {
     if (out.bits < out.totalBits) tips.push(`Собрано битов ${out.bits} из ${out.totalBits}.`);
     const next = KIDS_LEVELS[li + 1];
     say.innerHTML = `<div class="k-win">${bit('wow', 64)}<div><b>Бит заряжен!</b> ${starsHtml(n)}
-      <p>${res.xp ? `+${res.xp} XP. ` : ''}${tips.length ? esc(tips.join(' ')) + ' Попробуй ещё раз за три звезды.' : 'Три звезды — идеальная программа!'}</p>
+      <p>${res.xp ? `+${res.xp} XP, +${res.coins} ${plural(res.coins, 'монета', 'монеты', 'монет')}. ` : ''}${tips.length ? esc(tips.join(' ')) + ' Попробуй ещё раз за три звезды.' : 'Три звезды — идеальная программа!'}</p>
       ${res.badges?.map(b => `<p class="notice">${icon('trophy')} Достижение: <b>${esc(b.title)}</b></p>`).join('') || ''}
       <div class="row gap">${next ? `<button class="btn" id="k-next">Следующий уровень</button>` : `<a class="btn" href="#kids">Все уровни пройдены!</a>`}<button class="btn ghost" id="k-again">Ещё раз</button></div></div></div>`;
     $('.pl-top .k-stars', view).outerHTML = starsHtml(S.kids[id] || 0);

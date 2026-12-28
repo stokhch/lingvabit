@@ -26,6 +26,11 @@ export function grade(result) {
 }
 // Битва с глюком: щиты игрока. Каждые 5 верных подряд возвращают один щит.
 export const SHIELDS = 3;
+
+// ---------- монеты ----------
+// Монеты даются только за учёбу (никаких покупок за деньги) и тратятся в магазине скинов Бита.
+export const COINS = { lesson: 5, perfect: 3, boss: 15, review: 2, chest: 10, kidsStar: 4, blitzMax: 10 };
+export function addCoins(s, n) { if (n > 0) s.coins = (s.coins || 0) + n; return n > 0 ? n : 0; }
 export const LEVEL_STEP = 15;
 export const levelOf = xp => Math.floor(Math.sqrt(Math.max(0, xp) / LEVEL_STEP)) + 1;
 export const levelStart = lvl => LEVEL_STEP * (lvl - 1) ** 2;
@@ -144,6 +149,7 @@ export const BADGES = [
   { id: 'python', title: 'Питонист', about: 'Пройти тропу «Python для начинающих»', test: s => Object.keys(s.done).filter(k => k.endsWith('-chest') && k.startsWith('py-')).length >= 7 },
   { id: 'kids', title: 'Юный программист', about: 'Пройти детскую тропу «Бит в лабиринте»', test: s => Object.keys(s.kids || {}).length >= 12 },
   { id: 'kids3', title: 'Три звезды', about: 'Пройти уровень лабиринта на три звезды', test: s => Object.values(s.kids || {}).some(v => v >= 3) },
+  { id: 'shop', title: 'Модник', about: 'Купить первый скин для Бита', test: s => (s.skin?.owned || []).length > 2 },
   { id: 'history', title: 'Знаток истории', about: 'Пройти викторину по истории технологии', test: s => Object.keys(s.done).some(k => k.endsWith('-history')) }
 ];
 // Новые достижения (и сразу отмечает их в состоянии)
@@ -167,6 +173,10 @@ export function finishSession(s, nodeId, result, now = new Date()) {
   const first = nodeId && !s.done[nodeId];
   if (nodeId && first) s.done[nodeId] = now.getTime();
   if (nodeId && !first) xp = Math.ceil(xp / 2); // повтор пройденного урока — половина опыта
+  let coins = result.kind === 'review' ? COINS.review : result.kind === 'boss' ? COINS.boss : COINS.lesson;
+  if (perfect && result.kind !== 'review') coins += COINS.perfect;
+  if (nodeId && !first) coins = Math.ceil(coins / 2);
+  addCoins(s, coins);
   if (result.kind === 'lesson') st.lessons++;
   if (result.kind === 'boss') { st.bosses++; if (perfect) st.flawless = (st.flawless || 0) + 1; }
   if (result.kind === 'review') st.reviews += result.answers;
@@ -174,7 +184,7 @@ export function finishSession(s, nodeId, result, now = new Date()) {
   st.answers += result.answers; st.correct += result.correct; st.queries += result.queries || 0;
   st.bestCombo = Math.max(st.bestCombo, result.bestCombo || 0);
   const gain = addXp(s, xp, now);
-  return { xp, perfect, grade: grade(result), bonus: result.bonus || 0, ...gain, badges: checkBadges(s, now.getTime()) };
+  return { xp, coins, perfect, grade: grade(result), bonus: result.bonus || 0, ...gain, badges: checkBadges(s, now.getTime()) };
 }
 
 // Глюк победил: узел не пройден, но за верные ответы — немного опыта, чтобы попытка не пропала
@@ -199,8 +209,9 @@ export function finishBlitz(s, courseId, result, now = new Date()) {
   st.answers += result.answers; st.correct += result.correct;
   st.bestCombo = Math.max(st.bestCombo, result.bestCombo || 0);
   const xp = Math.min(XP.blitzMax, Math.ceil(result.score / 2));
+  const coins = addCoins(s, Math.min(COINS.blitzMax, Math.floor(result.score / 4)));
   const gain = addXp(s, xp, now);
-  return { xp, record, prev, ...gain, badges: checkBadges(s, now.getTime()) };
+  return { xp, coins, record, prev, ...gain, badges: checkBadges(s, now.getTime()) };
 }
 
 // Детская тропа: уровень лабиринта пройден на stars звёзд (1–3).
@@ -208,11 +219,12 @@ export function finishBlitz(s, courseId, result, now = new Date()) {
 export function finishKids(s, levelId, stars, now = new Date()) {
   s.kids = s.kids || {};
   const prev = s.kids[levelId] || 0;
-  if (stars <= prev) return { xp: 0, prev, first: false, level: false, badges: [] };
+  if (stars <= prev) return { xp: 0, coins: 0, prev, first: false, level: false, badges: [] };
   s.kids[levelId] = stars;
   const xp = (prev ? 0 : 10) + (stars - Math.max(prev, 1)) * 3;
+  const coins = addCoins(s, (stars - prev) * COINS.kidsStar);
   const gain = addXp(s, xp, now);
-  return { xp, prev, first: !prev, ...gain, badges: checkBadges(s, now.getTime()) };
+  return { xp, coins, prev, first: !prev, ...gain, badges: checkBadges(s, now.getTime()) };
 }
 
 export function openChest(s, nodeId, now = new Date()) {
@@ -220,6 +232,19 @@ export function openChest(s, nodeId, now = new Date()) {
   s.done[nodeId] = now.getTime();
   const freeze = (s.freezes || 0) < MAX_FREEZES;
   if (freeze) s.freezes = (s.freezes || 0) + 1;
+  const coins = addCoins(s, COINS.chest);
   const gain = addXp(s, XP.chest, now);
-  return { xp: XP.chest, freeze, ...gain, badges: checkBadges(s, now.getTime()) };
+  return { xp: XP.chest, coins, freeze, ...gain, badges: checkBadges(s, now.getTime()) };
+}
+
+// ---------- магазин скинов ----------
+// kind: 'color' | 'acc'. Купленное остаётся навсегда; надеть можно любой купленный скин.
+export function buySkin(s, kind, item) {
+  s.skin = s.skin || { owned: ['classic', 'none'], color: 'classic', acc: 'none' };
+  if (s.skin.owned.includes(item.id)) { s.skin[kind] = item.id; return { ok: true, equipped: true }; }
+  if ((s.coins || 0) < item.price) return { ok: false, need: item.price - (s.coins || 0) };
+  s.coins -= item.price;
+  s.skin.owned.push(item.id);
+  s.skin[kind] = item.id;
+  return { ok: true, bought: true, badges: checkBadges(s) };
 }

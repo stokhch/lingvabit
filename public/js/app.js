@@ -1,7 +1,8 @@
 // Точка входа: шапка, маршрутизация по #хэшу, тропа курса, шпаргалка, профиль.
 import { store } from './store.js';
 import { esc, md, $, $$, icon, modal, plural, toast, confetti } from './ui.js';
-import { bit, glitch } from './mascot.js';
+import { bit, glitch, setSkin } from './mascot.js';
+import { renderShop } from './views/shop.js';
 import * as G from './game.js';
 import { COURSES, SOON, courseById, courseOfUid } from './data/courses.js';
 import { HISTORY } from './data/history.js';
@@ -44,6 +45,7 @@ function topStats() {
   $('#top-stats').innerHTML = `
     <span class="ts streak ${streak ? '' : 'off'}" title="Дней подряд">${icon('flame')}<b>${streak}</b></span>
     <span class="ts freeze" title="Заморозки стрика" ${s.freezes ? '' : 'hidden'}>${icon('snow')}<b>${s.freezes}</b></span>
+    <a class="ts coins" href="#shop" title="Монеты — магазин Бита">${icon('coin')}<b>${s.coins || 0}</b></a>
     <span class="ts xp" title="Уровень ${lv.level}, ${s.xp} XP">${icon('bolt')}<b>${s.xp}</b></span>
     <span class="ts" title="${esc(ch.title)}: ${ch.xp} из ${ch.goal} XP">${batteryHtml(ch)}</span>`;
   const due = dueHere().length;
@@ -67,7 +69,7 @@ function route() {
   if (h.startsWith('kids-')) { cleanup = renderKidsLevel(view, h.slice(5), { onExit: () => { location.hash = 'kids'; }, onNext: id => { location.hash = 'kids-' + id; } }); return; }
   if (h === 'kids' && S().home !== 'kids') { S().home = 'kids'; store.save(); topStats(); }
   if (h === 'path' && S().home === 'kids') return renderKidsMap(view);
-  ({ path: renderPath, courses: renderCourses, review: renderReviewIntro, sandbox: renderSandbox, kids: renderKidsMap, cheats: renderCheats, profile: renderProfile, history: renderHistory }[h] || renderPath)(view);
+  ({ path: renderPath, courses: renderCourses, review: renderReviewIntro, sandbox: renderSandbox, kids: renderKidsMap, shop: v => renderShop(v, () => { setSkin(S().skin); shell(); route(); }), cheats: renderCheats, profile: renderProfile, history: renderHistory }[h] || renderPath)(view);
 }
 
 // ---------- тропа ----------
@@ -156,7 +158,7 @@ function openChestUI(node, view) {
   if (!out) return;
   store.save(); sfx('chest'); confetti(90);
   modal(`<div class="center chest-open">${bit('wow', 120)}<div class="chest-big">${icon('chest')}</div><h2>Сундук открыт!</h2>
-    <p class="lead">+${out.xp} XP${out.freeze ? ' и заморозка стрика' : ''}.</p>
+    <p class="lead">+${out.xp} XP, +${out.coins} монет${out.freeze ? ' и заморозка стрика' : ''}.</p>
     ${out.badges.map(b => `<p class="notice">${icon('trophy')} Достижение: <b>${esc(b.title)}</b></p>`).join('')}
     <button class="btn" data-close>Забрать</button></div>`, { onClose: () => route() });
 }
@@ -307,6 +309,7 @@ function renderProfile(view) {
       ${[['Уроков', st.lessons], ['Без ошибок', st.perfect], ['Глюков повержено', st.bosses], ['Рекорд «Молнии»', Math.max(0, ...Object.values(s.blitz || {}))], ['SQL-заданий решено', st.queries], ['Точность', acc + '%'], ['Лучшее комбо', st.bestCombo], ['Рекорд стрика', s.bestStreak], ['Команд в памяти', Object.keys(s.cards).length]]
         .map(([t, v]) => `<div class="stat"><b>${v}</b><span>${t}</span></div>`).join('')}
     </div>
+    <a class="card shop-link" href="#shop">${bit('happy', 56)}<div><b>${icon('coin')} ${s.coins || 0} монет · Магазин Бита</b><div class="small muted">Скины и аксессуары за монеты, заработанные учёбой.</div></div></a>
     <h2>Достижения</h2>
     <div class="badges">${G.BADGES.map(b => `<div class="badge ${s.badges[b.id] ? 'got' : ''}">${icon('trophy')}<b>${esc(b.title)}</b><span>${esc(b.about)}</span></div>`).join('')}</div>
     <h2>Звания</h2>
@@ -327,6 +330,7 @@ function renderProfile(view) {
   });
 }
 
+setSkin(S().skin);
 shell();
 window.addEventListener('hashchange', route);
 route();

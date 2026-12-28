@@ -17,6 +17,8 @@ export function emptyState() {
     blitz: {},         // рекорды «Молнии»: { courseId: очки }
     kids: {},          // детская тропа: { levelId: звёзды }
     kidsCode: {},      // последняя программа на каждом уровне лабиринта
+    coins: 0,          // монеты: зарабатываются только учёбой, тратятся в магазине
+    skin: { owned: ['classic', 'none'], color: 'classic', acc: 'none' }, // скины Бита
     stats: { lessons: 0, perfect: 0, answers: 0, correct: 0, queries: 0, reviews: 0, sandbox: 0, bestCombo: 0, bosses: 0, flawless: 0, bossLost: 0, blitz: 0 }
   };
 }

@@ -4,7 +4,48 @@
 const INK = '#16302c';
 const LED = { calm: '#ffc94a', happy: '#ffc94a', wow: '#ffe066', oops: '#ff6a4d', think: '#7fd4ff', sleepy: '#8a9a96', sad: '#7fa7ff' };
 
-export function bit(mood = 'calm', size = 140, cls = '') {
+// ---------- скины Бита (покупаются за монеты, заработанные учёбой) ----------
+// Цвет: shell — панцирь, dark — узор на панцире, face — мордочка, chip — огоньки на спине.
+export const SKINS = [
+  { id: 'classic', title: 'Классика', price: 0, shell: '#0f8f7a', dark: '#0a6b5b', face: '#3cc7a8', chip: '#7ef0d4' },
+  { id: 'lava', title: 'Лава', price: 40, shell: '#d9480f', dark: '#a33208', face: '#ff922b', chip: '#ffe066' },
+  { id: 'space', title: 'Космос', price: 60, shell: '#5f3dc4', dark: '#432a8f', face: '#9775fa', chip: '#d0bfff' },
+  { id: 'ocean', title: 'Океан', price: 60, shell: '#1864ab', dark: '#0f4a80', face: '#4dabf7', chip: '#a5d8ff' },
+  { id: 'berry', title: 'Ягодка', price: 80, shell: '#c2255c', dark: '#8f1a44', face: '#f06595', chip: '#ffdeeb' },
+  { id: 'night', title: 'Ночной режим', price: 100, shell: '#212529', dark: '#000000', face: '#495057', chip: '#69db7c' },
+  { id: 'gold', title: 'Золотой', price: 200, shell: '#e0a800', dark: '#b07f00', face: '#ffd43b', chip: '#fff3bf' }
+];
+// Аксессуары рисуются поверх Бита в той же системе координат 200×200
+export const ACCS = [
+  { id: 'none', title: 'Без аксессуара', price: 0 },
+  { id: 'glasses', title: 'Очки программиста', price: 30 },
+  { id: 'cap', title: 'Кепка', price: 40 },
+  { id: 'bow', title: 'Бабочка', price: 40 },
+  { id: 'headphones', title: 'Наушники', price: 70 },
+  { id: 'wizard', title: 'Шляпа волшебника', price: 120 },
+  { id: 'crown', title: 'Корона', price: 250 }
+];
+let SKIN = SKINS[0], ACC = 'none';
+export function setSkin(skin = {}) {
+  SKIN = SKINS.find(x => x.id === skin.color) || SKINS[0];
+  ACC = ACCS.some(a => a.id === skin.acc) ? skin.acc : 'none';
+}
+function accessory(id) {
+  switch (id) {
+    case 'glasses': return `<g fill="#ffffff33" stroke="${INK}" stroke-width="4"><rect x="68" y="78" width="32" height="24" rx="8"/><rect x="104" y="78" width="32" height="24" rx="8"/></g><path d="M100 88h4M68 86l-14-4M136 86l14-4" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>`;
+    case 'cap': return `<path d="M56 74C58 50 78 40 100 40s42 10 44 34z" fill="#e03131" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M138 72c16-2 28 2 34 8-12 2-24 0-34-2z" fill="#c92a2a" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><circle cx="100" cy="40" r="5" fill="#ffd43b" stroke="${INK}" stroke-width="3"/>`;
+    case 'bow': return `<path d="M100 128l-22-12v24zM100 128l22-12v24z" fill="#e03131" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><circle cx="100" cy="128" r="6" fill="#c92a2a" stroke="${INK}" stroke-width="3"/>`;
+    case 'headphones': return `<path d="M40 104C40 54 68 34 100 34s60 20 60 70" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="M40 104C40 54 68 34 100 34s60 20 60 70" fill="none" stroke="#495057" stroke-width="3" stroke-linecap="round"/><rect x="28" y="92" width="22" height="34" rx="9" fill="#4f86f7" stroke="${INK}" stroke-width="4"/><rect x="150" y="92" width="22" height="34" rx="9" fill="#4f86f7" stroke="${INK}" stroke-width="4"/>`;
+    case 'wizard': return `<path d="M62 70L104 2l34 68z" fill="#5f3dc4" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M50 72q50-16 100 0q-50 12-100 0z" fill="#432a8f" stroke="${INK}" stroke-width="4"/><path d="M100 30l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z" fill="#ffd43b"/><circle cx="116" cy="54" r="3" fill="#ffd43b"/><circle cx="86" cy="50" r="2.5" fill="#fff"/>`;
+    case 'crown': return `<path d="M66 64l-4-30 20 16 18-26 18 26 20-16-4 30z" fill="#ffd43b" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><circle cx="100" cy="52" r="5" fill="#e03131" stroke="${INK}" stroke-width="2.5"/><circle cx="80" cy="56" r="3.5" fill="#4f86f7"/><circle cx="120" cy="56" r="3.5" fill="#4f86f7"/>`;
+  }
+  return '';
+}
+
+// skin — необязательный { color, acc }: показать Бита в другом скине (для витрины магазина)
+export function bit(mood = 'calm', size = 140, cls = '', skin = null) {
+  const K = skin ? SKINS.find(x => x.id === skin.color) || SKINS[0] : SKIN;
+  const acc = skin ? skin.acc || 'none' : ACC;
   const led = LED[mood] || LED.calm;
   const eyes = {
     happy: `<path d="M76 92q8-9 16 0M108 92q8-9 16 0" stroke="${INK}" stroke-width="4.5" fill="none" stroke-linecap="round"/>`,
@@ -35,12 +76,12 @@ export function bit(mood = 'calm', size = 140, cls = '') {
     <circle class="bit-led" cx="143" cy="19" r="9" fill="${led}" stroke="${INK}" stroke-width="3"/>
     <circle cx="54" cy="16" r="2.6" fill="#fff" opacity=".8"/><circle cx="140" cy="16" r="2.6" fill="#fff" opacity=".8"/>
   </g>
-  <path d="M30 128C30 84 62 54 100 54s70 30 70 74c0 34-30 56-70 56S30 162 30 128z" fill="#0f8f7a" stroke="${INK}" stroke-width="4.5"/>
+  <path d="M30 128C30 84 62 54 100 54s70 30 70 74c0 34-30 56-70 56S30 162 30 128z" fill="${K.shell}" stroke="${INK}" stroke-width="4.5"/>
   <path d="M100 120v62" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>
-  <path d="M46 140q6 22 30 32M154 140q-6 22-30 32" stroke="#0a6b5b" stroke-width="5" fill="none" stroke-linecap="round"/>
-  <rect x="56" y="146" width="7" height="7" rx="1.5" fill="#7ef0d4"/><rect x="66" y="156" width="7" height="7" rx="1.5" fill="#7ef0d4" opacity=".6"/>
-  <rect x="137" y="146" width="7" height="7" rx="1.5" fill="#7ef0d4" opacity=".6"/>
-  <path d="M48 104C48 76 72 60 100 60s52 16 52 44c0 18-22 26-52 26s-52-8-52-26z" fill="#3cc7a8" stroke="${INK}" stroke-width="4"/>
+  <path d="M46 140q6 22 30 32M154 140q-6 22-30 32" stroke="${K.dark}" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <rect x="56" y="146" width="7" height="7" rx="1.5" fill="${K.chip}"/><rect x="66" y="156" width="7" height="7" rx="1.5" fill="${K.chip}" opacity=".6"/>
+  <rect x="137" y="146" width="7" height="7" rx="1.5" fill="${K.chip}" opacity=".6"/>
+  <path d="M48 104C48 76 72 60 100 60s52 16 52 44c0 18-22 26-52 26s-52-8-52-26z" fill="${K.face}" stroke="${INK}" stroke-width="4"/>
   <path d="M62 82q10-14 30-17" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".45"/>
   <ellipse cx="68" cy="108" rx="8" ry="5" fill="#ff8a7a" opacity=".55"/><ellipse cx="132" cy="108" rx="8" ry="5" fill="#ff8a7a" opacity=".55"/>
   ${eyes}${mouth}
@@ -50,7 +91,8 @@ export function bit(mood = 'calm', size = 140, cls = '') {
     <ellipse cx="15" cy="6" rx="15" ry="6" fill="#8fb4ff" stroke="${INK}" stroke-width="3.5"/>
     <circle cx="23" cy="34" r="2" fill="#b9ffef"/>
   </g>
-  <ellipse cx="128" cy="152" rx="9" ry="7" fill="#3cc7a8" stroke="${INK}" stroke-width="3.5"/>
+  <ellipse cx="128" cy="152" rx="9" ry="7" fill="${K.face}" stroke="${INK}" stroke-width="3.5"/>
+  ${accessory(acc)}
   ${zz}
 </svg>`;
 }

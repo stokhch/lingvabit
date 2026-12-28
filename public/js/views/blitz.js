@@ -124,7 +124,7 @@ export function renderBlitz(root, { course, onExit, onAgain }) {
     body.innerHTML = `<div class="finish">${bit(out.record ? 'wow' : 'happy', 140)}
       <h1>${out.record ? 'Новый рекорд!' : 'Время вышло!'}</h1>
       <p class="lead">${res.score} ${plural(res.score, 'очко', 'очка', 'очков')}${out.prev && !out.record ? ` · рекорд ${out.prev}` : out.prev ? ` · прошлый рекорд ${out.prev}` : ''}</p>
-      <div class="fin-stats"><div class="fs xp"><b>+${out.xp}</b><span>опыта</span></div>
+      <div class="fin-stats"><div class="fs xp"><b>+${out.xp}</b><span>опыта</span></div><div class="fs coin"><b>+${out.coins}</b><span>${plural(out.coins, 'монета', 'монеты', 'монет')}</span></div>
         <div class="fs acc"><b>${acc}%</b><span>точность</span></div>
         <div class="fs streak"><b>${res.bestCombo}</b><span>лучшая серия</span></div></div>
       ${out.level ? `<p class="notice">${icon('star')} Новый уровень ${out.level}</p>` : ''}

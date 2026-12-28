@@ -358,6 +358,7 @@ export function renderPlayer(root, opts) {
       <p class="lead">${esc(boss ? boss.win : out.perfect ? say('perfect') : say('done'))}</p>
       <div class="fin-stats">
         <div class="fs xp"><b>+${out.xp}</b><span>опыта</span></div>
+        <div class="fs coin"><b>+${out.coins}</b><span>${plural(out.coins, 'монета', 'монеты', 'монет')}</span></div>
         <div class="fs acc"><b>${acc}%</b><span>точность</span></div>
         <div class="fs time"><b>${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}</b><span>время</span></div>
         <div class="fs streak"><b>${S.streak}</b><span>${plural(S.streak, 'день', 'дня', 'дней')} подряд</span></div>

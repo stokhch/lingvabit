@@ -417,3 +417,16 @@ body.in-lesson .top,body.in-lesson .nav{display:none}
 .kids-card.on{outline:3px solid #8b5cf6}
 .k-nextpath{display:grid;gap:4px;margin-top:18px}
 @media (max-width:600px){.course-chip{max-width:46vw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:13px;padding:6px 10px;display:inline-block}.course-chip .ic{vertical-align:-4px}.course-chip::after{content:" ▾"}}
+
+/* ---------- монеты и магазин ---------- */
+.ts.coins{color:#c08a00;text-decoration:none}.ts.coins .ic{stroke:currentColor;fill:#ffe066}
+.fs.coin b{color:#c08a00}
+.btn.gold{background:#f0b400;box-shadow:0 4px 0 #b07f00;color:#16302c}
+.btn .ic{width:18px;height:18px;vertical-align:-3px}
+.shop-head{display:flex;gap:18px;align-items:center}
+.coins-big{font-size:22px;font-weight:900;color:#c08a00;display:flex;align-items:center;gap:6px}.coins-big .ic{width:28px;height:28px;fill:#ffe066}
+.shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.shop-item{display:grid;justify-items:center;gap:6px;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 8px;text-align:center}
+.shop-item.on{border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 25%,transparent)}
+.shop-link{display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit;margin:16px 0}
+@media (max-width:600px){.shop-grid{grid-template-columns:repeat(2,1fr)}.shop-head{align-items:flex-start}}
