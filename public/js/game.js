@@ -149,6 +149,8 @@ export const BADGES = [
   { id: 'python', title: 'Питонист', about: 'Пройти тропу «Python для начинающих»', test: s => Object.keys(s.done).filter(k => k.endsWith('-chest') && k.startsWith('py-')).length >= 7 },
   { id: 'ai', title: 'Друг машин', about: 'Пройти тропу «ИИ для начинающих»', test: s => Object.keys(s.done).filter(k => k.endsWith('-chest') && k.startsWith('ai-')).length >= 6 },
   { id: 'robo', title: 'Робототехник', about: 'Пройти тропу «Робототехника для начинающих»', test: s => Object.keys(s.done).filter(k => k.endsWith('-chest') && k.startsWith('rb-')).length >= 5 },
+  { id: 'think5', title: 'Сообразительный', about: 'Решить 5 головоломок', test: s => Object.keys(s.think || {}).length >= 5 },
+  { id: 'thinker', title: 'Мастер головоломок', about: 'Пройти всю тропу «Думай и решай»', test: s => Object.keys(s.think || {}).length >= 23 },
   { id: 'daily', title: 'Каждый день', about: 'Решить задание дня', test: s => (s.daily?.total || 0) >= 1 },
   { id: 'daily7', title: 'Упорство', about: 'Решать задание дня 7 дней подряд', test: s => (s.daily?.best || 0) >= 7 },
   { id: 'maker', title: 'Создатель', about: 'Сохранить свой первый проект', test: s => (s.projects || []).length >= 1 },
@@ -222,6 +224,18 @@ export function finishBlitz(s, courseId, result, now = new Date()) {
 
 // Детская тропа: уровень лабиринта пройден на stars звёзд (1–3).
 // Опыт: 10 за первое прохождение и по 3 за каждую новую звезду сверх прежнего рекорда.
+// Тропа «Думай и решай»: звёзды за головоломку, награда — только за новые звёзды
+export function finishThink(s, id, stars, now = new Date()) {
+  s.think = s.think || {};
+  const prev = s.think[id] || 0;
+  if (stars <= prev) return { xp: 0, coins: 0, prev, first: false, level: false, badges: [] };
+  s.think[id] = stars;
+  const xp = (prev ? 0 : 12) + (stars - Math.max(prev, 1)) * 3;
+  const coins = addCoins(s, (stars - prev) * COINS.kidsStar);
+  const gain = addXp(s, xp, now);
+  return { xp, coins, prev, first: !prev, ...gain, badges: checkBadges(s, now.getTime()) };
+}
+
 export function finishKids(s, levelId, stars, now = new Date()) {
   s.kids = s.kids || {};
   const prev = s.kids[levelId] || 0;

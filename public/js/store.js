@@ -16,7 +16,8 @@ export function emptyState() {
     badges: {},        // { badgeId: время }
     blitz: {},         // рекорды «Молнии»: { courseId: очки }
     kids: {},          // детская тропа: { levelId: звёзды }
-    kidsCode: {},      // последняя программа на каждом уровне лабиринта
+    kidsCode: {},
+    think: {},         // тропа «Думай и решай»: { puzzleId: звёзды }      // последняя программа на каждом уровне лабиринта
     projects: [],      // свои проекты (projects.js)
     projectKinds: {},  // виды проектов, которые уже делал: { kind: время }
     daily: { last: null, streak: 0, best: 0, total: 0 }, // задание дня
@@ -49,7 +50,7 @@ export function mergeStates(a, b) {
   const [main, other] = (a.xp || 0) >= (b.xp || 0) ? [a, b] : [b, a];
   const out = structuredClone(main);
   const maxMap = k => { out[k] = { ...(other[k] || {}), ...(main[k] || {}) }; for (const [id, v] of Object.entries(other[k] || {})) if (typeof v === 'number') out[k][id] = Math.max(v, main[k]?.[id] ?? 0); };
-  for (const k of ['done', 'badges', 'kids', 'blitz', 'xpLog']) maxMap(k);
+  for (const k of ['done', 'badges', 'kids', 'think', 'blitz', 'xpLog']) maxMap(k);
   out.cards = { ...(other.cards || {}), ...(main.cards || {}) };
   out.kidsCode = { ...(other.kidsCode || {}), ...(main.kidsCode || {}) };
   out.stats = { ...(other.stats || {}), ...(main.stats || {}) };
