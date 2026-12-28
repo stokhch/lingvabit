@@ -48,21 +48,22 @@ export function renderKidsMap(view) {
 
 // ---------- уровень ----------
 export function renderKidsLevel(view, id, { onExit, onNext }) {
-  const S = store.state, level = kidsLevel(id);
+  const S = store.state, level = typeof id === 'object' ? id : kidsLevel(id);
   const li = KIDS_LEVELS.indexOf(level);
-  if (!level || !unlocked(S, li)) { onExit(); return () => {}; }
+  if (!level || (!level.sandbox && !unlocked(S, li))) { onExit(); return () => {}; }
+  id = level.id;
   const m = parseLevel(level);
   let uid = 1;
   const withIds = list => list.map(b => ({ ...b, id: uid++, ...(b.body ? { body: withIds(b.body) } : {}), ...(b.else ? { else: withIds(b.else) } : {}) }));
   let prog = withIds(S.kidsCode?.[id] || []);
   let target = { id: 0, branch: 'body' }; // куда ставить новые блоки: 0 — сама программа
   let playing = null;
-  const showPy = level.chapter > 0;
+  const showPy = level.sandbox || level.chapter > 0;
 
   view.innerHTML = `<div class="kids-level">
     <div class="pl-top"><button class="icon-btn" id="k-exit" aria-label="К уровням">${icon('x')}</button>
-      <div class="k-title"><div class="unit-n">Уровень ${li + 1} · ${esc(KIDS_CHAPTERS[level.chapter].concept)}</div><b>${esc(level.title)}</b></div>
-      ${starsHtml(S.kids?.[id] || 0)}</div>
+      <div class="k-title"><div class="unit-n">${level.sandbox ? 'Песочница' : `Уровень ${li + 1} · ${esc(KIDS_CHAPTERS[level.chapter].concept)}`}</div><b>${esc(level.title)}</b></div>
+      ${level.sandbox ? `<button class="btn ghost small" id="k-new">${icon('repeat')} Новая карта</button>` : starsHtml(S.kids?.[id] || 0)}</div>
     <div class="k-grid">
       <div class="k-left">
         <div class="k-board" id="k-board" style="--w:${m.w};--h:${m.h}">
@@ -173,6 +174,13 @@ export function renderKidsLevel(view, id, { onExit, onNext }) {
   function done(out) {
     playing = null; $('#k-run', view).disabled = false; draw();
     if (out.result !== 'win') { sfx('bad'); place(...[out.trace.at(-1)?.r ?? m.start.r, out.trace.at(-1)?.c ?? m.start.c, out.trace.at(-1)?.d ?? m.dir], 'oops'); talk(FAIL[out.result], 'oops'); return; }
+    if (level.sandbox) {
+      sfx('done'); place(m.goal.r, m.goal.c, out.trace.at(-1).d, 'wow');
+      say.innerHTML = `<div class="k-win">${bit('wow', 64)}<div><b>Бит дошёл!</b> Блоков: ${out.blocks}, битов собрано ${out.bits} из ${out.totalBits}.
+        <p>Попробуй собрать программу, которая пройдёт <b>любой</b> лабиринт, — и нажми «Новая карта».</p></div></div>`;
+      S.stats.sandbox = (S.stats.sandbox || 0) + 1; store.save();
+      return;
+    }
     const n = stars(level, out);
     const res = G.finishKids(S, id, n);
     store.save(); sfx('done'); place(m.goal.r, m.goal.c, out.trace.at(-1).d, 'wow');
@@ -190,6 +198,7 @@ export function renderKidsLevel(view, id, { onExit, onNext }) {
     $('#k-again', view).onclick = () => { resetBoard(); talk(esc(level.hint)); };
   }
 
+  $('#k-new', view)?.addEventListener('click', () => { stop(); onNext?.('new'); });
   resetBoard(); draw();
   return stop;
 }

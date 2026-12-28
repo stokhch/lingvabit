@@ -13,6 +13,9 @@ import { renderKidsMap, renderKidsLevel } from './views/kids.js';
 import { pathState, findNode, buildLesson, buildBoss, buildReview, coursePool, lessonCount, seeded, taskExercise, shuffle } from './lesson.js';
 import { renderPlayer, batteryHtml } from './views/player.js';
 import { renderSandbox } from './views/sandbox.js';
+import { renderGitSandbox, renderPveSandbox } from './views/sandboxes.js';
+import { renderPySandbox } from './views/pysandbox.js';
+import { randomMaze } from './kids/maze.js';
 import { sfx } from './sfx.js';
 
 store.load();
@@ -70,7 +73,7 @@ function route() {
   if (h.startsWith('kids-')) { cleanup = renderKidsLevel(view, h.slice(5), { onExit: () => { location.hash = 'kids'; }, onNext: id => { location.hash = 'kids-' + id; } }); return; }
   if (h === 'kids' && S().home !== 'kids') { S().home = 'kids'; store.save(); topStats(); }
   if (h === 'path' && S().home === 'kids') return renderKidsMap(view);
-  ({ path: renderPath, courses: renderCourses, review: renderReviewIntro, sandbox: renderSandbox, kids: renderKidsMap, shop: v => renderShop(v, () => { setSkin(S().skin); shell(); route(); }), cheats: renderCheats, profile: renderProfile, history: renderHistory }[h] || renderPath)(view);
+  ({ path: renderPath, courses: renderCourses, review: renderReviewIntro, sandbox: renderSandboxHere, kids: renderKidsMap, shop: v => renderShop(v, () => { setSkin(S().skin); shell(); route(); }), cheats: renderCheats, profile: renderProfile, history: renderHistory }[h] || renderPath)(view);
 }
 
 // ---------- тропа ----------
@@ -133,7 +136,7 @@ function renderPath(view) {
       ${COURSES.filter(c => c.id !== C().id).map(c => `<button class="card other-path" data-course="${c.id}"><b>${icon(c.icon || 'map')} ${esc(c.hero || c.title)}</b><span class="small muted">${esc(PITCH[c.id] || c.about)}</span></button>`).join('')}
       <a class="card kids-side" href="#kids"><b>${icon('grid')} Бит в лабиринте</b><span class="small muted">Детская тропа 10–12 лет: программы из блоков и первый Python.</span></a>
       <a class="card blitz-card" href="#blitz"><b>${icon('bolt')} Молния</b><span class="small muted">60 секунд на скорость по открытым командам.${s.blitz?.[C().id] ? ` Рекорд: <b>${s.blitz[C().id]}</b>.` : ''}</span></a>
-      <a class="card" href="#sandbox"><b>${icon('term')} Песочница</b><span class="small muted">Свободные запросы к базе кофейни.</span></a>
+      <a class="card" href="#sandbox"><b>${icon('term')} Песочница</b><span class="small muted">${esc(SANDBOX_ABOUT[C().id] || SANDBOX_ABOUT.pg)}</span></a>
     </aside></div>`;
   $$('[data-theory]', view).forEach(b => b.onclick = () => showTheory(Number(b.dataset.theory)));
   $$('[data-course]', view).forEach(b => b.onclick = () => switchCourse(b.dataset.course));
@@ -234,6 +237,18 @@ function startHistoryQuiz(view) {
     title: hs.title, steps, kind: 'lesson', nodeId: c.id + '-history', ci: c.ci, sql: c.sql,
     onExit: () => { location.hash = 'history'; }, onDone: () => { location.hash = 'history'; }
   });
+}
+
+// ---------- песочница под текущую тропу ----------
+const SANDBOX_ABOUT = { pg: 'Свободные запросы к базе кофейни.', ora: 'Свободные запросы к базе кофейни.', py: 'Настоящий Python прямо в браузере.', git: 'Симулятор git с графом коммитов.', pve: 'Симулятор консоли Proxmox.' };
+function renderSandboxHere(view) {
+  if (S().home === 'kids') {
+    const level = { id: 'sandbox', sandbox: true, title: 'Свободное поле', dir: 1, grid: randomMaze(Date.now(), 9), tools: ['fwd', 'left', 'right', 'repeat', 'until', 'if'], max: 40, par: 99,
+      hint: 'Случайный лабиринт. Собери любую программу. А можешь ту, что проходит любой лабиринт: держись правой стены!' };
+    cleanup = renderKidsLevel(view, level, { onExit: () => { location.hash = 'kids'; }, onNext: () => route() });
+    return;
+  }
+  ({ py: renderPySandbox, git: renderGitSandbox, pve: renderPveSandbox }[C().id] || renderSandbox)(view);
 }
 
 // ---------- молния ----------

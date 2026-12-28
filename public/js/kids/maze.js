@@ -111,3 +111,26 @@ export function parse(src) {
   }
   return list(null);
 }
+
+// Случайный лабиринт для песочницы (обход в глубину): всегда есть путь от старта до зарядки.
+export function randomMaze(seed = Date.now(), size = 9) {
+  let s = seed >>> 0 || 1;
+  const rnd = () => { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; };
+  const n = size % 2 ? size : size + 1;
+  const g = Array.from({ length: n }, () => Array(n).fill('#'));
+  const stack = [[0, 0]]; g[0][0] = '.';
+  while (stack.length) {
+    const [r, c] = stack[stack.length - 1];
+    const next = [[0, 2], [2, 0], [0, -2], [-2, 0]].map(([dr, dc]) => [r + dr, c + dc, r + dr / 2, c + dc / 2])
+      .filter(([nr, nc]) => nr >= 0 && nc >= 0 && nr < n && nc < n && g[nr][nc] === '#');
+    if (!next.length) { stack.pop(); continue; }
+    const [nr, nc, wr, wc] = next[Math.floor(rnd() * next.length)];
+    g[wr][wc] = '.'; g[nr][nc] = '.'; stack.push([nr, nc]);
+  }
+  // немного лишних проходов, чтобы было несколько дорог
+  for (let k = 0; k < n; k++) { const r = 1 + Math.floor(rnd() * (n - 2)), c = 1 + Math.floor(rnd() * (n - 2)); if (g[r][c] === '#' && (r % 2) !== (c % 2)) g[r][c] = '.'; }
+  const floor = []; g.forEach((row, r) => row.forEach((ch, c) => { if (ch === '.' && (r + c) > 2 && !(r === n - 1 && c === n - 1)) floor.push([r, c]); }));
+  for (let k = 0; k < 4 && floor.length; k++) { const [r, c] = floor.splice(Math.floor(rnd() * floor.length), 1)[0]; g[r][c] = '*'; }
+  g[0][0] = 'S'; g[n - 1][n - 1] = 'G';
+  return g.map(row => row.join(''));
+}

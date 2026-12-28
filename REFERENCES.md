@@ -18,6 +18,7 @@
 
 | Проект | Лицензия | Что взяли |
 |---|---|---|
+| [pyodide/pyodide](https://github.com/pyodide/pyodide) | MPL-2.0 | Настоящий Python 3 в WebAssembly. Используется как зависимость в песочнице Python. |
 | [electric-sql/pglite](https://github.com/electric-sql/pglite) | Apache-2.0 | Настоящий PostgreSQL в WebAssembly. Используется как зависимость: задания проверяются на живой базе. |
 | [pcottle/learnGitBranching](https://github.com/pcottle/learnGitBranching) | MIT | Песочница, где команда сразу показывает результат. У нас — SQL-песочница и задания «запрос к настоящей базе». |
 | [thomaspark/flexboxfroggy](https://github.com/thomaspark/flexboxfroggy) | MIT | Короткие уровни с мгновенной обратной связью и одной новой идеей за раз. |
