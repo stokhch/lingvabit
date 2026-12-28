@@ -403,6 +403,7 @@ export function renderPlayer(root, opts) {
       <div class="unit-n">${boss ? 'Проверка раздела' : esc(opts.title)}</div>
       <h1>${esc(it.title)}</h1>
       <p class="intro-say">${boss ? '«' + esc(it.text) + '»' : md(it.text)}</p>
+      ${it.theory?.length ? `<div class="intro-theory"><b>Что нужно знать</b>${it.theory.map(t => `<p>${md(t)}</p>`).join('')}</div>` : ''}
       ${it.sub ? `<p class="small muted">${esc(it.sub)}</p>` : ''}
     </div>`;
     foot.className = 'pl-foot';

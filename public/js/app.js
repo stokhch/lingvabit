@@ -175,7 +175,7 @@ function startLesson(view, id) {
   const u = C().units[node.unit], q = questFor(u);
   const boss = node.kind === 'boss' ? { name: q.boss, taunt: q.taunt, win: q.win, color: UNIT_COLORS[node.unit % UNIT_COLORS.length] } : null;
   // перед первым уроком раздела — сюжетная заставка с миссией
-  const intro = node.kind === 'lesson' && node.k === 0 && !S().done[node.id] ? { title: `Миссия: ${u.title}`, text: q.story, sub: `В конце раздела тебя ждёт глюк «${q.boss}».` } : null;
+  const intro = node.kind === 'lesson' && node.k === 0 && !S().done[node.id] ? { title: `Миссия: ${u.title}`, text: q.story, theory: u.theory, sub: `В конце раздела тебя ждёт глюк «${q.boss}».` } : null;
   cleanup = renderPlayer(view, {
     title: `Раздел ${node.unit + 1}`, steps, kind: node.kind, nodeId: node.id, ci: C().ci, sql: C().sql, boss, intro,
     onExit: () => { location.hash = 'path'; },
