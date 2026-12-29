@@ -5,6 +5,7 @@ import { bit } from '../mascot.js';
 import { store } from '../store.js';
 import * as G from '../game.js';
 import { sfx, muteBtn } from '../sfx.js';
+import { audienceTags } from '../data/audience.js';
 import * as fx from '../fx.js';
 import { THINK_CHAPTERS, THINK_PUZZLES, thinkPuzzle, METHODS } from '../think/puzzles.js';
 import * as E from '../think/engine.js';
@@ -19,7 +20,7 @@ export function renderThinkMap(view) {
   let idx = 0;
   view.innerHTML = `<section class="band kids-map think-map">
     <div class="kids-hero">${bit(total ? 'think' : 'wow', 120)}<div>
-      <div class="unit-n">Тропа на сообразительность · 10+ лет</div><h1>Думай и решай</h1>
+      <div class="unit-n">Тропа на сообразительность</div>${audienceTags('think')}<h1>Думай и решай</h1>
       <p class="lead">Головоломки, где важен не ответ, а способ его найти: ищем закономерности, рассуждаем как сыщик, переливаем воду, взвешиваем монеты и обыгрываем компьютер. Застрял — бери подсказку.</p>
       <div class="small muted">Звёзд: ${total} из ${THINK_PUZZLES.length * 3}</div></div></div>
     ${THINK_CHAPTERS.map((ch, ci) => `<div class="k-chapter" style="--uc:${ch.color}">

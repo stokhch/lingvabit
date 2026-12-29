@@ -7,6 +7,7 @@ import { parseLevel, run, stars, countBlocks, toPython } from '../kids/maze.js';
 import { store } from '../store.js';
 import * as G from '../game.js';
 import { sfx, muteBtn } from '../sfx.js';
+import { audienceTags } from '../data/audience.js';
 import { saveBar } from './projects.js';
 import * as fx from '../fx.js';
 
@@ -35,7 +36,7 @@ export function renderKidsMap(view) {
   let idx = 0;
   view.innerHTML = `<section class="band kids-map">
     <div class="kids-hero">${bit(total ? 'happy' : 'sleepy', 120)}<div>
-      <div class="unit-n">Детская тропа · 10–12 лет</div><h1>Бит в лабиринте</h1>
+      <div class="unit-n">Детская тропа</div>${audienceTags('kids')}<h1>Бит в лабиринте</h1>
       <p class="lead">У Бита села батарейка! Собери ему программу из блоков, чтобы он дошёл до зарядки. Так учатся программировать: шаги, циклы, условия — и как это выглядит на настоящем Python.</p>
       <div class="small muted">Звёзд: ${total} из ${KIDS_LEVELS.length * 3}</div></div></div>
     ${KIDS_CHAPTERS.map((ch, ci) => `<div class="k-chapter" style="--uc:${['#0f8f7a', '#4f86f7', '#e0742b', '#8b5cf6'][ci]}">

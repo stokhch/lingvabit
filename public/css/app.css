@@ -647,3 +647,15 @@ body.in-lesson .top,body.in-lesson .nav{display:none}
 .ts{white-space:nowrap}.top .ts.coins{display:inline-flex;flex-wrap:nowrap;gap:4px}
 @media (max-width:440px){.top{gap:6px}.top-stats{gap:7px;min-width:0}.course-chip{max-width:28vw}.top .ts .ic{width:18px;height:18px}.top .ts b{font-size:14px}.battery i{width:5px}}
 @media (max-width:380px){.top .ts.charge,.top .ts.freeze{display:none}}
+/* для кого тропа: возраст и уровень */
+.aud{display:inline-flex;gap:6px;flex-wrap:wrap;margin:2px 0 6px;vertical-align:middle}
+.aud>span{font-size:12px;font-weight:900;border-radius:8px;padding:2px 8px;line-height:1.5}
+.aud-age{background:color-mix(in srgb,var(--blue) 16%,transparent);color:var(--blue)}
+.aud-lvl.l0{background:color-mix(in srgb,var(--brand) 18%,transparent);color:var(--brand)}
+.aud-lvl.l1{background:color-mix(in srgb,var(--gold) 28%,transparent);color:var(--gold-ink)}
+.aud-lvl.l2{background:color-mix(in srgb,#e0742b 20%,transparent);color:#b4532a}
+.aud-lvl.l3{background:color-mix(in srgb,var(--coral) 20%,transparent);color:var(--coral)}
+.aud-need{display:block;font-size:13px;color:var(--ink);margin:0 0 6px}
+.course-hero .aud>span{background:rgba(255,255,255,.22);color:#fff}
+.other-path .aud{margin:4px 0 2px}
+.kids-card .aud,.course-card .aud+.lvl{vertical-align:middle}

@@ -25,6 +25,7 @@ import { dailyTask, finishDaily, liveDaily, doneToday, DAILY_REWARDS } from './d
 import { PY_TEMPLATE } from './views/pysandbox.js';
 import { randomMaze } from './kids/maze.js';
 import { sfx, muteBtn, toggleMute } from './sfx.js';
+import { audienceTags, audienceNeed } from './data/audience.js';
 import * as fx from './fx.js';
 
 store.load();
@@ -122,7 +123,7 @@ function renderPath(view) {
   view.innerHTML = `<div class="home">
     <div class="home-main">
       <div class="course-hero">
-        <div><h1>${esc(C().hero || C().title)}</h1><p class="lead">${esc(C().about)}${C().sql === false ? '' : ' Все задания выполняются на настоящем Postgres прямо в браузере.'}</p>
+        <div>${audienceTags(C().id)}<h1>${esc(C().hero || C().title)}</h1><p class="lead">${esc(C().about)}${C().sql === false ? '' : ' Все задания выполняются на настоящем Postgres прямо в браузере.'}</p>
         ${cur ? `<a class="btn big" href="#lesson-${cur.id}" ${cur.kind === 'chest' ? `data-node="${cur.id}"` : ''}>${icon('play')} ${s.stats.lessons ? 'Продолжить' : 'Начать первый урок'}</a>` : '<p><b>Курс пройден целиком!</b></p>'}
         <div class="hero-links"><a class="btn ghost-light small hero-hist" href="#blitz">${icon('bolt')} Молния${s.blitz?.[C().id] ? ` · рекорд ${s.blitz[C().id]}` : ''}</a>
         ${HISTORY[C().id] ? `<a class="btn ghost-light small hero-hist" href="#history">${icon('scroll')} История ${esc(C().short)}</a>` : ''}</div></div>
@@ -151,9 +152,9 @@ function renderPath(view) {
         <span class="bar"><i style="width:${lv.pct}%"></i></span>
         <div class="small muted">До уровня ${lv.level + 1}: ${lv.left} XP${rank.next ? ` · следующее звание «${esc(rank.next.title)}» на уровне ${rank.next.from}` : ''}</div>
       </div>
-      ${COURSES.filter(c => c.id !== C().id).map(c => `<button class="card other-path" data-course="${c.id}"><b>${icon(c.icon || 'map')} ${esc(c.hero || c.title)}</b><span class="small muted">${esc(PITCH[c.id] || c.about)}</span></button>`).join('')}
-      <a class="card think-side" href="#think"><b>${icon('bulb')} Думай и решай</b><span class="small muted">Головоломки на сообразительность с подсказками.</span></a>
-      <a class="card kids-side" href="#kids"><b>${icon('grid')} Бит в лабиринте</b><span class="small muted">Детская тропа 10–12 лет: программы из блоков и первый Python.</span></a>
+      ${COURSES.filter(c => c.id !== C().id).map(c => `<button class="card other-path" data-course="${c.id}"><b>${icon(c.icon || 'map')} ${esc(c.hero || c.title)}</b>${audienceTags(c.id)}<span class="small muted">${esc(PITCH[c.id] || c.about)}</span></button>`).join('')}
+      <a class="card think-side" href="#think"><b>${icon('bulb')} Думай и решай</b>${audienceTags('think')}<span class="small muted">Головоломки на сообразительность с подсказками.</span></a>
+      <a class="card kids-side" href="#kids"><b>${icon('grid')} Бит в лабиринте</b>${audienceTags('kids')}<span class="small muted">Детская тропа: программы из блоков и первый Python.</span></a>
       <a class="card blitz-card" href="#blitz"><b>${icon('bolt')} Молния</b><span class="small muted">60 секунд на скорость по открытым командам.${s.blitz?.[C().id] ? ` Рекорд: <b>${s.blitz[C().id]}</b>.` : ''}</span></a>
       <a class="card" href="#sandbox"><b>${icon('term')} Песочница</b><span class="small muted">${esc(SANDBOX_ABOUT[C().id] || SANDBOX_ABOUT.pg)}</span></a>
     </aside></div>`;
@@ -362,7 +363,6 @@ function switchCourse(id) {
 }
 
 // Тропы по порядку: от самого простого к сложному
-const LEVEL_OF = { ai: ['Новичкам · 10+ лет', 'Без программирования'], rb: ['Новичкам · 10+ лет', 'Логика как в лабиринте, плюс датчики'], py: ['Новичкам', 'Первый настоящий язык после лабиринта'], git: ['Новичкам', 'Командная строка и первые программы'], pg: ['Новичкам', 'Базы данных с самого начала'], pve: ['Посложнее', 'Нужно знать основы Linux'], ora: ['Для опытных', 'Тем, кто уже знает Oracle'] };
 const ORDER = ['ai', 'rb', 'py', 'git', 'pg', 'pve', 'ora'];
 
 function renderCourses(view) {
@@ -372,13 +372,13 @@ function renderCourses(view) {
   view.innerHTML = `<section class="band">
     <h1>Тропы</h1><p class="lead">Учим компьютерные технологии как иностранный язык. Тропы идут от самой простой к сложным. Если ты только начинаешь, начни с первой. Опыт, стрик и достижения общие, а прогресс у каждой тропы свой.</p>
     <div class="courses">
-      <a class="course-card kids-card ${s.home === 'kids' ? 'on' : ''}" href="#kids"><div class="cc-ic">${bit('happy', 56)}</div><div><span class="lvl l0">Начни отсюда · 10+ лет</span><h2>Бит в лабиринте</h2><p>Основы программирования без единой строчки кода: собери программу из блоков, чтобы Бит дошёл до зарядки. Шаги, циклы, условия и первый взгляд на Python.</p>
+      <a class="course-card kids-card ${s.home === 'kids' ? 'on' : ''}" href="#kids"><div class="cc-ic">${bit('happy', 56)}</div><div>${audienceTags('kids')} <span class="lvl l0">Начни отсюда</span><h2>Бит в лабиринте</h2><p>Основы программирования без единой строчки кода: собери программу из блоков, чтобы Бит дошёл до зарядки. Шаги, циклы, условия и первый взгляд на Python.</p>${audienceNeed('kids')}
         <span class="small">12 уровней · звёзд ${kidsStars} из 36${s.home === 'kids' ? ' · сейчас здесь' : ''}</span></div></a>
-      <a class="course-card think-card" href="#think"><div class="cc-ic">${icon('bulb')}</div><div><span class="lvl l0">Для всех · 10+ лет</span><h2>Думай и решай</h2><p>Головоломки на сообразительность: закономерности, рыцари и лжецы, переливания, весы, переправа и игры против компьютера. Подсказки по шагам, а после каждой задачи — способ думать.</p>
+      <a class="course-card think-card" href="#think"><div class="cc-ic">${icon('bulb')}</div><div>${audienceTags('think')}<h2>Думай и решай</h2><p>Головоломки на сообразительность: закономерности, рыцари и лжецы, переливания, весы, переправа и игры против компьютера. Подсказки по шагам, а после каждой задачи — способ думать.</p>${audienceNeed('think')}
         <span class="small">${THINK_PUZZLES.length} головоломок · звёзд ${Object.values(s.think || {}).reduce((a, b) => a + b, 0)} из ${THINK_PUZZLES.length * 3}</span></div></a>
       ${ORDER.map(id => courseById(id)).map((c, i) => {
-        const chests = c.units.filter(u => s.done[u.id + '-chest']).length, [lvl, why] = LEVEL_OF[c.id] || ['', ''];
-        return `<button class="course-card ${here(c.id) ? 'on' : ''}" data-course="${c.id}"><div class="cc-ic">${icon(c.icon || 'map')}</div><div><span class="lvl l${i < 5 ? 1 : i - 3}">${esc(lvl)} · ${esc(why)}</span><h2>${esc(c.hero || c.title)}</h2><p>${esc(c.about)}</p>
+        const chests = c.units.filter(u => s.done[u.id + '-chest']).length;
+        return `<button class="course-card ${here(c.id) ? 'on' : ''}" data-course="${c.id}"><div class="cc-ic">${icon(c.icon || 'map')}</div><div>${audienceTags(c.id)}<h2>${esc(c.hero || c.title)}</h2><p>${esc(c.about)}</p>${audienceNeed(c.id)}
           <span class="small">${c.units.length} ${plural(c.units.length, 'раздел', 'раздела', 'разделов')} · пройдено ${chests}${here(c.id) ? ' · сейчас здесь' : ''}</span></div></button>`;
       }).join('')}
       ${SOON.map(c => `<div class="course-card soon"><div class="cc-ic">${icon('lock')}</div><div><h2>${esc(c.title)}</h2><p>${esc(c.about)}</p><span class="small">Скоро</span></div></div>`).join('')}
