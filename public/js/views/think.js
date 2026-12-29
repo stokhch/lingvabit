@@ -4,7 +4,7 @@ import { esc, icon, $, $$, plural, confetti } from '../ui.js';
 import { bit } from '../mascot.js';
 import { store } from '../store.js';
 import * as G from '../game.js';
-import { sfx } from '../sfx.js';
+import { sfx, muteBtn } from '../sfx.js';
 import * as fx from '../fx.js';
 import { THINK_CHAPTERS, THINK_PUZZLES, thinkPuzzle, METHODS } from '../think/puzzles.js';
 import * as E from '../think/engine.js';
@@ -41,7 +41,7 @@ export function renderThinkPuzzle(view, id, { onExit, onNext }) {
   const timers = [];
   view.innerHTML = `<div class="think-level" style="--uc:${ch.color}">
     <div class="pl-top"><button class="icon-btn" id="t-exit" aria-label="К головоломкам">${icon('x')}</button>
-      <div class="k-title"><div class="unit-n">${esc(ch.title)} · ${i + 1} из ${THINK_PUZZLES.length}</div><b>${esc(p.title)}</b></div>${starsHtml(S.think?.[id] || 0)}</div>
+      <div class="k-title"><div class="unit-n">${esc(ch.title)} · ${i + 1} из ${THINK_PUZZLES.length}</div><b>${esc(p.title)}</b></div>${starsHtml(S.think?.[id] || 0)}${muteBtn()}</div>
     <div class="t-body">
       <div class="pl-head">${bit('think', 76)}<div class="bubble"><div class="pl-q t-text">${esc(p.text).replace(/\n/g, '<br>')}</div></div></div>
       ${p.seq ? `<div class="t-seq">${p.seq.map(n => `<span>${n}</span>`).join('')}<span class="q">?</span></div>` : ''}

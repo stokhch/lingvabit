@@ -6,7 +6,7 @@ import { KIDS_CHAPTERS, KIDS_LEVELS, kidsLevel } from '../kids/levels.js';
 import { parseLevel, run, stars, countBlocks, toPython } from '../kids/maze.js';
 import { store } from '../store.js';
 import * as G from '../game.js';
-import { sfx } from '../sfx.js';
+import { sfx, muteBtn } from '../sfx.js';
 import { saveBar } from './projects.js';
 import * as fx from '../fx.js';
 
@@ -65,7 +65,7 @@ export function renderKidsLevel(view, id, { onExit, onNext }) {
   view.innerHTML = `<div class="kids-level">
     <div class="pl-top"><button class="icon-btn" id="k-exit" aria-label="К уровням">${icon('x')}</button>
       <div class="k-title"><div class="unit-n">${level.sandbox ? 'Песочница' : `Уровень ${li + 1} · ${esc(KIDS_CHAPTERS[level.chapter].concept)}`}</div><b>${esc(level.title)}</b></div>
-      ${level.sandbox ? `<button class="btn ghost small" id="k-new">${icon('repeat')} Новая карта</button>` : starsHtml(S.kids?.[id] || 0)}</div>
+      ${level.sandbox ? `<button class="btn ghost small" id="k-new">${icon('repeat')} Новая карта</button>` : starsHtml(S.kids?.[id] || 0)}${muteBtn()}</div>
     <div class="k-grid">
       <div class="k-left">
         <div class="k-board" id="k-board" style="--w:${m.w};--h:${m.h}">

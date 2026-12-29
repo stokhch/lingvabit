@@ -6,7 +6,7 @@ import * as fx from '../fx.js';
 import { coursePool, makeExercise, pathState, shuffle, itemKind, cardNoun } from '../lesson.js';
 import { store } from '../store.js';
 import * as G from '../game.js';
-import { sfx } from '../sfx.js';
+import { sfx, muteBtn } from '../sfx.js';
 
 export const BLITZ_SECONDS = 60;
 
@@ -30,7 +30,7 @@ export function renderBlitz(root, { course, onExit, onAgain }) {
     <div class="pl-top">
       <button class="icon-btn" id="bz-exit" aria-label="Выйти">${icon('x')}</button>
       <div class="pl-bar bz-time"><i id="bz-bar" style="width:100%"></i></div>
-      <div class="bz-score">${icon('bolt')}<b id="bz-score">0</b></div>
+      <div class="bz-score">${icon('bolt')}<b id="bz-score">0</b></div>${muteBtn()}
     </div>
     <div class="pl-body" id="bz-body"></div><div class="pl-foot" id="bz-foot"></div></div>`;
   const body = $('#bz-body', root), foot = $('#bz-foot', root);

@@ -639,3 +639,11 @@ body.in-lesson .top,body.in-lesson .nav{display:none}
 .nim{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:10px 0;font-size:26px}
 .nim i{font-style:normal;animation:optIn .2s backwards}
 .think-card{border-color:#8b5cf6}
+/* кнопка звука */
+.mute-btn{width:40px;height:40px;flex:none}.mute-btn .ic{width:22px;height:22px}
+.mute-btn[aria-pressed="true"]{color:var(--coral)}
+.top-mute{margin-left:4px}
+@media (max-width:520px){.top-mute{width:34px;height:34px;margin-left:0}.top-mute .ic{width:20px;height:20px}}
+.ts{white-space:nowrap}.top .ts.coins{display:inline-flex;flex-wrap:nowrap;gap:4px}
+@media (max-width:440px){.top{gap:6px}.top-stats{gap:7px;min-width:0}.course-chip{max-width:28vw}.top .ts .ic{width:18px;height:18px}.top .ts b{font-size:14px}.battery i{width:5px}}
+@media (max-width:380px){.top .ts.charge,.top .ts.freeze{display:none}}

@@ -8,7 +8,7 @@ import { openDb, runSql, checkQuery } from '../pg.js';
 import { DEMO_TABLES } from '../data/pg-demo.js';
 import { store } from '../store.js';
 import * as G from '../game.js';
-import { sfx } from '../sfx.js';
+import { sfx, muteBtn } from '../sfx.js';
 
 const TITLES = {
   learn: 'Новая команда', choose: 'Выбери команду', meaning: 'Что делает эта команда?', build: 'Собери команду',
@@ -41,7 +41,7 @@ export function renderPlayer(root, opts) {
     <div class="pl-top">
       <button class="icon-btn" id="pl-exit" aria-label="Выйти из урока">${icon('x')}</button>
       <div class="pl-bar"><i id="pl-progress"></i></div>
-      <div class="pl-combo" id="pl-combo" hidden>${icon('flame')}<b>0</b><small></small></div>
+      <div class="pl-combo" id="pl-combo" hidden>${icon('flame')}<b>0</b><small></small></div>${muteBtn()}
     </div>
     ${boss ? `<div class="boss-strip" id="boss-strip">
       <div class="bs-me">${bit('calm', 44)}<span class="shields" id="bs-shields"></span></div>

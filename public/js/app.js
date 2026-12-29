@@ -24,7 +24,7 @@ import { KINDS, kindForCourse } from './projects.js';
 import { dailyTask, finishDaily, liveDaily, doneToday, DAILY_REWARDS } from './daily.js';
 import { PY_TEMPLATE } from './views/pysandbox.js';
 import { randomMaze } from './kids/maze.js';
-import { sfx } from './sfx.js';
+import { sfx, muteBtn, toggleMute } from './sfx.js';
 import * as fx from './fx.js';
 
 store.load();
@@ -46,7 +46,7 @@ function shell() {
   app.innerHTML = `<header class="top">
       <a class="logo" href="#path">${bit('calm', 40)}<span>Лингвабит</span></a>
       <a class="course-chip" href="#courses" title="Сменить тропу" id="course-chip"></a>
-      <div class="top-stats" id="top-stats"></div>
+      <div class="top-stats" id="top-stats"></div>${muteBtn('top-mute')}
     </header>
     <nav class="nav" id="nav">${NAV.map(([id, t, ic]) => `<a href="#${id}" data-nav="${id}">${icon(ic)}<span>${t}</span><b class="nav-badge" data-badge="${id}" hidden></b></a>`).join('')}</nav>
     <main id="view"></main>`;
@@ -60,7 +60,7 @@ function topStats() {
     <span class="ts freeze" title="Заморозки стрика" ${s.freezes ? '' : 'hidden'}>${icon('snow')}<b>${s.freezes}</b></span>
     <a class="ts coins" href="#shop" title="Монеты — магазин Бита">${icon('coin')}<b>${s.coins || 0}</b></a>
     <span class="ts xp" title="Уровень ${lv.level}, ${s.xp} XP">${icon('bolt')}<b>${s.xp}</b></span>
-    <span class="ts" title="${esc(ch.title)}: ${ch.xp} из ${ch.goal} XP">${batteryHtml(ch)}</span>`;
+    <span class="ts charge" title="${esc(ch.title)}: ${ch.xp} из ${ch.goal} XP">${batteryHtml(ch)}</span>`;
   const due = dueHere().length;
   const b = $('[data-badge=review]');
   b.hidden = !due; b.textContent = due;
@@ -454,7 +454,7 @@ function renderProfile(view) {
   renderAccount($('#acc-box', view));
   $('#pf-name', view).onchange = e => { s.name = e.target.value.trim() || 'Ученик'; store.save(); toast('Имя сохранено'); };
   $$('#pf-goal button', view).forEach(b => b.onclick = () => { s.goal = Number(b.dataset.g); store.save(); route(); });
-  $('#pf-mute', view).onclick = () => { s.mute = !s.mute; store.save(); route(); };
+  $('#pf-mute', view).onclick = () => { toggleMute(); route(); };
   $('#pf-reset', view).onclick = () => modal(`<h2>Сбросить весь прогресс?</h2><p>Опыт, стрик, пройденные уроки и достижения пропадут. Это нельзя отменить.</p>
     <div class="row gap"><button class="btn danger" id="pf-yes">Да, сбросить</button><button class="btn ghost" data-close>Отмена</button></div>`);
   document.addEventListener('click', function yes(e) {

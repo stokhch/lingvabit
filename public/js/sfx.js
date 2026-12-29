@@ -1,5 +1,19 @@
-// Звуки: короткие сигналы, синтезированные в Web Audio (без файлов). Выключаются в профиле.
+// Звуки: короткие сигналы, синтезированные в Web Audio (без файлов). Выключаются кнопкой-динамиком (в шапке, в уроках и играх) или в профиле.
 import { store } from './store.js';
+import { icon } from './ui.js';
+
+// Кнопка-динамик: одна и та же настройка (store.state.mute) — в шапке, в уроках, играх и профиле
+export function muteBtn(cls = '') {
+  const m = !!store.state?.mute;
+  return `<button class="icon-btn mute-btn ${cls}" data-mute aria-pressed="${m}" aria-label="${m ? 'Включить звук' : 'Выключить звук'}" title="${m ? 'Звук выключен' : 'Звук включён'}">${icon(m ? 'mute' : 'sound')}</button>`;
+}
+export function toggleMute() {
+  store.state.mute = !store.state.mute; store.save();
+  document.querySelectorAll('[data-mute]').forEach(b => { b.outerHTML = muteBtn(b.className.replace(/\b(icon-btn|mute-btn)\b/g, '').trim()); });
+  document.dispatchEvent(new CustomEvent('mutechange'));
+  if (!store.state.mute) sfx('tap');
+}
+if (typeof document !== 'undefined') document.addEventListener('click', e => { if (e.target.closest('[data-mute]')) { e.preventDefault(); toggleMute(); } });
 
 let ctx = null;
 function audio() {
