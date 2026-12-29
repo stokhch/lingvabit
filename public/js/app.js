@@ -22,6 +22,7 @@ import { renderThinkMap, renderThinkPuzzle } from './views/think.js';
 import { renderGamesHub, renderGameBuilder } from './views/games.js';
 import { renderWebSandbox } from './views/websandbox.js';
 import { renderPlanetarium } from './views/planetarium.js';
+import { artFor, galleryHtml } from './astro/art.js';
 import { GAMES } from './games/steps.js';
 import { THINK_PUZZLES } from './think/puzzles.js';
 import { KINDS, kindForCourse } from './projects.js';
@@ -180,8 +181,8 @@ function renderPath(view) {
 function showTheory(ui) {
   const u = C().units[ui];
   modal(`<div class="theory" style="--uc:${UNIT_COLORS[ui % UNIT_COLORS.length]}"><div class="row gap">${bit('think', 64)}<div><div class="unit-n">Раздел ${ui + 1}</div><h2>${esc(u.title)}</h2></div></div>
-    ${animFor(u.id)}${u.theory.map(p => `<p>${md(p)}</p>`).join('')}
-    <h3>${{ команда: 'Команды раздела', слово: 'Слова раздела', карточка: 'Слова и команды раздела' }[cardNoun(C())[0]]}</h3><ul class="cheat-mini">${u.items.map(i => `<li>${itemKind(i) === 'code' ? `<code>${esc(i.a)}</code>` : `<b>${esc(i.a)}</b>`}<span>${esc(i.q)}</span></li>`).join('')}</ul>
+    ${animFor(u.id)}${galleryHtml(u.gallery)}${u.theory.map(p => `<p>${md(p)}</p>`).join('')}
+    <h3>${{ команда: 'Команды раздела', слово: 'Слова раздела', карточка: 'Слова и команды раздела' }[cardNoun(C())[0]]}</h3><ul class="cheat-mini">${u.items.map(i => `<li class="${i.pic ? 'has-pic' : ''}">${i.pic ? artFor(i.pic, 'mini') : ''}${itemKind(i) === 'code' ? `<code>${esc(i.a)}</code>` : `<b>${esc(i.a)}</b>`}<span>${esc(i.q)}</span></li>`).join('')}</ul>
     <button class="btn" data-close>Понятно</button></div>`, { cls: 'wide' });
 }
 
@@ -207,7 +208,7 @@ function startLesson(view, id) {
   const u = C().units[node.unit], q = questFor(u);
   const boss = node.kind === 'boss' ? { name: q.boss, taunt: q.taunt, win: q.win, color: UNIT_COLORS[node.unit % UNIT_COLORS.length] } : null;
   // перед первым уроком раздела — сюжетная заставка с миссией
-  const intro = node.kind === 'lesson' && node.k === 0 && !S().done[node.id] ? { title: `Миссия: ${u.title}`, text: q.story, theory: u.theory, anim: animFor(u.id), sub: `В конце раздела тебя ждёт глюк «${q.boss}».` } : null;
+  const intro = node.kind === 'lesson' && node.k === 0 && !S().done[node.id] ? { title: `Миссия: ${u.title}`, text: q.story, theory: u.theory, anim: animFor(u.id) + galleryHtml(u.gallery), sub: `В конце раздела тебя ждёт глюк «${q.boss}».` } : null;
   cleanup = renderPlayer(view, {
     title: `Раздел ${node.unit + 1}`, steps, kind: node.kind, nodeId: node.id, ci: C().ci, sql: C().sql, boss, intro,
     onExit: () => { location.hash = 'path'; },

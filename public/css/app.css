@@ -804,3 +804,14 @@ body.in-lesson .top,body.in-lesson .nav{display:none}
 /* шапка тропы «Астрономия»: ночное небо со звёздами */
 .course-hero.hero-sky{background:radial-gradient(1.5px 1.5px at 12% 20%,#fff 50%,transparent),radial-gradient(1px 1px at 30% 70%,#fff 50%,transparent),radial-gradient(1.5px 1.5px at 55% 15%,#ffe8a3 50%,transparent),radial-gradient(1px 1px at 70% 55%,#fff 50%,transparent),radial-gradient(2px 2px at 88% 30%,#cfe0ff 50%,transparent),radial-gradient(1px 1px at 45% 88%,#fff 50%,transparent),radial-gradient(1.5px 1.5px at 92% 80%,#fff 50%,transparent),radial-gradient(ellipse at 80% 0%,#3b2f8f 0,transparent 55%),linear-gradient(160deg,#1a1f5c,#0a0c26)}
 .course-hero.hero-sky .btn:not(.ghost-light){color:#1a1f5c}
+/* ---------- иллюстрации астрономии ---------- */
+.sky-art{display:block;width:100%;height:auto;border-radius:14px}
+.sky-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin:10px 0 14px}
+.sky-fig{margin:0;display:grid;gap:4px;text-align:center}
+.sky-fig figcaption{font-size:12px;font-weight:800;color:var(--muted);line-height:1.25}
+.sky-fig .sky-art{transition:transform .25s}.sky-fig:hover .sky-art{transform:scale(1.04) rotate(-1deg)}
+.pl-pic{display:grid;justify-items:center;gap:4px;margin:-4px auto 8px;max-width:150px;animation:pl-float 5s ease-in-out infinite}
+.pl-pic span{font-weight:900;font-size:14px}
+@media (max-height:700px){.pl-pic{max-width:110px}}
+.cheat-mini li.has-pic{grid-template-columns:40px minmax(0,1fr) minmax(0,1fr);align-items:center}
+.sky-art.mini{width:40px;height:40px;border-radius:8px}

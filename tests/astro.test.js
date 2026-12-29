@@ -24,3 +24,19 @@ test('у каждого раздела астрономии есть аними�
     assert.ok(u.theory.some(t => t.includes('Необычн')), u.id);
   }
 });
+
+import { ART_IDS, artFor, galleryHtml } from '../public/js/astro/art.js';
+
+test('у каждой карточки астрономии есть иллюстрация, у каждого раздела — галерея', () => {
+  for (const u of ASTRO_COURSE.units) {
+    assert.ok(u.gallery?.length >= 4, u.id);
+    for (const id of u.gallery) assert.ok(ART_IDS.includes(id), id);
+    for (const it of u.items) assert.ok(ART_IDS.includes(it.pic), `${u.id}: ${it.a}`);
+  }
+  for (const id of ART_IDS) {
+    const svg = artFor(id);
+    assert.match(svg, /^<svg[\s\S]*<\/svg>$/, id);
+    assert.doesNotMatch(svg, /undefined|NaN/, id);
+  }
+  assert.match(galleryHtml(['sun', 'comet']), /figcaption>Комета</);
+});

@@ -1,6 +1,7 @@
 // Экран урока: одно упражнение за другим, проверка, обратная связь от Бита, итоги.
 // Ошибочные упражнения с командами возвращаются в конец урока (один раз), как в языковых приложениях.
 import { esc, md, icon, $, $$, resultTable, plural, confetti } from '../ui.js';
+import { artFor, artTitle } from '../astro/art.js';
 import { bit, say, glitch } from '../mascot.js';
 import * as fx from '../fx.js';
 import { isCorrect, normalize, exerciseItems, shuffle, itemKind } from '../lesson.js';
@@ -116,11 +117,17 @@ export function renderPlayer(root, opts) {
     body.innerHTML = `<div class="pl-ex pl-${ex.type}">
       <div class="pl-head">${bit(ex.type === 'learn' ? 'wow' : ex.type === 'query' ? 'think' : 'calm', 76)}
         <div class="bubble"><div class="pl-kind">${ex.retry ? 'Работа над ошибками · ' : ''}${ex.type === 'output' && opts.sql === false ? 'Что это значит?' : exTitle(ex)}</div><div class="pl-q">${prompt(ex)}</div></div></div>
-      <div class="pl-area" id="pl-area"></div></div>`;
+      ${picFor(ex)}<div class="pl-area" id="pl-area"></div></div>`;
     RENDER[ex.type](ex, $('#pl-area', body));
     footer();
   }
 
+  // Иллюстрация к карточке (тропа «Астрономия»): в уроке-знакомстве с подписью, в заданиях без неё
+  function picFor(ex) {
+    const pic = ex.item?.pic;
+    if (!pic || !['learn', 'choose', 'type', 'build', 'meaning'].includes(ex.type)) return '';
+    return `<div class="pl-pic">${artFor(pic)}${ex.type === 'learn' ? `<span>${esc(artTitle(pic))}</span>` : ''}</div>`;
+  }
   function prompt(ex) {
     switch (ex.type) {
       case 'learn': return esc(ex.item.q);
