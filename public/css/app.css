@@ -747,3 +747,60 @@ body.in-lesson .top,body.in-lesson .nav{display:none}
 .web-add{display:grid;align-content:center;gap:0;font-size:12px;font-weight:800;color:var(--brand);border-style:dashed}.web-add b{font-size:22px;line-height:1}
 .web-own{position:relative}.web-del{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:0;background:var(--coral);color:#fff;font-weight:900;cursor:pointer;line-height:1}
 @media (max-width:859px){.web-split .web-col:last-child{order:-1}.web-view{height:300px}}
+/* ---------- космические сцены ---------- */
+.an-scene .an-orb{transform-box:view-box;transform-origin:160px 85px;animation:an-orbit linear infinite}
+.an-orb.o1{animation-duration:4s}.an-orb.o2{animation-duration:7s}.an-orb.o3{animation-duration:12s}
+@keyframes an-orbit{to{transform:rotate(360deg)}}
+.an-scene .an-orbits-flat{transform:scaleY(.5)}
+.an-pulse{animation:an-pulse 2.4s ease-in-out infinite}
+@keyframes an-pulse{50%{opacity:.6;transform:scale(1.25)}}
+.an-pop{animation:an-pop 6s ease-in-out infinite;opacity:0}
+.an-pop.p1{animation-delay:0s}.an-pop.p2{animation-delay:.25s}.an-pop.p3{animation-delay:.5s}.an-pop.p4{animation-delay:.75s}.an-pop.p5{animation-delay:1.2s}.an-pop.p6{animation-delay:1.6s}.an-pop.p7{animation-delay:2s}.an-pop.p8{animation-delay:2.3s}
+@keyframes an-pop{0%{opacity:0;transform:scale(.2)}10%,85%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
+.an-moon{animation:an-moon 6s ease-in-out infinite}
+@keyframes an-moon{0%{clip-path:inset(0 0 0 100%)}50%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(0 100% 0 0)}}
+.an-twinkle{animation:an-tw 2.2s ease-in-out infinite}.an-twinkle.t2{animation-delay:.5s}.an-twinkle.t3{animation-delay:1s}
+@keyframes an-tw{50%{transform:scale(1.12);opacity:.85}}
+.an-scene .an-spin{transform-box:view-box;transform-origin:160px 85px;animation:an-orbit 30s linear infinite}
+.an-rocket{animation:an-launch 4s ease-in infinite}
+@keyframes an-launch{0%,15%{transform:translateY(32px)}15%{transform:translate(1px,32px)}20%{transform:translate(-1px,32px)}100%{transform:translateY(-140px)}}
+.an-flame{animation:an-flame .15s ease-in-out infinite alternate;transform-origin:top}
+@keyframes an-flame{to{transform:scaleY(1.3)}}
+/* ---------- планетарий ---------- */
+.pl-sky{background:radial-gradient(ellipse at 50% 40%,#1f2460,#080a1f 70%);border-radius:22px;padding:10px;display:grid;place-items:center;margin:14px 0 10px;box-shadow:0 8px 30px rgba(8,10,31,.35)}
+.pl-orbits{width:min(100%,440px);height:auto;display:block}
+.pl-orbits .tw{animation:pl-tw 3s ease-in-out infinite}
+@keyframes pl-tw{50%{opacity:.2}}
+.pl-orb{transform-box:view-box;transform-origin:160px 160px;animation:an-orbit linear infinite}
+.pl-corona{transform-box:fill-box;transform-origin:center;animation:an-pulse 3s ease-in-out infinite}
+.pl-tap{cursor:pointer}
+.pl-orbits [data-body].on circle:last-child{stroke:#fff;stroke-width:1.5}
+.pl-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.pl-chips .chip.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.pl-info{display:grid;gap:14px;grid-template-columns:auto 1fr;align-items:start;background:linear-gradient(160deg,#141842,#0b0d26);color:#eef1ff;border:0}
+.pl-info h2{margin:0 0 8px;color:#fff}.pl-info .unit-n{color:#a5b4fc}
+@media (max-width:520px){.pl-info{grid-template-columns:1fr;justify-items:center;text-align:center}}
+.pl-art{animation:pl-float 5s ease-in-out infinite}
+@keyframes pl-float{50%{transform:translateY(-6px) rotate(2deg)}}
+.pl-stats{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.pl-stats span{display:grid;background:rgba(255,255,255,.08);border-radius:12px;padding:6px 10px;font-size:12px;color:#c7d2fe}
+.pl-stats b{font-size:15px;color:#fff}
+.pl-facts{margin:0;padding-left:20px;text-align:left;display:grid;gap:6px}
+.pl-facts li::marker{content:"✦ ";color:#ffd43b}
+.pl-calc{display:grid;gap:10px;margin-top:14px}.pl-calc h2,.pl-sizes h2{margin:0}
+.pl-inputs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pl-inputs label{display:grid;gap:4px;font-weight:800;font-size:14px}
+.pl-rows{display:grid;gap:4px}
+.pl-row,.pl-rows-head{display:grid;grid-template-columns:26px 1fr 80px 84px;gap:8px;align-items:center;text-align:left}
+.pl-rows-head{padding:0 8px;text-align:right}
+.pl-row{border:0;background:transparent;padding:6px 8px;border-radius:10px;font:inherit;color:var(--ink);cursor:pointer}
+.pl-row.home{background:var(--brand-soft)}.pl-row.on{outline:2px solid var(--brand)}
+.pl-row span:not(.pl-dot){font-weight:800;text-align:right}
+.pl-dot{width:22px;height:22px;border-radius:50%}
+.pl-sizes{margin-top:14px;display:grid;gap:10px}
+.pl-size-row{display:flex;align-items:flex-end;gap:8px;overflow-x:auto;padding:6px 2px}
+.pl-size{display:grid;justify-items:center;gap:4px;border:0;background:transparent;font:700 11px Nunito,sans-serif;color:var(--muted);cursor:pointer;flex:none}
+.pl-size i{display:block;border-radius:50%}
+@media (prefers-reduced-motion:reduce){.pl-orb,.pl-art,.pl-orbits .tw,.an-orb,.an-spin,.an-rocket{animation:none}}
+.pl-row{width:100%}
+/* шапка тропы «Астрономия»: ночное небо со звёздами */
+.course-hero.hero-sky{background:radial-gradient(1.5px 1.5px at 12% 20%,#fff 50%,transparent),radial-gradient(1px 1px at 30% 70%,#fff 50%,transparent),radial-gradient(1.5px 1.5px at 55% 15%,#ffe8a3 50%,transparent),radial-gradient(1px 1px at 70% 55%,#fff 50%,transparent),radial-gradient(2px 2px at 88% 30%,#cfe0ff 50%,transparent),radial-gradient(1px 1px at 45% 88%,#fff 50%,transparent),radial-gradient(1.5px 1.5px at 92% 80%,#fff 50%,transparent),radial-gradient(ellipse at 80% 0%,#3b2f8f 0,transparent 55%),linear-gradient(160deg,#1a1f5c,#0a0c26)}
+.course-hero.hero-sky .btn:not(.ghost-light){color:#1a1f5c}

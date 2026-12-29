@@ -8,8 +8,9 @@ import { PYTHON_COURSE } from './python.js';
 import { AI_COURSE } from './ai.js';
 import { ROBOTICS_COURSE } from './robotics.js';
 import { WEB_COURSE } from './web.js';
+import { ASTRO_COURSE } from './astro.js';
 
-export const COURSES = [COURSE, ORACLE_COURSE, GIT_COURSE, PROXMOX_COURSE, PYTHON_COURSE, AI_COURSE, ROBOTICS_COURSE, WEB_COURSE];
+export const COURSES = [COURSE, ORACLE_COURSE, GIT_COURSE, PROXMOX_COURSE, PYTHON_COURSE, AI_COURSE, ROBOTICS_COURSE, WEB_COURSE, ASTRO_COURSE];
 export { SOON };
 export const courseById = id => COURSES.find(c => c.id === id) || COURSES[0];
 // Курс, к которому относится карточка повторения (uid вида «unitId:index»)

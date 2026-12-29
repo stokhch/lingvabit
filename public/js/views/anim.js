@@ -9,7 +9,74 @@ const robot = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})">
   <rect x="16" y="-8" width="10" height="12" rx="3" fill="#4f86f7" stroke="${INK}" stroke-width="2.5"/>
   <circle cx="-8" cy="-4" r="3" fill="#fff"/><circle cx="4" cy="-4" r="3" fill="#fff"/></g>`;
 
+
+// Эллипс-орбита для animateMotion (центр 160,85)
+const ell = (rx, ry) => `M${160 - rx} 85a${rx} ${ry} 0 1 0 ${rx * 2} 0a${rx} ${ry} 0 1 0 ${-rx * 2} 0`;
+// Две спиральные ветви галактики из точек-звёзд; HOME — где примерно Солнце
+const SPIRAL = (() => {
+  let out = '', seed = 3;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (const arm of [0, Math.PI]) for (let i = 0; i < 60; i++) {
+    const t = i / 60 * 4.2, r = 14 * Math.exp(0.42 * t) + rnd() * 6, a = t + arm + rnd() * 0.25;
+    const x = 160 + r * Math.cos(a), y = 85 + r * Math.sin(a) * 0.75;
+    out += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(2.6 - i / 34 + rnd()).toFixed(2)}" fill="${rnd() < 0.3 ? '#cfe0ff' : rnd() < 0.5 ? '#e5dbff' : '#fff'}" opacity="${(0.95 - i / 90).toFixed(2)}"/>`;
+  }
+  return out;
+})();
+const HOME = [160 + 14 * Math.exp(0.42 * 3.2) * Math.cos(3.2), 85 + 14 * Math.exp(0.42 * 3.2) * Math.sin(3.2) * 0.75].map(v => v.toFixed(1));
+const SPACE = `<defs><linearGradient id="an-heat"><stop offset="0" stop-color="#ff6b4a"/><stop offset=".5" stop-color="#ffd43b"/><stop offset="1" stop-color="#74c0fc"/></linearGradient></defs>
+  <rect x="-10" y="-10" width="340" height="190" rx="12" fill="#0d1030"/>
+  <g fill="#fff" opacity=".8"><circle cx="20" cy="20" r="1"/><circle cx="70" cy="140" r="1.2"/><circle cx="120" cy="18" r=".8"/><circle cx="300" cy="30" r="1.1"/><circle cx="250" cy="150" r=".9"/><circle cx="190" cy="10" r="1"/><circle cx="40" cy="160" r=".8"/><circle cx="310" cy="110" r="1"/><circle cx="96" cy="60" r=".7"/><circle cx="230" cy="40" r=".8"/></g>`;
+
 const SCENES = {
+  // ---------- астрономия: тёмный космос и звёзды ----------
+  orbits: { cap: 'Планеты летят вокруг Солнца: чем дальше, тем длиннее год', svg: `${SPACE}
+    <circle cx="160" cy="85" r="16" fill="#ffb703"/><circle cx="160" cy="85" r="24" fill="#ffb703" opacity=".25" class="an-pulse"/>
+    <ellipse cx="160" cy="85" rx="48" ry="24" fill="none" stroke="#ffffff33"/><ellipse cx="160" cy="85" rx="86" ry="44" fill="none" stroke="#ffffff33"/><ellipse cx="160" cy="85" rx="128" ry="66" fill="none" stroke="#ffffff33"/>
+    <g><circle r="5" fill="#e9c46a"/><animateMotion dur="4s" repeatCount="indefinite" path="${ell(48, 24)}"/></g>
+    <g><circle r="7" fill="#2f80ed"/><circle r="7" fill="none" stroke="#3fbf5f" stroke-width="2" stroke-dasharray="4 5"/><animateMotion dur="7s" repeatCount="indefinite" begin="-2s" path="${ell(86, 44)}"/></g>
+    <g><circle r="10" fill="#d9a066"/><path d="M-9 -3h18M-9 3h18" stroke="#8d5a2b" stroke-width="2"/><animateMotion dur="12s" repeatCount="indefinite" begin="-5s" path="${ell(128, 66)}"/></g>` },
+  planets: { cap: 'Каменные планеты маленькие, а газовые гиганты огромные', svg: `${SPACE}
+    <g class="an-pop p1"><circle cx="22" cy="100" r="4" fill="#9a948e"/></g>
+    <g class="an-pop p2"><circle cx="40" cy="100" r="8" fill="#e9c46a"/></g>
+    <g class="an-pop p3"><circle cx="64" cy="100" r="8.5" fill="#2f80ed"/></g>
+    <g class="an-pop p4"><circle cx="86" cy="100" r="5.5" fill="#e2582b"/></g>
+    <g class="an-pop p5"><circle cx="136" cy="100" r="40" fill="#d9a066"/><path d="M98 90h76M97 104h78M102 117h68" stroke="#8d5a2b" stroke-width="5" opacity=".5"/><ellipse cx="150" cy="112" rx="8" ry="4.5" fill="#c0392b"/></g>
+    <g class="an-pop p6"><ellipse cx="226" cy="100" rx="52" ry="11" fill="none" stroke="#e9d39b" stroke-width="5"/><circle cx="226" cy="100" r="33" fill="#e5c07b"/><path d="M174 100a52 11 0 0 0 104 0" fill="none" stroke="#e9d39b" stroke-width="5"/></g>
+    <g class="an-pop p7"><circle cx="290" cy="100" r="14" fill="#7fd8e6"/></g>
+    <g class="an-pop p8"><circle cx="306" cy="132" r="13" fill="#3a6ff7"/></g>
+    <text x="54" y="150" fill="#cfe0ff" font-family="Nunito,sans-serif" font-weight="800" font-size="12" text-anchor="middle">каменные</text>
+    <text x="220" y="160" fill="#cfe0ff" font-family="Nunito,sans-serif" font-weight="800" font-size="12" text-anchor="middle">гиганты</text>` },
+  phases: { cap: 'Луна отражает свет Солнца: мы видим то больше, то меньше освещённой части', svg: `${SPACE}
+    <circle cx="20" cy="85" r="60" fill="#ffb703" opacity=".25"/><circle cx="-6" cy="85" r="34" fill="#ffb703"/>
+    <path d="M60 85h40" stroke="#ffd43b" stroke-width="3" stroke-dasharray="6 6" class="an-dash"/>
+    <circle cx="200" cy="85" r="46" fill="#3b3f58"/>
+    <g class="an-moon"><circle cx="200" cy="85" r="46" fill="#f1f1f1"/></g>
+    <circle cx="200" cy="85" r="46" fill="none" stroke="#ffffff44" stroke-width="2"/>
+    <circle cx="184" cy="72" r="7" fill="#00000018"/><circle cx="214" cy="100" r="9" fill="#00000018"/>` },
+  starlife: { cap: 'Цвет звезды — её температура: красные «холодные», голубые самые горячие', svg: `${SPACE}
+    <g class="an-twinkle t1"><circle cx="54" cy="80" r="20" fill="#ff6b4a"/><circle cx="54" cy="80" r="30" fill="#ff6b4a" opacity=".25"/></g>
+    <g class="an-twinkle t2"><circle cx="160" cy="80" r="24" fill="#ffd43b"/><circle cx="160" cy="80" r="35" fill="#ffd43b" opacity=".25"/></g>
+    <g class="an-twinkle t3"><circle cx="266" cy="80" r="22" fill="#74c0fc"/><circle cx="266" cy="80" r="34" fill="#74c0fc" opacity=".3"/></g>
+    <g font-family="Nunito,sans-serif" font-weight="800" font-size="12" fill="#e7f0ff" text-anchor="middle"><text x="54" y="138">~3000 °C</text><text x="160" y="138">~5500 °C</text><text x="266" y="138">10 000+ °C</text></g>
+    <path d="M40 155h240" stroke="url(#an-heat)" stroke-width="6" stroke-linecap="round"/>` },
+  galaxy: { cap: 'Млечный Путь — спираль из сотен миллиардов звёзд. Мы на одном из рукавов', svg: `${SPACE}
+    <g class="an-spin">
+      <ellipse cx="160" cy="85" rx="70" ry="52" fill="#b197fc" opacity=".12"/>
+      ${SPIRAL}
+      <circle cx="160" cy="85" r="10" fill="#fff3c4"/><circle cx="160" cy="85" r="18" fill="#ffe8a3" opacity=".35"/>
+      <circle cx="${HOME[0]}" cy="${HOME[1]}" r="3.5" fill="#ffd43b" stroke="#fff" stroke-width="1"/>
+    </g>
+    <text x="250" y="160" font-family="Nunito,sans-serif" font-weight="800" font-size="12" fill="#ffd43b">• мы тут</text>` },
+  rocket: { cap: 'Ракета отбрасывает вниз горячие газы и поэтому летит вверх', svg: `${SPACE}
+    <rect x="0" y="150" width="320" height="20" fill="#2b2f45"/>
+    <g class="an-rocket">
+      <path d="M160 40c12 14 16 34 14 58h-28c-2-24 2-44 14-58z" fill="#f1f3f5" stroke="#16302c" stroke-width="3"/>
+      <circle cx="160" cy="70" r="6" fill="#74c0fc" stroke="#16302c" stroke-width="2.5"/>
+      <path d="M146 86l-10 16h12zM174 86l10 16h-12z" fill="#ff6b4a" stroke="#16302c" stroke-width="2.5"/>
+      <g class="an-flame"><path d="M150 100c4 18 6 22 10 30 4-8 6-12 10-30z" fill="#ffb703"/><path d="M155 100c2 10 3 14 5 20 2-6 3-10 5-20z" fill="#fff3b0"/></g>
+    </g>` },
+
   // почувствуй — реши — сделай: подсветка бегает по кругу
   cycle: { cap: 'Робот всё время повторяет: почувствуй → реши → сделай', svg: `
     <g font-family="Nunito,sans-serif" font-weight="900" font-size="15" text-anchor="middle">
@@ -100,6 +167,7 @@ const SCENES = {
 
 // Какая сцена у какого раздела
 const BY_UNIT = {
+  'sky-sun': 'orbits', 'sky-planets': 'planets', 'sky-moon': 'phases', 'sky-stars': 'starlife', 'sky-galaxy': 'galaxy', 'sky-space': 'rocket',
   'rb-what': 'cycle', 'rb-blink': 'blink', 'rb-sense': 'sense', 'rb-move': 'motor', 'rb-smart': 'smart',
   'ai-learn': 'learn', 'ai-nn': 'nn', 'ai-chat': 'chat',
   'py-vars': 'box', 'py-if': 'branch', 'py-loops': 'loop'
