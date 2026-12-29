@@ -110,7 +110,7 @@ const HELD = {
   gear: `<g transform="translate(15 25)"><path d="M-3-17h6l1 5 4 2 4-3 4 4-3 4 2 4 5 1v6l-5 1-2 4 3 4-4 4-4-3-4 2-1 5h-6l-1-5-4-2-4 3-4-4 3-4-2-4-5-1v-6l5-1 2-4-3-4 4-4 4 3 4-2z" fill="#adb5bd" stroke="${INK}" stroke-width="3"/><circle r="5" fill="#fff" stroke="${INK}" stroke-width="3"/></g>`,
   battery: `<rect x="1" y="10" width="28" height="34" rx="5" fill="#fff" stroke="${INK}" stroke-width="3.5"/><rect x="9" y="5" width="12" height="6" rx="2" fill="${INK}"/><rect x="6" y="30" width="18" height="10" rx="2" fill="#69db7c"/><path d="M17 15l-5 8h6l-4 7" stroke="#e0a800" stroke-width="2.5" fill="none" stroke-linejoin="round"/>`
 };
-const HELD_OF = { pg: 'db', ora: 'db', py: 'term', git: 'branch', pve: 'server', ai: 'bulb', rb: 'gear', kids: 'battery', think: 'bulb' };
+const HELD_OF = { pg: 'db', ora: 'db', py: 'term', git: 'branch', pve: 'server', ai: 'bulb', rb: 'gear', kids: 'battery', think: 'bulb', games: 'term' };
 const held = () => HELD[HELD_OF[TOPIC] || 'db'];
 
 // ---------- реплики Бита ----------

@@ -1,5 +1,6 @@
 // Игровая логика: опыт, уровни, звания, ударный режим (стрик) с заморозками, заряд Бита, достижения.
 // Чистые функции над объектом состояния (state из store.js) и временем now — их проверяют тесты.
+import { GAMES } from './games/steps.js';
 import { newCard, review } from './srs.js';
 
 const DAY = 86400000;
@@ -154,7 +155,9 @@ export const BADGES = [
   { id: 'daily', title: 'Каждый день', about: 'Решить задание дня', test: s => (s.daily?.total || 0) >= 1 },
   { id: 'daily7', title: 'Упорство', about: 'Решать задание дня 7 дней подряд', test: s => (s.daily?.best || 0) >= 7 },
   { id: 'maker', title: 'Создатель', about: 'Сохранить свой первый проект', test: s => (s.projects || []).length >= 1 },
-  { id: 'maker4', title: 'Мастер на все руки', about: 'Сделать проекты всех четырёх видов', test: s => Object.keys(s.projectKinds || {}).length >= 4 },
+  { id: 'gamedev', title: 'Геймдизайнер', about: 'Собрать все правила одной игры в мастерской', test: s => Object.entries(s.gameSteps || {}).some(([k, n]) => GAMES[k] && n >= GAMES[k].steps.length) },
+  { id: 'gamedev2', title: 'Две игры', about: 'Собрать все правила обеих игр', test: s => Object.keys(GAMES).every(k => (s.gameSteps?.[k] || 0) >= GAMES[k].steps.length) },
+  { id: 'maker4', title: 'Мастер на все руки', about: 'Сделать проекты четырёх разных видов', test: s => Object.keys(s.projectKinds || {}).length >= 4 },
   { id: 'kids', title: 'Юный программист', about: 'Пройти детскую тропу «Бит в лабиринте»', test: s => Object.keys(s.kids || {}).length >= 12 },
   { id: 'kids3', title: 'Три звезды', about: 'Пройти уровень лабиринта на три звезды', test: s => Object.values(s.kids || {}).some(v => v >= 3) },
   { id: 'shop', title: 'Модник', about: 'Купить первый скин для Бита', test: s => (s.skin?.owned || []).length > 2 },
@@ -234,6 +237,17 @@ export function finishThink(s, id, stars, now = new Date()) {
   const coins = addCoins(s, (stars - prev) * COINS.kidsStar);
   const gain = addXp(s, xp, now);
   return { xp, coins, prev, first: !prev, ...gain, badges: checkBadges(s, now.getTime()) };
+}
+
+// Мастерская игр: правило заработало в игре. Последнее правило открывает мастерскую.
+export function finishGameStep(s, tpl, idx, total, now = new Date()) {
+  s.gameSteps = s.gameSteps || {};
+  if ((s.gameSteps[tpl] || 0) > idx) return { xp: 0, coins: 0, last: false, badges: [] };
+  s.gameSteps[tpl] = idx + 1;
+  const last = idx + 1 >= total, xp = last ? 25 : 8;
+  const coins = addCoins(s, last ? 15 : 3);
+  const gain = addXp(s, xp, now);
+  return { xp, coins, last, ...gain, badges: checkBadges(s, now.getTime()) };
 }
 
 export function finishKids(s, levelId, stars, now = new Date()) {

@@ -83,7 +83,7 @@ export function renderShared(view, code, open) {
   }
   const blocks = p.k === 'maze' ? JSON.stringify(p.d.prog).match(/"t"/g)?.length || 0 : 0;
   const lines = p.k === 'py' ? p.d.code.split('\n').length : 0, pts = p.k === 'ai' ? p.d.pts.length : 0;
-  const what = { py: `${lines} ${plural(lines, 'строка', 'строки', 'строк')} кода на Python`, maze: `программа из ${blocks} ${plural(blocks, 'блока', 'блоков', 'блоков')}`, robot: 'правило для робота-пылесоса', ai: `${pts} ${plural(pts, 'пример', 'примера', 'примеров')} для модели` }[p.k];
+  const what = { py: `${lines} ${plural(lines, 'строка', 'строки', 'строк')} кода на Python`, maze: `программа из ${blocks} ${plural(blocks, 'блока', 'блоков', 'блоков')}`, robot: 'правило для робота-пылесоса', game: `игра «${p.d.tpl === 'snake' ? 'Змейка' : 'Звездопад'}» из ${Object.keys(p.d.rules).length} правил`, ai: `${pts} ${plural(pts, 'пример', 'примера', 'примеров')} для модели` }[p.k];
   view.innerHTML = `<section class="band narrow shared">
     <div class="sb-head">${bit('wow', 96)}<div><div class="unit-n">Проект друга · ${esc(KINDS[p.k].title)}</div><h1>${esc(p.t)}</h1>
       <p class="lead">${p.a ? `Автор: <b>${esc(p.a)}</b>. ` : ''}Внутри ${esc(what)}.</p></div></div>

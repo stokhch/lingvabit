@@ -19,6 +19,8 @@ import { renderAiSandbox, renderRoboSandbox } from './views/labs.js';
 import { renderProjects, renderShared } from './views/projects.js';
 import { animFor } from './views/anim.js';
 import { renderThinkMap, renderThinkPuzzle } from './views/think.js';
+import { renderGamesHub, renderGameBuilder } from './views/games.js';
+import { GAMES } from './games/steps.js';
 import { THINK_PUZZLES } from './think/puzzles.js';
 import { KINDS, kindForCourse } from './projects.js';
 import { dailyTask, finishDaily, liveDaily, doneToday, DAILY_REWARDS } from './daily.js';
@@ -71,9 +73,9 @@ function topStats() {
 function route() {
   cleanup?.(); cleanup = null;
   const h = decodeURIComponent(location.hash.slice(1)) || 'path';
-  setTopic(h.startsWith('think') ? 'think' : S().home === 'kids' || h.startsWith('kids') ? 'kids' : C().id); // Бит держит предмет своей тропы, реплики под тропу
+  setTopic(h.startsWith('think') ? 'think' : h.startsWith('game') ? 'games' : S().home === 'kids' || h.startsWith('kids') ? 'kids' : C().id); // Бит держит предмет своей тропы, реплики под тропу
   const view = $('#view');
-  document.body.classList.toggle('in-lesson', h.startsWith('lesson-') || h === 'review-go' || h === 'history-quiz' || h === 'blitz' || h.startsWith('kids-') || h.startsWith('think-'));
+  document.body.classList.toggle('in-lesson', h.startsWith('lesson-') || h === 'review-go' || h === 'history-quiz' || h === 'blitz' || h.startsWith('kids-') || h.startsWith('think-') || h.startsWith('game-'));
   $$('[data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === h || (h === 'path' && a.dataset.nav === 'path')));
   topStats();
   window.scrollTo(0, 0);
@@ -83,6 +85,8 @@ function route() {
   if (h === 'blitz') return startBlitz(view);
   if (h === 'daily') return startDaily(view);
   if (h === 'think') return renderThinkMap(view);
+  if (h === 'games') return renderGamesHub(view);
+  if (h.startsWith('game-')) { cleanup = renderGameBuilder(view, h.slice(5), { onExit: () => { location.hash = 'games'; } }); return; }
   if (h.startsWith('think-')) { cleanup = renderThinkPuzzle(view, h.slice(6), { onExit: () => { location.hash = 'think'; }, onNext: id => { location.hash = 'think-' + id; } }); return; }
   if (h.startsWith('p=')) return renderShared(view, h.slice(2), p => { history.replaceState(null, '', '#shared'); openProject(view, p); });
   if (h.startsWith('project-')) { const p = (S().projects || []).find(x => x.id === h.slice(8)); return p ? openProject(view, p) : renderProjects(view); }
@@ -154,6 +158,7 @@ function renderPath(view) {
       </div>
       ${COURSES.filter(c => c.id !== C().id).map(c => `<button class="card other-path" data-course="${c.id}"><b>${icon(c.icon || 'map')} ${esc(c.hero || c.title)}</b>${audienceTags(c.id)}<span class="small muted">${esc(PITCH[c.id] || c.about)}</span></button>`).join('')}
       <a class="card think-side" href="#think"><b>${icon('bulb')} Думай и решай</b>${audienceTags('think')}<span class="small muted">Головоломки на сообразительность с подсказками.</span></a>
+      <a class="card games-side" href="#games"><b>🐍 Сделай свою игру</b>${audienceTags('games')}<span class="small muted">Змейка и звездопад по твоим правилам.</span></a>
       <a class="card kids-side" href="#kids"><b>${icon('grid')} Бит в лабиринте</b>${audienceTags('kids')}<span class="small muted">Детская тропа: программы из блоков и первый Python.</span></a>
       <a class="card blitz-card" href="#blitz"><b>${icon('bolt')} Молния</b><span class="small muted">60 секунд на скорость по открытым командам.${s.blitz?.[C().id] ? ` Рекорд: <b>${s.blitz[C().id]}</b>.` : ''}</span></a>
       <a class="card" href="#sandbox"><b>${icon('term')} Песочница</b><span class="small muted">${esc(SANDBOX_ABOUT[C().id] || SANDBOX_ABOUT.pg)}</span></a>
@@ -278,6 +283,7 @@ function openMaze(view, project) {
 // project — свой или присланный проект; kind — вид нового проекта (тогда project = null)
 function openProject(view, project, kind = project?.k) {
   if (kind === 'maze') return openMaze(view, project);
+  if (kind === 'game') { if (!project) return renderGamesHub(view); document.body.classList.add('in-lesson'); cleanup = renderGameBuilder(view, project.d.tpl, { project, onExit: () => { location.hash = 'projects'; } }); return; }
   const initial = project ? undefined : kind === 'py' ? PY_TEMPLATE : true;
   cleanup = ({ py: renderPySandbox, ai: renderAiSandbox, robot: renderRoboSandbox }[kind])(view, { project, initial }) || null;
 }
@@ -321,7 +327,11 @@ function kidsMapPlus(view) {
   renderKidsMap(view);
   const allDone = Object.keys(S().kids || {}).length >= 12;
   $('.kids-hero', view)?.insertAdjacentHTML('afterend', `<div class="daily-row">${dailyCardHtml()}</div>`);
-  $('.k-nextpath', view)?.insertAdjacentHTML('beforebegin', finaleCard('maze', allDone));
+  $('.k-nextpath', view)?.insertAdjacentHTML('beforebegin', finaleCard('maze', allDone) + gamesCard());
+}
+
+function gamesCard() {
+  return `<a class="card games-side" href="#games"><div class="row gap"><span class="gm-emoji sm">🐍</span><div><b>Сделай свою игру</b>${audienceTags('games')}<div class="small muted">Змейка и звездопад по твоим правилам. Можно отправить другу.</div></div></div></a>`;
 }
 
 // ---------- молния ----------
@@ -374,6 +384,8 @@ function renderCourses(view) {
     <div class="courses">
       <a class="course-card kids-card ${s.home === 'kids' ? 'on' : ''}" href="#kids"><div class="cc-ic">${bit('happy', 56)}</div><div>${audienceTags('kids')} <span class="lvl l0">Начни отсюда</span><h2>Бит в лабиринте</h2><p>Основы программирования без единой строчки кода: собери программу из блоков, чтобы Бит дошёл до зарядки. Шаги, циклы, условия и первый взгляд на Python.</p>${audienceNeed('kids')}
         <span class="small">12 уровней · звёзд ${kidsStars} из 36${s.home === 'kids' ? ' · сейчас здесь' : ''}</span></div></a>
+      <a class="course-card games-card" href="#games"><div class="cc-ic">🐍</div><div>${audienceTags('games')}<h2>Сделай свою игру</h2><p>Собери змейку или звездопад из правил «когда → сделай»: каждое правило — новая идея программирования. Потом меняй правила как хочешь и отправь игру другу.</p>${audienceNeed('games')}
+        <span class="small">Правил собрано: ${Object.values(s.gameSteps || {}).reduce((a, b) => a + b, 0)} из ${Object.values(GAMES).reduce((a, g) => a + g.steps.length, 0)}</span></div></a>
       <a class="course-card think-card" href="#think"><div class="cc-ic">${icon('bulb')}</div><div>${audienceTags('think')}<h2>Думай и решай</h2><p>Головоломки на сообразительность: закономерности, рыцари и лжецы, переливания, весы, переправа и игры против компьютера. Подсказки по шагам, а после каждой задачи — способ думать.</p>${audienceNeed('think')}
         <span class="small">${THINK_PUZZLES.length} головоломок · звёзд ${Object.values(s.think || {}).reduce((a, b) => a + b, 0)} из ${THINK_PUZZLES.length * 3}</span></div></a>
       ${ORDER.map(id => courseById(id)).map((c, i) => {

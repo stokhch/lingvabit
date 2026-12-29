@@ -659,3 +659,62 @@ body.in-lesson .top,body.in-lesson .nav{display:none}
 .course-hero .aud>span{background:rgba(255,255,255,.22);color:#fff}
 .other-path .aud{margin:4px 0 2px}
 .kids-card .aud,.course-card .aud+.lvl{vertical-align:middle}
+/* ---------- мастерская игр ---------- */
+.gm-cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));margin:18px 0 26px}
+.gm-card{display:flex;gap:14px;align-items:flex-start;text-decoration:none;color:inherit;border:2px solid var(--line)}
+.gm-card.done{border-color:var(--brand)}
+.gm-card h2{margin:0 0 4px}.gm-card .btn{margin-top:10px}
+.gm-emoji{font-size:44px;line-height:1;flex:none}.gm-emoji.sm{font-size:34px}
+.cc-ic:not(:has(svg)){font-size:30px}
+.gm-bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:8px 0 4px}.gm-bar i{display:block;height:100%;background:var(--brand);border-radius:99px}
+.gm-soon{display:grid;gap:4px;margin-top:18px;border-style:dashed}
+.games-side{border-color:#f2b705!important;background:color-mix(in srgb,#f2b705 8%,var(--card))!important;display:grid;gap:2px;text-decoration:none;color:inherit}
+.gm-wrap{min-height:100dvh;--hero:#1fa37a}
+.gm-body{max-width:960px;margin:0 auto;padding:0 14px 40px;display:grid;gap:16px}
+@media (min-width:860px){.gm-body{grid-template-columns:minmax(0,430px) minmax(0,1fr);align-items:start}.gm-play{position:sticky;top:10px}}
+.gm-play{display:grid;justify-items:center;gap:10px}
+.gm-hud{display:flex;gap:14px;align-items:center;justify-content:center;font-weight:800;min-height:28px}
+.gm-hud b{font-size:22px}
+.gm-lives{color:#e03131;font-size:20px;letter-spacing:2px}.gm-lives s{text-decoration:none;opacity:.25}
+.gm-fast{color:var(--gold-ink);display:inline-flex;align-items:center;gap:2px}
+.gm-stage{position:relative;width:100%;display:grid;place-items:center;touch-action:none;user-select:none}
+.gm-stage canvas{border-radius:16px;box-shadow:0 6px 0 rgba(0,0,0,.12);display:block}
+.gm-over{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center;background:rgba(15,25,25,.35);border-radius:16px;color:#fff;font-weight:800;padding:10px}
+.gm-over[hidden]{display:none}
+.gm-over .small{color:#fff;opacity:.9}
+.gm-end{display:grid;justify-items:center;gap:2px;background:var(--card);color:var(--ink);border-radius:16px;padding:12px 22px}
+.gm-end b{font-size:22px}
+.gm-pad{display:grid;gap:8px;justify-content:center}
+.gm-pad button{width:62px;height:54px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-size:22px;color:var(--ink);cursor:pointer;touch-action:manipulation;box-shadow:0 3px 0 var(--line)}
+.gm-pad button:active{transform:translateY(2px);box-shadow:none}
+.gm-pad-snake{grid-template-columns:repeat(3,62px);grid-template-areas:". u ." "l d r"}
+.gm-pad-snake [data-d="0,-1"]{grid-area:u}.gm-pad-snake [data-d="-1,0"]{grid-area:l}.gm-pad-snake [data-d="0,1"]{grid-area:d}.gm-pad-snake [data-d="1,0"]{grid-area:r}
+.gm-pad-catch{grid-template-columns:repeat(2,110px)}.gm-pad-catch button{width:110px;height:60px}
+.gm-side{display:grid;gap:14px;align-content:start}
+.gm-lesson{border:2px solid var(--brand);display:grid;gap:10px}
+.gm-lesson.ok{background:color-mix(in srgb,var(--brand) 7%,var(--card))}
+.gm-lesson p{margin:0}
+.gm-concept{justify-self:start;font-size:12px;font-weight:900;color:#fff;background:var(--brand);border-radius:8px;padding:3px 10px}
+.gm-goal{display:flex;gap:8px;align-items:center;font-weight:800;color:var(--muted)}.gm-goal.on{color:var(--brand)}
+.gm-lesson .pl-head{margin:0}.gm-lesson .btn{justify-self:start}
+.gm-prog{display:grid;gap:8px}
+.gm-rule{border-radius:12px;padding:8px 10px;background:color-mix(in srgb,var(--ink) 4%,transparent);display:grid;gap:6px;font-family:var(--mono);font-size:14px}
+.gm-rule.cur{outline:2px dashed var(--brand);background:color-mix(in srgb,var(--brand) 8%,transparent)}
+.gm-rule .kw{color:#8b5cf6;font-weight:800}
+.gm-do{display:flex;gap:8px;align-items:center}
+.gm-do select{flex:1;min-width:0;font:700 14px Nunito,sans-serif;padding:7px 8px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.gm-opts{display:grid;gap:6px}.gm-opts .btn{justify-content:flex-start;text-align:left;font-family:Nunito,sans-serif}
+.gm-settings{display:grid;gap:10px}
+.gm-row{display:grid;grid-template-columns:76px 1fr;gap:8px;align-items:center}
+.gm-row>span{font-weight:800;font-size:14px}
+.gm-seg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.gm-seg button{border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:800 13px Nunito,sans-serif;padding:6px 10px;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.gm-seg button.on{border-color:var(--brand);background:var(--brand-soft)}
+.gm-seg .sw{width:16px;height:16px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.15)}
+.gm-seg .sw-btn{padding:5px}.gm-seg .sw-btn .sw{width:20px;height:20px}
+.gm-num{min-width:30px;text-align:center;font-size:18px}
+.gm-free .row{align-items:center}
+@media (max-width:859px){.gm-body.learn .gm-side{order:-1}}
+.gm-nextbar{display:flex;gap:10px;align-items:center;justify-content:space-between;width:100%;max-width:420px;background:color-mix(in srgb,var(--brand) 12%,var(--card));border:2px solid var(--brand);border-radius:14px;padding:6px 6px 6px 12px;font-weight:800;color:var(--brand)}
+.gm-nextbar[hidden]{display:none}
+.gm-hud{scroll-margin-top:8px}

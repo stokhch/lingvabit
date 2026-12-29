@@ -4,6 +4,8 @@
 // Чужая ссылка — недоверенные данные, поэтому decodeProject строго проверяет каждое поле.
 // Чистые функции без DOM — их проверяют тесты.
 
+import { cleanGame } from './games/engine.js';
+
 export const MAX_PROJECTS = 20;
 export const LIMITS = { title: 60, author: 24, code: 3000, points: 80, blocks: 60 };
 
@@ -11,7 +13,8 @@ export const KINDS = {
   py: { title: 'Программа на Python', course: 'py', icon: 'term', brief: 'Сделай свою игру или полезную программу: викторину, угадайку, калькулятор, генератор имён для героев.' },
   maze: { title: 'Программа для лабиринта', course: 'kids', icon: 'grid', brief: 'Собери программу, которая проведёт Бита через лабиринт. Сможешь сделать такую, что пройдёт любой?' },
   robot: { title: 'Робот-пылесос', course: 'rb', icon: 'bolt', brief: 'Придумай «мозг» робота: чтобы он не врезался и убрал как можно больше пола.' },
-  ai: { title: 'Обученная модель', course: 'ai', icon: 'bulb', brief: 'Научи модель отличать одно от другого на своих примерах и проверь, где она ошибается.' }
+  ai: { title: 'Обученная модель', course: 'ai', icon: 'bulb', brief: 'Научи модель отличать одно от другого на своих примерах и проверь, где она ошибается.' },
+  game: { title: 'Своя игра', course: 'games', icon: 'play', brief: 'Змейка или звездопад по твоим правилам: скорость, стены, враги, цель. Друг откроет ссылку и сыграет.' }
 };
 export const kindForCourse = id => Object.keys(KINDS).find(k => KINDS[k].course === id) || null;
 
@@ -47,6 +50,7 @@ export function cleanData(kind, d) {
     seed: int(d.seed, 1, 2 ** 31) ?? 1,
     rule: { near: NEAR.includes(d.rule?.near) ? d.rule.near : 20, close: CLOSE.includes(d.rule?.close) ? d.rule.close : 'random', far: FAR.includes(d.rule?.far) ? d.rule.far : 'forward' }
   };
+  if (kind === 'game') return cleanGame(d);
   if (kind === 'ai') {
     const pts = (Array.isArray(d.pts) ? d.pts : []).slice(0, LIMITS.points)
       .map(p => Array.isArray(p) ? [unit(p[0]), unit(p[1]), p[2] === 1 ? 1 : p[2] === 0 ? 0 : null] : null)
