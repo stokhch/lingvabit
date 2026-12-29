@@ -20,6 +20,7 @@ import { renderProjects, renderShared } from './views/projects.js';
 import { animFor } from './views/anim.js';
 import { renderThinkMap, renderThinkPuzzle } from './views/think.js';
 import { renderGamesHub, renderGameBuilder } from './views/games.js';
+import { renderWebSandbox } from './views/websandbox.js';
 import { GAMES } from './games/steps.js';
 import { THINK_PUZZLES } from './think/puzzles.js';
 import { KINDS, kindForCourse } from './projects.js';
@@ -41,7 +42,7 @@ const UNIT_COLORS = ['#0f8f7a', '#4f86f7', '#e0742b', '#8b5cf6', '#d6457a', '#2f
 let cleanup = null;
 
 // Короткое приглашение на другую тропу (карточка на главной)
-const PITCH = { py: 'Первый настоящий язык: print, if, циклы и игры.', ai: 'Как учатся машины, нейросети, чат-боты и хорошие промпты.', rb: 'Датчики, моторы и программы для Arduino без железа.', pg: 'Основы PostgreSQL с самого начала.', ora: 'Знаете Oracle? Postgres через отличия, без азов.', git: 'Коммиты, ветки, GitHub и pull request.', pve: 'Свои ВМ и контейнеры, бэкапы и кластер.' };
+const PITCH = { web: 'Своя страница: заголовки, картинки, цвета и раскладка.', py: 'Первый настоящий язык: print, if, циклы и игры.', ai: 'Как учатся машины, нейросети, чат-боты и хорошие промпты.', rb: 'Датчики, моторы и программы для Arduino без железа.', pg: 'Основы PostgreSQL с самого начала.', ora: 'Знаете Oracle? Postgres через отличия, без азов.', git: 'Коммиты, ветки, GitHub и pull request.', pve: 'Свои ВМ и контейнеры, бэкапы и кластер.' };
 
 const NAV = [['path', 'Учиться', 'map'], ['courses', 'Тропы', 'grid'], ['review', 'Повторение', 'repeat'], ['sandbox', 'Песочница', 'term'], ['projects', 'Проекты', 'star'], ['cheats', 'Шпаргалка', 'book'], ['profile', 'Профиль', 'user']];
 
@@ -267,10 +268,10 @@ function startHistoryQuiz(view) {
 }
 
 // ---------- песочница под текущую тропу ----------
-const SANDBOX_ABOUT = { pg: 'Свободные запросы к базе кофейни.', ora: 'Свободные запросы к базе кофейни.', py: 'Настоящий Python прямо в браузере.', git: 'Симулятор git с графом коммитов.', pve: 'Симулятор консоли Proxmox.', ai: 'Научи машину на своих примерах.', rb: 'Робот-пылесос с датчиком расстояния.' };
+const SANDBOX_ABOUT = { web: 'Пиши HTML и CSS — страница видна сразу.', pg: 'Свободные запросы к базе кофейни.', ora: 'Свободные запросы к базе кофейни.', py: 'Настоящий Python прямо в браузере.', git: 'Симулятор git с графом коммитов.', pve: 'Симулятор консоли Proxmox.', ai: 'Научи машину на своих примерах.', rb: 'Робот-пылесос с датчиком расстояния.' };
 function renderSandboxHere(view) {
   if (S().home === 'kids') return openMaze(view, null);
-  cleanup = ({ py: renderPySandbox, git: renderGitSandbox, pve: renderPveSandbox, ai: renderAiSandbox, rb: renderRoboSandbox }[C().id] || renderSandbox)(view) || null;
+  cleanup = ({ py: renderPySandbox, git: renderGitSandbox, pve: renderPveSandbox, ai: renderAiSandbox, rb: renderRoboSandbox, web: renderWebSandbox }[C().id] || renderSandbox)(view) || null;
 }
 
 // ---------- свои проекты ----------
@@ -285,7 +286,7 @@ function openProject(view, project, kind = project?.k) {
   if (kind === 'maze') return openMaze(view, project);
   if (kind === 'game') { if (!project) return renderGamesHub(view); document.body.classList.add('in-lesson'); cleanup = renderGameBuilder(view, project.d.tpl, { project, onExit: () => { location.hash = 'projects'; } }); return; }
   const initial = project ? undefined : kind === 'py' ? PY_TEMPLATE : true;
-  cleanup = ({ py: renderPySandbox, ai: renderAiSandbox, robot: renderRoboSandbox }[kind])(view, { project, initial }) || null;
+  cleanup = ({ py: renderPySandbox, ai: renderAiSandbox, robot: renderRoboSandbox, web: renderWebSandbox }[kind])(view, { project, initial }) || null;
 }
 function finaleCard(kind, allDone) {
   if (!kind) return '';
@@ -373,7 +374,7 @@ function switchCourse(id) {
 }
 
 // Тропы по порядку: от самого простого к сложному
-const ORDER = ['ai', 'rb', 'py', 'git', 'pg', 'pve', 'ora'];
+const ORDER = ['ai', 'rb', 'web', 'py', 'git', 'pg', 'pve', 'ora'];
 
 function renderCourses(view) {
   const s = S();

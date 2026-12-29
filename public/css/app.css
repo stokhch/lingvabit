@@ -718,3 +718,12 @@ body.in-lesson .top,body.in-lesson .nav{display:none}
 .gm-nextbar{display:flex;gap:10px;align-items:center;justify-content:space-between;width:100%;max-width:420px;background:color-mix(in srgb,var(--brand) 12%,var(--card));border:2px solid var(--brand);border-radius:14px;padding:6px 6px 6px 12px;font-weight:800;color:var(--brand)}
 .gm-nextbar[hidden]{display:none}
 .gm-hud{scroll-margin-top:8px}
+/* ---------- песочница HTML и CSS ---------- */
+.web-split{display:grid;gap:14px;margin:12px 0}
+@media (min-width:860px){.web-split{grid-template-columns:1fr 1fr}}
+.web-col{display:grid;gap:6px;align-content:start;min-width:0}
+.web-lab{display:flex;align-items:center;gap:6px;font-weight:800}
+.web-code{width:100%;min-height:280px;font:14px/1.5 var(--mono);tab-size:2;white-space:pre;resize:vertical}
+.web-keys{display:flex;flex-wrap:wrap;gap:6px}.web-keys .chip{min-width:38px;font-family:var(--mono);font-weight:800}
+.web-view{width:100%;height:360px;border:2px solid var(--line);border-radius:14px;background:#fff}
+@media (min-width:860px){.web-code,.web-view{height:440px}}

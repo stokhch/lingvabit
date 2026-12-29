@@ -7,10 +7,11 @@
 import { cleanGame } from './games/engine.js';
 
 export const MAX_PROJECTS = 20;
-export const LIMITS = { title: 60, author: 24, code: 3000, points: 80, blocks: 60 };
+export const LIMITS = { title: 60, author: 24, code: 3000, html: 6000, points: 80, blocks: 60 };
 
 export const KINDS = {
   py: { title: 'Программа на Python', course: 'py', icon: 'term', brief: 'Сделай свою игру или полезную программу: викторину, угадайку, калькулятор, генератор имён для героев.' },
+  web: { title: 'Своя страница', course: 'web', icon: 'code', brief: 'Страница о себе, питомце или любимой игре: заголовки, картинки, цвета, карточки в ряд. Без фамилии, адреса и школы!' },
   maze: { title: 'Программа для лабиринта', course: 'kids', icon: 'grid', brief: 'Собери программу, которая проведёт Бита через лабиринт. Сможешь сделать такую, что пройдёт любой?' },
   robot: { title: 'Робот-пылесос', course: 'rb', icon: 'bolt', brief: 'Придумай «мозг» робота: чтобы он не врезался и убрал как можно больше пола.' },
   ai: { title: 'Обученная модель', course: 'ai', icon: 'bulb', brief: 'Научи модель отличать одно от другого на своих примерах и проверь, где она ошибается.' },
@@ -51,6 +52,7 @@ export function cleanData(kind, d) {
     rule: { near: NEAR.includes(d.rule?.near) ? d.rule.near : 20, close: CLOSE.includes(d.rule?.close) ? d.rule.close : 'random', far: FAR.includes(d.rule?.far) ? d.rule.far : 'forward' }
   };
   if (kind === 'game') return cleanGame(d);
+  if (kind === 'web') { const code = str(d.code, LIMITS.html); return code.trim() ? { code } : null; }
   if (kind === 'ai') {
     const pts = (Array.isArray(d.pts) ? d.pts : []).slice(0, LIMITS.points)
       .map(p => Array.isArray(p) ? [unit(p[0]), unit(p[1]), p[2] === 1 ? 1 : p[2] === 0 ? 0 : null] : null)

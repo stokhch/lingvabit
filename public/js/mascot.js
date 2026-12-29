@@ -102,6 +102,7 @@ export function bit(mood = 'calm', size = 140, cls = '', skin = null) {
 let TOPIC = 'pg';
 export function setTopic(id) { TOPIC = id || 'pg'; }
 const HELD = {
+  web: `<rect x="-2" y="8" width="34" height="32" rx="5" fill="#fff" stroke="${INK}" stroke-width="3.5"/><path d="M-2 16h34" stroke="${INK}" stroke-width="3"/><circle cx="3" cy="12" r="1.6" fill="#ff6a4d"/><circle cx="8" cy="12" r="1.6" fill="#ffc94a"/><path d="M9 23l-5 5 5 5M21 23l5 5-5 5M17 21l-4 14" stroke="#e0742b" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
   db: `<path d="M0 6v34c0 4 7 7 15 7s15-3 15-7V6" fill="#4f86f7" stroke="${INK}" stroke-width="3.5"/><path d="M0 18c0 4 7 7 15 7s15-3 15-7M0 30c0 4 7 7 15 7s15-3 15-7" fill="none" stroke="${INK}" stroke-width="3"/><ellipse cx="15" cy="6" rx="15" ry="6" fill="#8fb4ff" stroke="${INK}" stroke-width="3.5"/><circle cx="23" cy="34" r="2" fill="#b9ffef"/>`,
   term: `<rect x="-2" y="8" width="34" height="34" rx="5" fill="#16302c" stroke="${INK}" stroke-width="3.5"/><path d="M5 19l6 5-6 5" stroke="#7ef0d4" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 31h10" stroke="#ffc94a" stroke-width="3" stroke-linecap="round"/>`,
   branch: `<rect x="-2" y="6" width="34" height="38" rx="6" fill="#fff" stroke="${INK}" stroke-width="3.5"/><path d="M9 14v22M9 28c0-6 12-4 12-10" stroke="#e0742b" stroke-width="3" fill="none"/><circle cx="9" cy="14" r="3.5" fill="#e0742b"/><circle cx="9" cy="36" r="3.5" fill="#e0742b"/><circle cx="21" cy="17" r="3.5" fill="#4f86f7"/>`,
@@ -110,7 +111,7 @@ const HELD = {
   gear: `<g transform="translate(15 25)"><path d="M-3-17h6l1 5 4 2 4-3 4 4-3 4 2 4 5 1v6l-5 1-2 4 3 4-4 4-4-3-4 2-1 5h-6l-1-5-4-2-4 3-4-4 3-4-2-4-5-1v-6l5-1 2-4-3-4 4-4 4 3 4-2z" fill="#adb5bd" stroke="${INK}" stroke-width="3"/><circle r="5" fill="#fff" stroke="${INK}" stroke-width="3"/></g>`,
   battery: `<rect x="1" y="10" width="28" height="34" rx="5" fill="#fff" stroke="${INK}" stroke-width="3.5"/><rect x="9" y="5" width="12" height="6" rx="2" fill="${INK}"/><rect x="6" y="30" width="18" height="10" rx="2" fill="#69db7c"/><path d="M17 15l-5 8h6l-4 7" stroke="#e0a800" stroke-width="2.5" fill="none" stroke-linejoin="round"/>`
 };
-const HELD_OF = { pg: 'db', ora: 'db', py: 'term', git: 'branch', pve: 'server', ai: 'bulb', rb: 'gear', kids: 'battery', think: 'bulb', games: 'term' };
+const HELD_OF = { pg: 'db', ora: 'db', py: 'term', git: 'branch', pve: 'server', ai: 'bulb', rb: 'gear', kids: 'battery', think: 'bulb', games: 'term', web: 'web' };
 const held = () => HELD[HELD_OF[TOPIC] || 'db'];
 
 // ---------- реплики Бита ----------
@@ -129,6 +130,7 @@ const LINES = {
 const TOPIC_LINES = {
   pg: { right: ['Запрос как по учебнику.', 'Postgres доволен.'], wrong: ['Ничего, даже у Postgres бывают ERROR.'], done: ['Postgres пожал бы тебе руку, если бы она у него была.'], perfect: ['Это уровень продакшена.'] },
   ora: { right: ['Запрос как по учебнику.', 'Postgres доволен.'], wrong: ['Ничего, даже у Postgres бывают ERROR.'] },
+  web: { right: ['Страница стала лучше!', 'Тег закрыт как надо.', 'Браузер понял тебя с первого раза.'], wrong: ['Даже у опытных верстальщиков что-то съезжает. Поправим!'], done: ['Скоро у тебя будет своя страница.'], perfect: ['Чистая вёрстка!'] },
   py: { right: ['Python бы тебя похвалил.', 'Так пишут настоящие программисты!'], wrong: ['Даже у опытных бывает SyntaxError.'], done: ['Ещё немного — и напишешь свою игру.'] },
   git: { right: ['Можно коммитить!', 'Чистая история!'], wrong: ['Не страшно: в git почти всё можно откатить.'] },
   pve: { right: ['Сервер одобряет.', 'Кластер доволен.'], wrong: ['Не страшно: на то и снимки, чтобы откатиться.'] },
