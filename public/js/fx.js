@@ -137,3 +137,58 @@ export function countUp(root) {
     requestAnimationFrame(step);
   });
 }
+
+// ---------- эффекты битвы с глюком ----------
+// Луч-выстрел от одного элемента к другому: светящаяся полоса вытягивается и гаснет
+export function beam(from, to, { color = '#7ef0d4', width = 8, duration = 320 } = {}) {
+  if (reduced()) return;
+  const a = from instanceof Element ? centerOf(from) : from, b = to instanceof Element ? centerOf(to) : to;
+  const len = Math.hypot(b.x - a.x, b.y - a.y), ang = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
+  const p = part('fx-beam', a.x, a.y);
+  p.style.width = len + 'px'; p.style.height = width + 'px';
+  p.style.background = `linear-gradient(90deg, transparent, ${color} 30%, #fff 70%, ${color})`;
+  p.style.boxShadow = `0 0 14px 4px ${color}`;
+  p.style.transform = `translateY(-50%) rotate(${ang}deg) scaleX(0)`;
+  p.animate([
+    { transform: `translateY(-50%) rotate(${ang}deg) scaleX(0)`, opacity: 1 },
+    { transform: `translateY(-50%) rotate(${ang}deg) scaleX(1)`, opacity: 1, offset: 0.45 },
+    { transform: `translateY(-50%) rotate(${ang}deg) scaleX(1) scaleY(.2)`, opacity: 0 }
+  ], { duration, easing: 'ease-out' }).onfinish = done(p);
+}
+
+// Рассыпание на пиксели: квадратики разлетаются и падают
+export function pixels(at, colors = ['#d6457a', '#16302c', '#ffffff'], { n = 36, spread = 140 } = {}) {
+  if (reduced()) return;
+  const { x, y } = at instanceof Element ? centerOf(at) : at;
+  n = Math.min(n, MAX_PARTS - alive);
+  for (let i = 0; i < n; i++) {
+    const s = 5 + Math.random() * 9, dx = (Math.random() - 0.5) * spread * 2, dy = -Math.random() * spread;
+    const p = part('fx-pixel', x + (Math.random() - 0.5) * 50, y + (Math.random() - 0.5) * 50);
+    p.style.width = p.style.height = s + 'px';
+    p.style.background = colors[i % colors.length];
+    p.animate([
+      { transform: 'translate(-50%,-50%)', opacity: 1 },
+      { transform: `translate(calc(-50% + ${dx * 0.6}px), calc(-50% + ${dy}px)) rotate(${Math.random() * 180}deg)`, opacity: 1, offset: 0.4 },
+      { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy + 220}px)) rotate(${Math.random() * 360}deg)`, opacity: 0 }
+    ], { duration: 900 + Math.random() * 500, easing: 'cubic-bezier(.2,.6,.5,1)' }).onfinish = done(p);
+  }
+}
+
+// Огромная надпись посередине экрана, которая «впечатывается»: «ПОБЕДА!», «КРИТ!»
+export function slam(text, cls = '') {
+  if (reduced()) return;
+  const p = part('fx-slam ' + cls, innerWidth / 2, innerHeight * 0.38, text);
+  p.animate([
+    { transform: 'translate(-50%,-50%) scale(3) rotate(-12deg)', opacity: 0 },
+    { transform: 'translate(-50%,-50%) scale(.92) rotate(-6deg)', opacity: 1, offset: 0.18 },
+    { transform: 'translate(-50%,-50%) scale(1) rotate(-6deg)', opacity: 1, offset: 0.75 },
+    { transform: 'translate(-50%,-60%) scale(1.1) rotate(-6deg)', opacity: 0 }
+  ], { duration: 1300, easing: 'ease-out' }).onfinish = done(p);
+}
+
+// Сбой картинки: экран на мгновение «рвётся» цветными полосами, как испорченное видео
+export function glitchScreen(el, ms = 450) {
+  if (reduced() || !el) return;
+  el.classList.remove('glitching'); void el.offsetWidth; el.classList.add('glitching');
+  setTimeout(() => el.classList.remove('glitching'), ms);
+}

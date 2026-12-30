@@ -38,7 +38,7 @@ export function renderPlayer(root, opts) {
   let cur = null; // { ex, answer, ready, check }
   let phase = 'answer';
 
-  root.innerHTML = `<div class="player">
+  root.innerHTML = `<div class="player${boss ? ' boss-mode' : ''}"${boss ? ` style="--foe:${esc(boss.color || '#d6457a')}"` : ''}>
     <div class="pl-top">
       <button class="icon-btn" id="pl-exit" aria-label="Выйти из урока">${icon('x')}</button>
       <div class="pl-bar"><i id="pl-progress"></i></div>
@@ -46,8 +46,8 @@ export function renderPlayer(root, opts) {
     </div>
     ${boss ? `<div class="boss-strip" id="boss-strip">
       <div class="bs-me">${bit('calm', 44)}<span class="shields" id="bs-shields"></span></div>
-      <div class="bs-hp"><div class="bs-name">${esc(boss.name)}</div><div class="hp"><i id="bs-hp"></i></div></div>
-      <div class="bs-foe" id="bs-foe">${glitch('idle', 56, boss.color)}</div></div>` : ''}
+      <div class="bs-hp"><div class="bs-name">${esc(boss.name)}</div><div class="hp"><i id="bs-ghost"></i><i id="bs-hp"></i></div><div class="hp-n" id="bs-hpn"></div></div>
+      <div class="bs-foe" id="bs-foe">${glitch('idle', 72, boss.color)}</div></div>` : ''}
     <div class="pl-body" id="pl-body"></div>
     <div class="pl-foot" id="pl-foot"></div>
   </div>`;
@@ -90,7 +90,11 @@ export function renderPlayer(root, opts) {
     c.className = 'pl-combo' + (tier ? ' t' + tier.mult : '');
     if (tier && c.className !== was) { fx.ring(c, tier.mult >= 3 ? '#e03131' : '#ff922b', 90); fx.burst(c, { n: 10, colors: ['#ff922b', '#ffc94a', '#e03131'], spread: 50, size: 6 }); }
     if (boss) {
-      $('#bs-hp', root).style.width = `${Math.round((boss.hp / boss.max) * 100)}%`;
+      const w = `${Math.round((boss.hp / boss.max) * 100)}%`;
+      $('#bs-hp', root).style.width = w; $('#bs-ghost', root).style.width = w;
+      $('#bs-hpn', root).textContent = `${boss.hp} / ${boss.max}`;
+      $('#bs-foe', root).classList.toggle('rage', boss.hp > 0 && boss.hp <= Math.max(1, Math.floor(boss.max / 3)));
+      $('.bs-me', root).classList.toggle('charged', res.combo >= 3);
       $('#bs-shields', root).innerHTML = Array.from({ length: G.SHIELDS }, (_, i) => `<i class="${i < boss.shields ? 'on' : ''}">${icon('shield')}</i>`).join('');
     }
   }
@@ -103,7 +107,7 @@ export function renderPlayer(root, opts) {
   function foe(mood) {
     if (!boss) return;
     const el = $('#bs-foe', root);
-    el.innerHTML = glitch(mood, 56, boss.color);
+    el.innerHTML = glitch(mood, 72, boss.color);
     el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
   }
 
@@ -197,16 +201,37 @@ export function renderPlayer(root, opts) {
       if (res.combo >= 5 && res.combo % 5 === 0) fx.fly(spot, $('#pl-progress', root), '★');
       if (b) floatText(`+${b} XP`, 'bonus');
       if (boss) {
-        boss.hp--; foe(boss.hp ? 'hit' : 'down');
-        const fe = $('#bs-foe', root);
-        fx.pop(fe, '−1', 'dmg'); fx.burst(fe, { n: 12, colors: [boss.color, '#ffffff', '#ffc94a'], spread: 50, size: 6 });
-        if (!boss.hp) setTimeout(() => fx.explode(fe, boss.color), 120);
+        boss.hp--;
+        const fe = $('#bs-foe', root), me = $('.bs-me .bit', root), crit = res.combo >= 3, last = !boss.hp;
+        fx.beam(me, fe, { color: crit ? '#ffe066' : '#7ef0d4', width: crit ? 12 : 8 });
+        if (crit) setTimeout(() => fx.beam(me, fe, { color: '#7ef0d4', width: 6, duration: 260 }), 90);
+        setTimeout(() => {
+          foe(last ? 'down' : 'hit');
+          fx.ring(fe, crit ? '#ffe066' : '#ffffff', crit ? 140 : 100);
+          fx.pop(fe, crit ? 'КРИТ −1' : '−1', 'dmg');
+          fx.burst(fe, { n: crit ? 22 : 14, colors: [boss.color, '#ffffff', '#ffc94a', '#7ef0d4'], spread: crit ? 80 : 55, size: 7 });
+          fx.shake($('#boss-strip', root), crit ? 8 : 5, 300);
+          if (last) {
+            fx.pixels(fe, [boss.color || '#d6457a', '#16302c', '#ffffff', '#ffc94a'], { n: 44, spread: 160 });
+            setTimeout(() => { fx.explode(fe, boss.color); fx.slam('ПОБЕДА!'); }, 160);
+          } else if (crit && res.combo % 5 === 0) fx.slam(`СЕРИЯ ×${res.combo}`, 'crit');
+        }, 170);
         if (res.combo % 5 === 0 && boss.shields < G.SHIELDS) { boss.shields++; shieldBack = true; floatText('+1 щит', 'shield'); }
       }
     } else {
       res.mistakes++; res.combo = 0; sfx('bad');
       fx.flash(); fx.nope($('.pl-head .bit', body)); fx.shake($('#pl-area', body), 7);
-      if (boss) { fx.pop($('#bs-shields', root), '−1', 'lost'); fx.lunge($('#bs-foe svg', root)); }
+      if (boss) {
+        const sh = $('#bs-shields', root);
+        fx.lunge($('#bs-foe svg', root));
+        fx.beam($('#bs-foe', root), sh, { color: '#ff2d55', width: 10, duration: 300 });
+        setTimeout(() => {
+          fx.pop(sh, '−1 щит', 'lost');
+          fx.pixels(sh, ['#74c0fc', '#4f86f7', '#ffffff'], { n: 14, spread: 60 });
+          fx.glitchScreen($('.player', root));
+          if (boss.shields <= 0) fx.slam('ЩИТЫ КОНЧИЛИСЬ', 'lose');
+        }, 160);
+      }
       if (boss) { boss.shields--; foe('laugh'); $('#boss-strip', root).classList.add('hurt'); setTimeout(() => $('#boss-strip', root)?.classList.remove('hurt'), 500); }
     }
     for (const it of exerciseItems(ex)) G.practiced(S, it.uid, ok);

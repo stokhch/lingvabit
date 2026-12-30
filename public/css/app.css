@@ -980,3 +980,45 @@ code,pre,kbd,.code-in,.mono,textarea{font-variant-ligatures:none;font-feature-se
 .cl-chart{width:100%;max-width:360px;display:block;margin:10px auto}
 .cl-range{display:flex;flex-direction:column;gap:6px;max-width:360px;margin:0 auto}
 .cl-times{text-align:center;font-weight:700;margin-top:10px}
+
+/* ---------- битва с глюком: арена и эффекты ---------- */
+.fx-beam{transform-origin:0 50%;border-radius:6px}
+.fx-pixel{border-radius:1px}
+.fx-slam{font:900 clamp(44px,12vw,92px)/1 Nunito,sans-serif;color:#ffe066;-webkit-text-stroke:3px #16302c;text-shadow:0 6px 0 #16302c,0 0 40px #ffc94a;white-space:nowrap;letter-spacing:2px}
+.fx-slam.crit{color:#7ef0d4;font-size:clamp(32px,9vw,60px);text-shadow:0 5px 0 #16302c,0 0 30px #3cc7a8}
+.fx-slam.lose{color:#ff6a4d;text-shadow:0 6px 0 #16302c,0 0 40px #e03131}
+.player.boss-mode{background:radial-gradient(ellipse at 80% -10%,color-mix(in srgb,var(--foe,#d6457a) 30%,transparent),transparent 60%),radial-gradient(ellipse at 10% 110%,#3cc7a833,transparent 55%),var(--bg)}
+.boss-mode .boss-strip{position:relative;margin:4px auto 8px;padding:10px 16px;border-radius:20px;background:#16202a;color:#e9f4f1;box-shadow:0 6px 0 #0b1116,inset 0 0 0 2px #ffffff14;overflow:hidden;max-width:868px;width:calc(100% - 32px)}
+.boss-mode .boss-strip::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,#ffffff08 0 2px,transparent 2px 4px);pointer-events:none;animation:scan 6s linear infinite}
+.boss-mode .boss-strip::after{content:"";position:absolute;right:-30px;top:-30px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--foe,#d6457a) 55%,transparent),transparent 70%);pointer-events:none;animation:pulseGlow 1.6s ease-in-out infinite}
+@keyframes scan{to{background-position:0 120px}}
+@keyframes pulseGlow{50%{transform:scale(1.15);opacity:.7}}
+.boss-mode .bs-name{color:#ffd8e4;font-size:14px;letter-spacing:.5px;text-transform:uppercase}
+.boss-mode .hp{position:relative;height:16px;background:#0b1116;box-shadow:inset 0 0 0 2px #ffffff22}
+.boss-mode .hp i{position:absolute;right:0;top:0;bottom:0}
+.boss-mode .hp #bs-ghost{background:#fff;transition:width .6s .35s ease-out;opacity:.85}
+.boss-mode .hp #bs-hp{background:linear-gradient(90deg,#ff6a4d,var(--foe,#d6457a));box-shadow:0 0 10px var(--foe,#d6457a);transition:width .25s}
+.boss-mode .hp-n{font:900 12px Nunito,sans-serif;color:#ffd8e4;text-align:right;opacity:.85}
+.boss-mode .shields i{color:#ffffff22}.boss-mode .shields i.on{color:#74c0fc;filter:drop-shadow(0 0 5px #4f86f7)}
+.boss-mode .bs-me,.boss-mode .bs-foe{position:relative;z-index:1}
+.boss-mode .bs-me.charged .bit{filter:drop-shadow(0 0 6px #7ef0d4) drop-shadow(0 0 14px #3cc7a8);animation:charge .5s ease-in-out infinite alternate}
+@keyframes charge{to{transform:translateY(-2px) scale(1.05)}}
+.boss-mode .bs-foe .glitch{animation:foeIdle 2.4s ease-in-out infinite,rgbSplit 3s steps(1) infinite;filter:drop-shadow(0 0 8px var(--foe,#d6457a))}
+.boss-mode .bs-foe.rage .glitch{animation:foeRage .18s linear infinite,rgbSplit .9s steps(1) infinite}
+@keyframes foeIdle{50%{transform:translateY(-5px) rotate(3deg)}}
+@keyframes foeRage{25%{transform:translate(-2px,1px) rotate(-3deg)}75%{transform:translate(2px,-1px) rotate(3deg)}}
+@keyframes rgbSplit{0%,86%,100%{filter:drop-shadow(0 0 8px var(--foe,#d6457a))}88%{filter:drop-shadow(-4px 0 0 #ff2d55) drop-shadow(4px 0 0 #00e5ff);transform:translateX(3px) skewX(-8deg)}92%{filter:drop-shadow(5px 0 0 #ff2d55) drop-shadow(-5px 0 0 #00e5ff);transform:translateX(-4px) skewX(10deg)}96%{filter:drop-shadow(-2px 0 0 #ff2d55) drop-shadow(2px 0 0 #00e5ff)}}
+.player.glitching{animation:screenGlitch .45s steps(2) 1}
+@keyframes screenGlitch{0%{filter:none;transform:none}20%{filter:drop-shadow(-6px 0 0 #ff2d55) drop-shadow(6px 0 0 #00e5ff) hue-rotate(40deg);transform:translateX(-6px) skewX(4deg);clip-path:inset(10% 0 40% 0)}40%{transform:translateX(8px);clip-path:inset(45% 0 5% 0)}60%{filter:drop-shadow(4px 0 0 #ff2d55) drop-shadow(-4px 0 0 #00e5ff) invert(.1);transform:translateX(-3px) skewX(-6deg);clip-path:none}100%{filter:none;transform:none}}
+.intro.is-boss .fin-duel>:first-child{animation:slideL .6s cubic-bezier(.2,1.4,.4,1) both}
+.intro.is-boss .fin-duel>:last-child{animation:slideR .6s .1s cubic-bezier(.2,1.4,.4,1) both,rgbSplit 2.5s 1s steps(1) infinite}
+.intro.is-boss .vs{position:relative;font-size:46px;color:#ffe066;-webkit-text-stroke:2px #16302c;text-shadow:0 4px 0 #16302c,0 0 24px #ff6a4d;animation:stamp .5s .45s cubic-bezier(.2,1.6,.4,1) both}
+.intro.is-boss .vs::after{content:"";position:absolute;left:50%;top:-30px;width:16px;height:120px;transform:translateX(-50%);background:linear-gradient(#fff0,#ffe066,#fff0);clip-path:polygon(60% 0,20% 45%,55% 45%,25% 100%,90% 38%,50% 38%,80% 0);animation:zap 1.2s 1s steps(1) infinite;z-index:-1}
+@keyframes zap{0%,60%{opacity:0}62%,70%{opacity:1}72%,100%{opacity:0}}
+@keyframes slideL{from{transform:translateX(-120px) rotate(-12deg);opacity:0}}
+@keyframes slideR{from{transform:translateX(120px) rotate(12deg);opacity:0}}
+@media (prefers-reduced-motion: reduce){.boss-mode .boss-strip::before,.boss-mode .boss-strip::after,.boss-mode .bs-foe .glitch,.intro.is-boss .fin-duel>*,.intro.is-boss .vs,.intro.is-boss .vs::after,.player.glitching{animation:none!important}}
+.boss-mode .bs-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
+.boss-mode .bs-hp{min-width:0}
+.boss-mode .bs-foe.shake .glitch{animation:hitFlash .35s ease-out,foeIdle 2.4s .35s ease-in-out infinite}
+@keyframes hitFlash{0%{filter:brightness(3) saturate(0) drop-shadow(0 0 12px #fff);transform:scale(1.18) rotate(-6deg)}100%{filter:drop-shadow(0 0 8px var(--foe,#d6457a));transform:none}}
