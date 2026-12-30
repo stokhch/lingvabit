@@ -912,3 +912,37 @@ code,pre,kbd,.code-in,.mono,textarea{font-variant-ligatures:none;font-feature-se
 .grownup summary{cursor:pointer;list-style:none}.grownup summary::-webkit-details-marker{display:none}
 .grownup summary h2::after{content:' ▾';font-size:.8em}
 .grownup[open] summary h2::after{content:' ▴'}
+
+/* ---------- тропа «Динозавры» ---------- */
+.course-hero.hero-dino{background:radial-gradient(circle at 85% 12%,#ffd8a855 0,transparent 45%),linear-gradient(150deg,#e8590c,#7a2e05)}
+.course-hero.hero-dino .btn:not(.ghost-light){color:#7a2e05}
+.dd-wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start;margin:12px 0 24px}
+@media (max-width:760px){.dd-wrap{grid-template-columns:1fr}}
+.dd-stats{display:flex;gap:16px;flex-wrap:wrap;font-weight:700;margin-bottom:8px}
+.dd-grid{display:grid;gap:4px;background:#c8875a;padding:6px;border-radius:14px;border:3px solid #3b2a1a}
+.dd-cell{aspect-ratio:1;border:0;border-radius:6px;font-size:clamp(14px,4vw,24px);cursor:pointer;padding:0;transition:transform .15s,background .2s}
+.dd-cell.sand{background:repeating-linear-gradient(45deg,#f3d9a4 0 6px,#ecc98a 6px 12px)}
+.dd-cell.sand:hover{transform:scale(1.06)}
+.dd-cell.dug{background:#a0613b;cursor:default}
+.dd-cell svg{width:80%;height:80%;display:block;margin:auto}
+.dd-cell.bone{background:#ffe8a3;cursor:default;animation:dd-pop .3s}
+.dd-cell.bone.ghost{opacity:.55}
+@keyframes dd-pop{from{transform:scale(.6)}to{transform:scale(1)}}
+.dd-msg{min-height:1.5em;font-weight:600;margin-top:8px}
+.dd-found{padding-left:18px;margin:6px 0 12px}
+.dd-found li{margin:4px 0}
+.dd-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dd-result{text-align:center}
+.dd-result .dd-pic{width:150px;height:150px}
+.dd-stars{font-size:28px;color:#f59f00;margin:4px 0 10px}
+.dd-sizes{display:flex;flex-direction:column;gap:8px}
+.dd-size{display:grid;grid-template-columns:150px 1fr;gap:2px 10px;align-items:center}
+.dd-size small{grid-column:2;color:var(--muted,#667)}
+.dd-sname{display:flex;align-items:center;gap:6px;font-weight:700}
+.dd-mini svg{width:34px;height:34px}
+.dd-emo{font-size:26px;width:34px;text-align:center}
+.dd-bar{position:relative;height:22px;background:#f1f3f5;border-radius:11px;overflow:hidden}
+.dd-bar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#ffa94d,#e8590c);border-radius:11px}
+.dd-size.ref .dd-bar i{background:linear-gradient(90deg,#74c0fc,#1c7ed6)}
+.dd-bar b{position:relative;padding-left:8px;line-height:22px;font-size:13px;color:#3b2a1a}
+@media (max-width:520px){.dd-size{grid-template-columns:1fr}.dd-size small{grid-column:1}}
