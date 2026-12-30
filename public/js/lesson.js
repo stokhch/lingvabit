@@ -81,9 +81,12 @@ function choices(correct, pool, rng, n = 3) {
   return shuffle([correct, ...pick(others, n, rng)], rng);
 }
 
+const QUESTION = /(…|\.\.\.|\?)\s*$|^(Что|Кто|Где|Как|Куда|Сколько|Чем|Каким|Какой|Какая|Какие|Когда|На что|На чём|Почему|Зачем|Откуда|С чего|С чем|В скольких|Из чего|О чём|За что|К чему|От чего|Во что|Через сколько)(?=\s)/;
+export const isDefinition = q => !QUESTION.test(String(q));
+
 export function makeExercise(type, item, ctx, rng) {
   const { pool } = ctx; // pool — все items курса с полем uid
-  if (type === 'meaning' && itemKind(item) === 'answer') type = 'choose';
+  if (type === 'meaning' && (itemKind(item) === 'answer' || !isDefinition(item.q))) type = 'choose';
   const sameUnit = pool.filter(p => p.unit === item.unit && p.uid !== item.uid);
   const near = sameUnit.length >= 3 ? sameUnit : pool.filter(p => p.uid !== item.uid);
   switch (type) {
@@ -92,7 +95,12 @@ export function makeExercise(type, item, ctx, rng) {
       const kin = near.filter(p => (itemKind(p) === 'code') === (itemKind(item) === 'code'));
       return { type, item, options: choices(item.a, (kin.length >= 3 ? kin : near).map(p => p.a), rng) };
     }
-    case 'meaning': return { type, item, options: choices(item.q, near.map(p => p.q), rng) };
+    case 'meaning': {
+      let defs = near.filter(p => isDefinition(p.q));
+      if (defs.length < 3) defs = pool.filter(p => p.uid !== item.uid && isDefinition(p.q));
+      if (defs.length < 3) return makeExercise('choose', item, ctx, rng);
+      return { type, item, options: choices(item.q, defs.map(p => p.q), rng) };
+    }
     case 'type': return { type, item };
     case 'build': {
       const tokens = tokenize(item.a);
@@ -111,11 +119,11 @@ export function makeMatch(items, rng) {
 // Вид карточки: code — команда или строчка кода, term — понятие («робот», «нейросеть»),
 // phrase — готовая фраза (запрос к ИИ), answer — просто ответ на вопрос («врача»).
 // Можно указать явно (item.kind), иначе: всё, что начинается не с русской буквы, — код;
-// русское с большой буквы — фраза, с маленькой — понятие.
+// всё русское — понятие; готовая фраза (запрос к ИИ) помечается в данных явно: kind: 'phrase'.
 export function itemKind(it) {
   if (it.kind) return it.kind;
   if (!/^[а-яё]/i.test(it.a)) return 'code';
-  return /^[А-ЯЁ]/.test(it.a) ? 'phrase' : 'term';
+  return 'term';
 }
 // Как называть карточки курса: команды, слова или и то и другое
 export function cardNoun(course) {

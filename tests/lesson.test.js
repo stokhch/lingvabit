@@ -73,7 +73,8 @@ test('понятия, фразы и ответы не выдаются за ко
   const { COURSES } = await import('../public/js/data/courses.js');
   assert.equal(itemKind({ a: 'робот' }), 'term');
   assert.equal(itemKind({ a: 'переобучение (overfitting)' }), 'term');
-  assert.equal(itemKind({ a: 'Объясни проще' }), 'phrase');
+  assert.equal(itemKind({ a: 'Объясни проще', kind: 'phrase' }), 'phrase');
+  assert.equal(itemKind({ a: 'ДНК' }), 'term');
   assert.equal(itemKind({ a: 'pinMode(13, OUTPUT);' }), 'code');
   assert.equal(itemKind({ a: 'git commit -m "Первый коммит"' }), 'code');
   assert.equal(itemKind({ a: 'Arduino', kind: 'term' }), 'term');
@@ -84,4 +85,21 @@ test('понятия, фразы и ответы не выдаются за ко
   const pool = coursePool(by('ai')), ans = pool.find(p => p.kind === 'answer');
   assert.ok(ans, 'в тропе ИИ есть карточки-ответы');
   assert.equal(makeExercise('meaning', ans, { pool }, Math.random).type, 'choose');
+});
+
+test('«что такое X?» только для карточек с определением, без вопросов среди вариантов', async () => {
+  const { makeExercise, coursePool, isDefinition } = await import('../public/js/lesson.js');
+  const { COURSES } = await import('../public/js/data/courses.js');
+  assert.equal(isDefinition('Молекула-инструкция, похожая на скрученную лесенку'), true);
+  assert.equal(isDefinition('Сердце, желудок, лёгкие — это…'), false);
+  assert.equal(isDefinition('Куда наклонить голову при кровотечении из носа'), false);
+  for (const c of COURSES) {
+    const pool = coursePool(c);
+    for (const it of pool) {
+      const ex = makeExercise('meaning', it, { pool }, Math.random);
+      if (ex.type !== 'meaning') continue;
+      assert.ok(isDefinition(it.q), `${c.id}: ${it.q}`);
+      for (const o of ex.options) assert.ok(isDefinition(o), `${c.id}: вариант-вопрос «${o}»`);
+    }
+  }
 });

@@ -1054,3 +1054,21 @@ code,pre,kbd,.code-in,.mono,textarea{font-variant-ligatures:none;font-feature-se
 .bs-lane.danger .bs-me .bit{animation:scared .25s linear infinite}
 @keyframes scared{25%{transform:translateX(-1.5px)}75%{transform:translateX(1.5px)}}
 @media (prefers-reduced-motion: reduce){.bs-lane .bs-foe{transition:none!important}.bs-lane .bs-foe .glitch,.bs-lane.danger .bs-me .bit,.bs-lane.danger::before{animation:none!important}}
+
+/* ---------- тропа «Как учиться» ---------- */
+.course-hero.hero-learn{background:radial-gradient(circle at 85% 12%,#fff3bf55 0,transparent 45%),linear-gradient(150deg,#f59f00,#7a4a00)}
+.course-hero.hero-learn .btn:not(.ghost-light){color:#7a4a00}
+.ll-check{display:flex;gap:8px;align-items:center;margin:10px 0;font-weight:700}
+.ll-show{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:10px 0 14px}
+.ll-thing{display:grid;justify-items:center;gap:2px;padding:10px;text-align:center;animation:pop .35s both}
+.ll-thing small{color:var(--muted);font-size:12px}
+.ll-emo{font-size:40px;line-height:1.1}
+.ll-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin:10px 0}
+.ll-cell{display:grid;justify-items:center;gap:2px;padding:8px 4px;border-radius:14px;border:2px solid var(--line);background:var(--card,#fff);cursor:pointer;font-size:12px}
+.ll-cell span{font-size:30px}
+.ll-cell.hit{border-color:#2b8a3e;background:#d3f9d8}.ll-cell.miss{border-color:#e03131;background:#ffe3e3}.ll-cell.missed{border-style:dashed;border-color:#f59f00}
+.ll-tomato{position:relative;width:220px;margin:10px auto}
+.ll-tomato svg{width:220px;height:220px;display:block}
+.ll-time{position:absolute;left:0;right:0;top:46%;text-align:center;font:900 40px Nunito,sans-serif;color:#fff;text-shadow:0 2px 0 #0003}
+.ll-mode{position:absolute;left:0;right:0;top:70%;text-align:center;font-weight:800;color:#fff}
+.row.center{justify-content:center}
