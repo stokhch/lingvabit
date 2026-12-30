@@ -45,9 +45,12 @@ export function renderPlayer(root, opts) {
       <div class="pl-combo" id="pl-combo" hidden>${icon('flame')}<b>0</b><small></small></div>${muteBtn()}
     </div>
     ${boss ? `<div class="boss-strip" id="boss-strip">
-      <div class="bs-me">${bit('calm', 44)}<span class="shields" id="bs-shields"></span></div>
-      <div class="bs-hp"><div class="bs-name">${esc(boss.name)}</div><div class="hp"><i id="bs-ghost"></i><i id="bs-hp"></i></div><div class="hp-n" id="bs-hpn"></div></div>
-      <div class="bs-foe" id="bs-foe">${glitch('idle', 72, boss.color)}</div></div>` : ''}
+      <div class="bs-info"><span class="shields" id="bs-shields"></span>
+        <div class="bs-hp"><div class="bs-name">${esc(boss.name)}</div><div class="hp"><i id="bs-ghost"></i><i id="bs-hp"></i></div></div><div class="hp-n" id="bs-hpn"></div></div>
+      <div class="bs-lane" id="bs-lane" style="--adv:0">
+        <div class="bs-me">${bit('calm', 52)}</div>
+        <div class="bs-foe" id="bs-foe">${glitch('idle', 64, boss.color)}</div>
+      </div></div>` : ''}
     <div class="pl-body" id="pl-body"></div>
     <div class="pl-foot" id="pl-foot"></div>
   </div>`;
@@ -104,10 +107,19 @@ export function renderPlayer(root, opts) {
     $('.pl-top', root).append(f);
     setTimeout(() => f.remove(), 1100);
   }
+  let adv = 0;
+  function advance(to, mode) {
+    if (!boss) return;
+    const lane = $('#bs-lane', root);
+    adv = Math.max(0, Math.min(0.9, to));
+    lane.dataset.mode = mode; // creep — медленно крадётся, knock — отлетает, lunge — рывок вперёд
+    lane.style.setProperty('--adv', adv.toFixed(3));
+    lane.classList.toggle('danger', adv >= 0.6);
+  }
   function foe(mood) {
     if (!boss) return;
     const el = $('#bs-foe', root);
-    el.innerHTML = glitch(mood, 72, boss.color);
+    el.innerHTML = glitch(mood, 64, boss.color);
     el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
   }
 
@@ -116,6 +128,7 @@ export function renderPlayer(root, opts) {
     if (boss && boss.shields <= 0) return defeat();
     if (pos >= queue.length) return finish();
     phase = 'answer';
+    if (boss) setTimeout(() => advance(adv + 0.3, 'creep'), 60);
     const ex = queue[pos];
     cur = { ex, answer: null };
     body.innerHTML = `<div class="pl-ex pl-${ex.type}">
@@ -207,6 +220,7 @@ export function renderPlayer(root, opts) {
         if (crit) setTimeout(() => fx.beam(me, fe, { color: '#7ef0d4', width: 6, duration: 260 }), 90);
         setTimeout(() => {
           foe(last ? 'down' : 'hit');
+          advance(last ? 0 : adv - (crit ? 0.6 : 0.45), 'knock');
           fx.ring(fe, crit ? '#ffe066' : '#ffffff', crit ? 140 : 100);
           fx.pop(fe, crit ? 'КРИТ −1' : '−1', 'dmg');
           fx.burst(fe, { n: crit ? 22 : 14, colors: [boss.color, '#ffffff', '#ffc94a', '#7ef0d4'], spread: crit ? 80 : 55, size: 7 });
@@ -223,7 +237,7 @@ export function renderPlayer(root, opts) {
       fx.flash(); fx.nope($('.pl-head .bit', body)); fx.shake($('#pl-area', body), 7);
       if (boss) {
         const sh = $('#bs-shields', root);
-        fx.lunge($('#bs-foe svg', root));
+        advance(adv + 0.2, 'lunge');
         fx.beam($('#bs-foe', root), sh, { color: '#ff2d55', width: 10, duration: 300 });
         setTimeout(() => {
           fx.pop(sh, '−1 щит', 'lost');
