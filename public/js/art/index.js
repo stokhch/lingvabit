@@ -7,8 +7,9 @@ import * as TECH from '../tech/art.js';
 import * as MONEY from '../money/art.js';
 import * as DINO from '../dino/art.js';
 import * as AID from '../aid/art.js';
+import * as CRIT from '../crit/art.js';
 
-const SETS = [SKY, SAFE, BODY, TECH, MONEY, DINO, AID];
+const SETS = [SKY, SAFE, BODY, TECH, MONEY, DINO, AID, CRIT];
 const find = id => { for (const s of SETS) if (s.PICS[id]) return [s, s.PICS[id]]; return [null, null]; };
 
 export const ALL_ART_IDS = SETS.flatMap(s => Object.keys(s.PICS));

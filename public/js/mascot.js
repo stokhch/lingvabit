@@ -118,7 +118,7 @@ const HELD = {
   bone: `<g transform="rotate(-30 15 26)"><rect x="0" y="22" width="30" height="8" fill="#fff8ec" stroke="${INK}" stroke-width="3"/><circle cx="0" cy="21" r="5" fill="#fff8ec" stroke="${INK}" stroke-width="3"/><circle cx="0" cy="31" r="5" fill="#fff8ec" stroke="${INK}" stroke-width="3"/><circle cx="30" cy="21" r="5" fill="#fff8ec" stroke="${INK}" stroke-width="3"/><circle cx="30" cy="31" r="5" fill="#fff8ec" stroke="${INK}" stroke-width="3"/><rect x="1" y="23.5" width="28" height="5" fill="#fff8ec"/></g>`,
   battery: `<rect x="1" y="10" width="28" height="34" rx="5" fill="#fff" stroke="${INK}" stroke-width="3.5"/><rect x="9" y="5" width="12" height="6" rx="2" fill="${INK}"/><rect x="6" y="30" width="18" height="10" rx="2" fill="#69db7c"/><path d="M17 15l-5 8h6l-4 7" stroke="#e0a800" stroke-width="2.5" fill="none" stroke-linejoin="round"/>`
 };
-const HELD_OF = { pg: 'db', ora: 'db', py: 'term', git: 'branch', pve: 'server', ai: 'bulb', rb: 'gear', kids: 'battery', think: 'bulb', games: 'term', web: 'web', sky: 'scope', safe: 'shield', js: 'js', linux: 'term', body: 'heart', money: 'coin', dino: 'bone', aid: 'aidkit' };
+const HELD_OF = { pg: 'db', ora: 'db', py: 'term', git: 'branch', pve: 'server', ai: 'bulb', rb: 'gear', kids: 'battery', think: 'bulb', games: 'term', web: 'web', sky: 'scope', safe: 'shield', js: 'js', linux: 'term', body: 'heart', money: 'coin', dino: 'bone', aid: 'aidkit', crit: 'bulb' };
 const held = () => HELD[HELD_OF[TOPIC] || 'db'];
 
 // ---------- реплики Бита ----------
@@ -138,6 +138,7 @@ const TOPIC_LINES = {
   pg: { right: ['Запрос как по учебнику.', 'Postgres доволен.'], wrong: ['Ничего, даже у Postgres бывают ERROR.'], done: ['Postgres пожал бы тебе руку, если бы она у него была.'], perfect: ['Это уровень продакшена.'] },
   ora: { right: ['Запрос как по учебнику.', 'Postgres доволен.'], wrong: ['Ничего, даже у Postgres бывают ERROR.'] },
   sky: { right: ['Звёздный ответ!', 'Прямо в цель, как ракета.', 'Хьюстон, у нас всё отлично!'], wrong: ['Даже астрономы ошибаются. Перепроверим!'], done: ['Ещё немного — и в космонавты.'], perfect: ['Ответы яркие, как Сириус!'] },
+  crit: { right: ['Не проведёшь!', 'Факты на месте!', 'Отличный вопрос «откуда это известно?»'], wrong: ['Хитрая уловка! Давай разберём.'], done: ['Ещё один фейк не прошёл.'], perfect: ['Ни одна уловка не сработала!'] },
   aid: { right: ['Верно, так и помогают!', 'Спокойно и правильно!', 'Настоящий спасатель!'], wrong: ['Ничего, для этого и тренируемся.'], done: ['Ещё один навык в копилку.'], perfect: ['Без ошибок — можно на курсы инструкторов!'] },
   dino: { right: ['Рр-р-р! Верно!', 'Настоящий палеонтолог!', 'Кость к кости!'], wrong: ['Даже учёные иногда путают кости. Ещё раз!'], done: ['Ещё один скелет собран.'], perfect: ['Ни одной ошибки — хоть в музей!'] },
   money: { right: ['В копилку!', 'Финансист растёт!', 'Посчитано до копейки!'], wrong: ['Не страшно: это учебные деньги. Пересчитаем!'], done: ['Ещё немного — и мечта накопится.'], perfect: ['Ни одной лишней траты!'] },
