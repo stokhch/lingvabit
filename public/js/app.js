@@ -26,6 +26,8 @@ import { renderSafety } from './views/safety.js';
 import { renderJsSandbox, JS_TEMPLATE } from './views/jssandbox.js';
 import { renderLinuxSandbox } from './views/linuxterm.js';
 import { renderBodyLab } from './views/bodylab.js';
+import { renderMoneyGame } from './views/moneygame.js';
+import { WORLDS, GROWNUP } from './data/worlds.js';
 import { artFor, galleryHtml } from './art/index.js';
 import { GAMES } from './games/steps.js';
 import { THINK_PUZZLES } from './think/puzzles.js';
@@ -48,9 +50,9 @@ const UNIT_COLORS = ['#0f8f7a', '#4f86f7', '#e0742b', '#8b5cf6', '#d6457a', '#2f
 let cleanup = null;
 
 // Короткое приглашение на другую тропу (карточка на главной)
-const PITCH = { body: 'Сердце, мозг, кости и путь бутерброда — с удивительными фактами.', linux: 'Терминал: папки, файлы, права, процессы и серверы.', js: 'Кнопки, счётчики и своя игра прямо в браузере.', safe: 'Пароли, фишинг, личные данные и защита от вирусов.', sky: 'Планеты, звёзды, чёрные дыры и необычные факты.', web: 'Своя страница: заголовки, картинки, цвета и раскладка.', py: 'Первый настоящий язык: print, if, циклы и игры.', ai: 'Как учатся машины, нейросети, чат-боты и хорошие промпты.', rb: 'Датчики, моторы и программы для Arduino без железа.', pg: 'Основы PostgreSQL с самого начала.', ora: 'Знаете Oracle? Postgres через отличия, без азов.', git: 'Коммиты, ветки, GitHub и pull request.', pve: 'Свои ВМ и контейнеры, бэкапы и кластер.' };
+const PITCH = { money: 'Бюджет, накопления, проценты и защита от мошенников.', body: 'Сердце, мозг, кости и путь бутерброда — с удивительными фактами.', linux: 'Терминал: папки, файлы, права, процессы и серверы.', js: 'Кнопки, счётчики и своя игра прямо в браузере.', safe: 'Пароли, фишинг, личные данные и защита от вирусов.', sky: 'Планеты, звёзды, чёрные дыры и необычные факты.', web: 'Своя страница: заголовки, картинки, цвета и раскладка.', py: 'Первый настоящий язык: print, if, циклы и игры.', ai: 'Как учатся машины, нейросети, чат-боты и хорошие промпты.', rb: 'Датчики, моторы и программы для Arduino без железа.', pg: 'Основы PostgreSQL с самого начала.', ora: 'Знаете Oracle? Postgres через отличия, без азов.', git: 'Коммиты, ветки, GitHub и pull request.', pve: 'Свои ВМ и контейнеры, бэкапы и кластер.' };
 
-const NAV = [['path', 'Учиться', 'map'], ['courses', 'Тропы', 'grid'], ['review', 'Повторение', 'repeat'], ['sandbox', 'Песочница', 'term'], ['projects', 'Проекты', 'star'], ['cheats', 'Шпаргалка', 'book'], ['profile', 'Профиль', 'user']];
+const NAV = [['path', 'Учиться', 'map'], ['courses', 'Миры', 'grid'], ['review', 'Повторение', 'repeat'], ['sandbox', 'Песочница', 'term'], ['projects', 'Проекты', 'star'], ['cheats', 'Шпаргалка', 'book'], ['profile', 'Профиль', 'user']];
 
 function shell() {
   app.innerHTML = `<header class="top">
@@ -138,6 +140,7 @@ function renderPath(view) {
         ${cur ? `<a class="btn big" href="#lesson-${cur.id}" ${cur.kind === 'chest' ? `data-node="${cur.id}"` : ''}>${icon('play')} ${s.stats.lessons ? 'Продолжить' : 'Начать первый урок'}</a>` : '<p><b>Курс пройден целиком!</b></p>'}
         <div class="hero-links"><a class="btn ghost-light small hero-hist" href="#blitz">${icon('bolt')} Молния${s.blitz?.[C().id] ? ` · рекорд ${s.blitz[C().id]}` : ''}</a>
         ${C().id === 'sky' ? `<a class="btn ghost-light small hero-hist" href="#sandbox">${icon('star')} Планетарий</a>` : ''}
+        ${C().id === 'money' ? `<a class="btn ghost-light small hero-hist" href="#sandbox">${icon('coin')} Накопи на мечту</a>` : ''}
         ${C().id === 'body' ? `<a class="btn ghost-light small hero-hist" href="#sandbox">${icon('user')} Загляни внутрь</a>` : ''}
         ${C().id === 'safe' ? `<a class="btn ghost-light small hero-hist" href="#sandbox">${icon('shield')} Найди обман</a>` : ''}
         ${HISTORY[C().id] ? `<a class="btn ghost-light small hero-hist" href="#history">${icon('scroll')} ${esc(C().histLabel || `История ${C().short}`)}</a>` : ''}</div></div>
@@ -166,7 +169,8 @@ function renderPath(view) {
         <span class="bar"><i style="width:${lv.pct}%"></i></span>
         <div class="small muted">До уровня ${lv.level + 1}: ${lv.left} XP${rank.next ? ` · следующее звание «${esc(rank.next.title)}» на уровне ${rank.next.from}` : ''}</div>
       </div>
-      ${COURSES.filter(c => c.id !== C().id).map(c => `<button class="card other-path" data-course="${c.id}"><b>${icon(c.icon || 'map')} ${esc(c.hero || c.title)}</b>${audienceTags(c.id)}<span class="small muted">${esc(PITCH[c.id] || c.about)}</span></button>`).join('')}
+      ${siblings().map(c => `<button class="card other-path" data-course="${c.id}"><b>${icon(c.icon || 'map')} ${esc(c.hero || c.title)}</b>${audienceTags(c.id)}<span class="small muted">${esc(PITCH[c.id] || c.about)}</span></button>`).join('')}
+      <a class="card other-path all-worlds" href="#courses"><b>🗺️ Все миры и тропы</b><span class="small muted">${COURSES.length} троп в ${WORLDS.length} мирах, и новые на подходе.</span></a>
       <a class="card think-side" href="#think"><b>${icon('bulb')} Думай и решай</b>${audienceTags('think')}<span class="small muted">Головоломки на сообразительность с подсказками.</span></a>
       <a class="card games-side" href="#games"><b>🐍 Сделай свою игру</b>${audienceTags('games')}<span class="small muted">Змейка и звездопад по твоим правилам.</span></a>
       <a class="card kids-side" href="#kids"><b>${icon('grid')} Бит в лабиринте</b>${audienceTags('kids')}<span class="small muted">Детская тропа: программы из блоков и первый Python.</span></a>
@@ -277,10 +281,10 @@ function startHistoryQuiz(view) {
 }
 
 // ---------- песочница под текущую тропу ----------
-const SANDBOX_ABOUT = { body: 'Нажми на орган и узнай свой «организм за день».', linux: 'Учебный терминал с файлами и миссиями.', js: 'HTML и JavaScript: страница оживает, консоль под ней.', safe: 'Игра «Найди обман в письме» и проверка пароля.', sky: 'Планетарий: твой вес на Марсе и возраст на Юпитере.', web: 'Пиши HTML и CSS — страница видна сразу.', pg: 'Свободные запросы к базе кофейни.', ora: 'Свободные запросы к базе кофейни.', py: 'Настоящий Python прямо в браузере.', git: 'Симулятор git с графом коммитов.', pve: 'Симулятор консоли Proxmox.', ai: 'Научи машину на своих примерах.', rb: 'Робот-пылесос с датчиком расстояния.' };
+const SANDBOX_ABOUT = { money: 'Игра «Накопи на мечту»: копилка или вклад?', body: 'Нажми на орган и узнай свой «организм за день».', linux: 'Учебный терминал с файлами и миссиями.', js: 'HTML и JavaScript: страница оживает, консоль под ней.', safe: 'Игра «Найди обман в письме» и проверка пароля.', sky: 'Планетарий: твой вес на Марсе и возраст на Юпитере.', web: 'Пиши HTML и CSS — страница видна сразу.', pg: 'Свободные запросы к базе кофейни.', ora: 'Свободные запросы к базе кофейни.', py: 'Настоящий Python прямо в браузере.', git: 'Симулятор git с графом коммитов.', pve: 'Симулятор консоли Proxmox.', ai: 'Научи машину на своих примерах.', rb: 'Робот-пылесос с датчиком расстояния.' };
 function renderSandboxHere(view) {
   if (S().home === 'kids') return openMaze(view, null);
-  cleanup = ({ py: renderPySandbox, git: renderGitSandbox, pve: renderPveSandbox, ai: renderAiSandbox, rb: renderRoboSandbox, web: renderWebSandbox, sky: renderPlanetarium, safe: renderSafety, js: renderJsSandbox, linux: renderLinuxSandbox, body: renderBodyLab }[C().id] || renderSandbox)(view) || null;
+  cleanup = ({ py: renderPySandbox, git: renderGitSandbox, pve: renderPveSandbox, ai: renderAiSandbox, rb: renderRoboSandbox, web: renderWebSandbox, sky: renderPlanetarium, safe: renderSafety, js: renderJsSandbox, linux: renderLinuxSandbox, body: renderBodyLab, money: renderMoneyGame }[C().id] || renderSandbox)(view) || null;
 }
 
 // ---------- свои проекты ----------
@@ -377,35 +381,53 @@ function renderCheats(view) {
 }
 
 // ---------- курсы ----------
+// Соседние тропы того же мира — для боковой колонки
+function siblings() {
+  const w = WORLDS.find(x => x.items.includes(C().id)), list = w ? w.items : GROWNUP.items.includes(C().id) ? GROWNUP.items : [];
+  return list.filter(id => typeof id === 'string' && id !== C().id && COURSES.some(c => c.id === id)).map(courseById);
+}
+
 function switchCourse(id) {
   S().course = courseById(id).id; S().home = 'course'; store.save();
   if (location.hash === '#path' || !location.hash) route(); else location.hash = 'path';
 }
 
-// Тропы по порядку: от самого простого к сложному
-const ORDER = ['sky', 'body', 'safe', 'ai', 'rb', 'web', 'js', 'py', 'git', 'linux', 'pg', 'pve', 'ora'];
-
 function renderCourses(view) {
   const s = S();
   const here = id => s.home !== 'kids' && id === C().id;
   const kidsStars = Object.values(s.kids || {}).reduce((a, b) => a + b, 0);
+  const special = {
+    kids: () => `<a class="course-card kids-card ${s.home === 'kids' ? 'on' : ''}" href="#kids"><div class="cc-ic">${bit('happy', 56)}</div><div>${audienceTags('kids')} <span class="lvl l0">Начни отсюда</span><h2>Бит в лабиринте</h2><p>Основы программирования без единой строчки кода: собери программу из блоков, чтобы Бит дошёл до зарядки. Шаги, циклы, условия и первый взгляд на Python.</p>${audienceNeed('kids')}
+        <span class="small">12 уровней · звёзд ${kidsStars} из 36${s.home === 'kids' ? ' · сейчас здесь' : ''}</span></div></a>`,
+    games: () => `<a class="course-card games-card" href="#games"><div class="cc-ic">🐍</div><div>${audienceTags('games')}<h2>Сделай свою игру</h2><p>Собери змейку или звездопад из правил «когда → сделай»: каждое правило — новая идея программирования. Потом меняй правила как хочешь и отправь игру другу.</p>${audienceNeed('games')}
+        <span class="small">Правил собрано: ${Object.values(s.gameSteps || {}).reduce((a, b) => a + b, 0)} из ${Object.values(GAMES).reduce((a, g) => a + g.steps.length, 0)}</span></div></a>`,
+    think: () => `<a class="course-card think-card" href="#think"><div class="cc-ic">${icon('bulb')}</div><div>${audienceTags('think')}<h2>Думай и решай</h2><p>Головоломки на сообразительность: закономерности, рыцари и лжецы, переливания, весы, переправа и игры против компьютера. Подсказки по шагам, а после каждой задачи — способ думать.</p>${audienceNeed('think')}
+        <span class="small">${THINK_PUZZLES.length} головоломок · звёзд ${Object.values(s.think || {}).reduce((a, b) => a + b, 0)} из ${THINK_PUZZLES.length * 3}</span></div></a>`
+  };
+  const courseCard = id => {
+    const c = courseById(id), chests = c.units.filter(u => s.done[u.id + '-chest']).length;
+    return `<button class="course-card ${here(c.id) ? 'on' : ''}" data-course="${c.id}"><div class="cc-ic">${icon(c.icon || 'map')}</div><div>${audienceTags(c.id)}<h2>${esc(c.hero || c.title)}</h2><p>${esc(c.about)}</p>${audienceNeed(c.id)}
+      <span class="small">${c.units.length} ${plural(c.units.length, 'раздел', 'раздела', 'разделов')} · пройдено ${chests}${here(c.id) ? ' · сейчас здесь' : ''}</span></div></button>`;
+  };
+  const item = it => typeof it === 'string' ? (special[it] ? special[it]() : courseCard(it)) : '';
+  const soonList = w => w.items.filter(it => typeof it !== 'string');
+  const ready = w => w.items.filter(it => typeof it === 'string');
   view.innerHTML = `<section class="band">
-    <h1>Тропы</h1><p class="lead">Учим компьютерные технологии как иностранный язык. Тропы идут от самой простой к сложным. Если ты только начинаешь, начни с первой. Опыт, стрик и достижения общие, а прогресс у каждой тропы свой.</p>
-    <div class="courses">
-      <a class="course-card kids-card ${s.home === 'kids' ? 'on' : ''}" href="#kids"><div class="cc-ic">${bit('happy', 56)}</div><div>${audienceTags('kids')} <span class="lvl l0">Начни отсюда</span><h2>Бит в лабиринте</h2><p>Основы программирования без единой строчки кода: собери программу из блоков, чтобы Бит дошёл до зарядки. Шаги, циклы, условия и первый взгляд на Python.</p>${audienceNeed('kids')}
-        <span class="small">12 уровней · звёзд ${kidsStars} из 36${s.home === 'kids' ? ' · сейчас здесь' : ''}</span></div></a>
-      <a class="course-card games-card" href="#games"><div class="cc-ic">🐍</div><div>${audienceTags('games')}<h2>Сделай свою игру</h2><p>Собери змейку или звездопад из правил «когда → сделай»: каждое правило — новая идея программирования. Потом меняй правила как хочешь и отправь игру другу.</p>${audienceNeed('games')}
-        <span class="small">Правил собрано: ${Object.values(s.gameSteps || {}).reduce((a, b) => a + b, 0)} из ${Object.values(GAMES).reduce((a, g) => a + g.steps.length, 0)}</span></div></a>
-      <a class="course-card think-card" href="#think"><div class="cc-ic">${icon('bulb')}</div><div>${audienceTags('think')}<h2>Думай и решай</h2><p>Головоломки на сообразительность: закономерности, рыцари и лжецы, переливания, весы, переправа и игры против компьютера. Подсказки по шагам, а после каждой задачи — способ думать.</p>${audienceNeed('think')}
-        <span class="small">${THINK_PUZZLES.length} головоломок · звёзд ${Object.values(s.think || {}).reduce((a, b) => a + b, 0)} из ${THINK_PUZZLES.length * 3}</span></div></a>
-      ${ORDER.map(id => courseById(id)).map((c, i) => {
-        const chests = c.units.filter(u => s.done[u.id + '-chest']).length;
-        return `<button class="course-card ${here(c.id) ? 'on' : ''}" data-course="${c.id}"><div class="cc-ic">${icon(c.icon || 'map')}</div><div>${audienceTags(c.id)}<h2>${esc(c.hero || c.title)}</h2><p>${esc(c.about)}</p>${audienceNeed(c.id)}
-          <span class="small">${c.units.length} ${plural(c.units.length, 'раздел', 'раздела', 'разделов')} · пройдено ${chests}${here(c.id) ? ' · сейчас здесь' : ''}</span></div></button>`;
-      }).join('')}
-      ${SOON.map(c => `<div class="course-card soon"><div class="cc-ic">${icon('lock')}</div><div><h2>${esc(c.title)}</h2><p>${esc(c.about)}</p><span class="small">Скоро</span></div></div>`).join('')}
-    </div></section>`;
+    <h1>Миры и тропы</h1><p class="lead">Восемь миров, как в большой энциклопедии. В каждом — тропы: короткие курсы с уроками, битвами и песочницей. Выбирай любой мир. Опыт, стрик и достижения общие, а прогресс у каждой тропы свой.</p>
+    <nav class="worlds" aria-label="Миры">${WORLDS.map(w => `<a class="world-tile" href="#courses" data-world="${w.id}" style="--wc:${w.color}"><span class="wt-emo">${w.emoji}</span><b>${esc(w.title)}</b><span class="small">${ready(w).length ? `${ready(w).length} ${plural(ready(w).length, 'тропа', 'тропы', 'троп')}` : 'скоро'}${ready(w).length && soonList(w).length ? ` · ещё ${soonList(w).length} скоро` : ''}</span></a>`).join('')}</nav>
+    ${WORLDS.map(w => `<section class="world" id="world-${w.id}" style="--wc:${w.color}">
+      <h2 class="world-h"><span>${w.emoji}</span> ${esc(w.title)}</h2><p class="muted">${esc(w.about)}</p>
+      ${ready(w).length ? `<div class="courses">${ready(w).map(item).join('')}</div>` : ''}
+      ${soonList(w).length ? `<div class="soon-row">${soonList(w).map(x => `<div class="soon-chip" title="${esc(x.about)}">${icon('lock')} <b>${esc(x.soon)}</b><span>${esc(x.about)}</span></div>`).join('')}</div>` : ''}
+    </section>`).join('')}
+    <details class="world grownup"><summary><h2 class="world-h">🎓 ${esc(GROWNUP.title)}</h2><p class="muted">${esc(GROWNUP.about)}</p></summary>
+      <div class="courses">${GROWNUP.items.map(courseCard).join('')}
+      ${SOON.map(c => `<div class="course-card soon"><div class="cc-ic">${icon('lock')}</div><div><h2>${esc(c.title)}</h2><p>${esc(c.about)}</p><span class="small">Скоро</span></div></div>`).join('')}</div></details>
+  </section>`;
   $$('[data-course]', view).forEach(b => b.onclick = () => switchCourse(b.dataset.course));
+  $$('[data-world]', view).forEach(a => a.onclick = e => { e.preventDefault(); $('#world-' + a.dataset.world, view)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  // взрослые курсы открыты, если ученик уже на одном из них
+  if (GROWNUP.items.includes(C().id) && s.home !== 'kids') $('.grownup', view).open = true;
 }
 
 // ---------- аккаунт ----------

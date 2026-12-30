@@ -13,8 +13,9 @@ import { SAFE_COURSE } from './safe.js';
 import { JS_COURSE } from './js.js';
 import { LINUX_COURSE } from './linux.js';
 import { BODY_COURSE } from './body.js';
+import { MONEY_COURSE } from './money.js';
 
-export const COURSES = [COURSE, ORACLE_COURSE, GIT_COURSE, PROXMOX_COURSE, PYTHON_COURSE, AI_COURSE, ROBOTICS_COURSE, WEB_COURSE, ASTRO_COURSE, SAFE_COURSE, JS_COURSE, LINUX_COURSE, BODY_COURSE];
+export const COURSES = [COURSE, ORACLE_COURSE, GIT_COURSE, PROXMOX_COURSE, PYTHON_COURSE, AI_COURSE, ROBOTICS_COURSE, WEB_COURSE, ASTRO_COURSE, SAFE_COURSE, JS_COURSE, LINUX_COURSE, BODY_COURSE, MONEY_COURSE];
 export { SOON };
 export const courseById = id => COURSES.find(c => c.id === id) || COURSES[0];
 // Курс, к которому относится карточка повторения (uid вида «unitId:index»)

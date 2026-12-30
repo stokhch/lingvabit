@@ -881,3 +881,34 @@ code,pre,kbd,.code-in,.mono,textarea{font-variant-ligatures:none;font-feature-se
 .bl-stat{background:#fff0f3;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:2px}
 .bl-stat b{font-size:1.3rem;color:#a61e4d}.bl-emo{font-size:1.4rem}
 .bl-stat span:last-child{font-size:.85rem}
+/* ---------- Финансовая грамотность ---------- */
+.course-hero.hero-money{background:radial-gradient(circle at 85% 12%,#ffd43b55 0,transparent 45%),linear-gradient(150deg,#2b8a3e,#0b4a1f)}
+.course-hero.hero-money .btn:not(.ghost-light){color:#0b4a1f}
+.mg-dreams{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:8px 0 16px}
+.mg-dream{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;cursor:pointer;border:3px solid transparent;font:inherit}
+.mg-dream.on{border-color:#2b8a3e;background:#ebfbee}
+.mg-dream small{color:var(--muted)}
+.mg-emo{font-size:2rem}
+.mg-top{margin-bottom:12px}
+.mg-goal{display:flex;gap:10px;align-items:center}.mg-goal>div{flex:1}
+.mg-mood{font-size:1.8rem}
+.mg-bar{height:14px;border-radius:7px;background:#e9ecef;margin:10px 0;overflow:hidden}.mg-bar i{display:block;height:100%;background:linear-gradient(90deg,#fab005,#2b8a3e);transition:width .5s}
+.mg-nums{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:.95rem}
+.mg-opts{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.mg-end{text-align:center}
+.mg-chart{width:100%;max-width:360px;margin:10px auto;display:block}
+/* ---------- Карта миров ---------- */
+.worlds{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:14px 0 24px}
+.world-tile{display:flex;flex-direction:column;gap:4px;padding:14px;border-radius:18px;text-decoration:none;color:#fff;background:linear-gradient(150deg,var(--wc),color-mix(in srgb,var(--wc) 55%,#000));box-shadow:0 4px 0 color-mix(in srgb,var(--wc) 50%,#000);transition:transform .15s}
+.world-tile:hover{transform:translateY(-2px)}
+.world-tile .small{opacity:.85}
+.wt-emo{font-size:2rem;line-height:1}
+.world{margin:28px 0 8px;scroll-margin-top:70px}
+.world-h{display:flex;gap:8px;align-items:center;margin:0;color:var(--wc,var(--ink))}
+.world>.muted{margin:.2em 0 .8em}
+.soon-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin-top:10px}
+.soon-chip{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:14px;border:2px dashed color-mix(in srgb,var(--wc) 40%,transparent);color:var(--muted);font-size:.9rem}
+.soon-chip b{color:var(--ink,#16302c)}
+.grownup summary{cursor:pointer;list-style:none}.grownup summary::-webkit-details-marker{display:none}
+.grownup summary h2::after{content:' ▾';font-size:.8em}
+.grownup[open] summary h2::after{content:' ▴'}
