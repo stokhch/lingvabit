@@ -838,3 +838,17 @@ body.in-lesson .top,body.in-lesson .nav{display:none}
 .sf-meter{height:12px;border-radius:6px;background:#e9ecef;margin:10px 0;overflow:hidden}
 .sf-meter i{display:block;height:100%;width:0;transition:width .3s,background .3s}
 .sf-meter i.s1{background:#e03131}.sf-meter i.s2{background:#fd7e14}.sf-meter i.s3{background:#fab005}.sf-meter i.s4{background:#2b8a3e}
+/* ---------- JavaScript ---------- */
+.course-hero.hero-js{background:radial-gradient(circle at 88% 12%,#f7df1e55 0,transparent 45%),linear-gradient(150deg,#3b3a1a,#1f2a27)}
+.course-hero.hero-js .btn:not(.ghost-light){color:#3b3a1a}
+.js-sb .js-code{height:320px}
+.js-sb #js-run{margin-top:8px;width:100%}
+.js-stage{position:relative}
+.js-sb .web-view{height:300px}
+.js-wait{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px;background:rgba(255,249,219,.94);border-radius:14px}
+.js-console{background:#1e2a29;color:#d3f9d8;font:13px/1.5 var(--mono);border-radius:12px;padding:10px 12px;min-height:90px;max-height:220px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+.js-console:empty::before{content:'Тут появится то, что выводит console.log';color:#7c8a88}
+.js-line.error{color:#ffa8a8}.js-line.warn{color:#ffe066}.js-line.alert{color:#a5d8ff}
+.js-tip{display:flex;gap:6px;align-items:center;margin:4px 0 6px;padding:6px 8px;border-radius:8px;background:#2f3d3b;color:#fff;font-family:Nunito,sans-serif}
+.js-clear{margin-left:auto;font-size:.75rem;padding:2px 10px}
+code,pre,kbd,.code-in,.mono,textarea{font-variant-ligatures:none;font-feature-settings:'liga' 0,'calt' 0}

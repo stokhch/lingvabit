@@ -193,6 +193,7 @@ const SCENES = {
 
 // Какая сцена у какого раздела
 const BY_UNIT = {
+  'js-hello': 'box', 'js-if': 'branch', 'js-loops': 'loop',
   'safe-pass': 'padlock', 'safe-phish': 'hook', 'safe-data': 'privacy', 'safe-device': 'defend',
   'sky-sun': 'orbits', 'sky-planets': 'planets', 'sky-moon': 'phases', 'sky-stars': 'starlife', 'sky-galaxy': 'galaxy', 'sky-space': 'rocket',
   'rb-what': 'cycle', 'rb-blink': 'blink', 'rb-sense': 'sense', 'rb-move': 'motor', 'rb-smart': 'smart',

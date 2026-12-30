@@ -82,13 +82,13 @@ export function renderShared(view, code, open) {
     return;
   }
   const blocks = p.k === 'maze' ? JSON.stringify(p.d.prog).match(/"t"/g)?.length || 0 : 0;
-  const lines = p.k === 'py' || p.k === 'web' ? p.d.code.split('\n').length : 0, pts = p.k === 'ai' ? p.d.pts.length : 0;
-  const what = { py: `${lines} ${plural(lines, 'строка', 'строки', 'строк')} кода на Python`, web: `страница из ${lines} ${plural(lines, 'строки', 'строк', 'строк')} HTML и CSS`, maze: `программа из ${blocks} ${plural(blocks, 'блока', 'блоков', 'блоков')}`, robot: 'правило для робота-пылесоса', game: `игра «${p.d.tpl === 'snake' ? 'Змейка' : 'Звездопад'}» из ${Object.keys(p.d.rules).length} правил`, ai: `${pts} ${plural(pts, 'пример', 'примера', 'примеров')} для модели` }[p.k];
+  const lines = p.k === 'py' || p.k === 'web' || p.k === 'js' ? p.d.code.split('\n').length : 0, pts = p.k === 'ai' ? p.d.pts.length : 0;
+  const what = { py: `${lines} ${plural(lines, 'строка', 'строки', 'строк')} кода на Python`, js: `программа из ${lines} ${plural(lines, 'строки', 'строк', 'строк')} HTML и JavaScript`, web: `страница из ${lines} ${plural(lines, 'строки', 'строк', 'строк')} HTML и CSS`, maze: `программа из ${blocks} ${plural(blocks, 'блока', 'блоков', 'блоков')}`, robot: 'правило для робота-пылесоса', game: `игра «${p.d.tpl === 'snake' ? 'Змейка' : 'Звездопад'}» из ${Object.keys(p.d.rules || {}).length} правил`, ai: `${pts} ${plural(pts, 'пример', 'примера', 'примеров')} для модели` }[p.k];
   view.innerHTML = `<section class="band narrow shared">
     <div class="sb-head">${bit('wow', 96)}<div><div class="unit-n">Проект друга · ${esc(KINDS[p.k].title)}</div><h1>${esc(p.t)}</h1>
       <p class="lead">${p.a ? `Автор: <b>${esc(p.a)}</b>. ` : ''}Внутри ${esc(what)}.</p></div></div>
-    ${p.k === 'py' ? `<pre class="code shared-code">${esc(p.d.code)}</pre><p class="small muted">Это чужой код. Прочитай его перед запуском. Он работает в отдельной песочнице браузера и не видит твой прогресс.</p>` : ''}
-    ${p.k === 'web' ? `<p class="small muted">Страница откроется в песочнице: скрипты и загрузка из интернета там отключены.</p>` : ''}
+    ${p.k === 'py' || p.k === 'js' ? `<pre class="code shared-code">${esc(p.d.code)}</pre><p class="small muted">Это чужой код. Прочитай его перед запуском. Он работает в отдельной песочнице браузера и не видит твой прогресс.</p>` : ''}
+    ${p.k === 'web' ? `<p class="small muted">Страница откроется в песочнице: скрипты и загрузка из интернета там отключены.</p>` : ''}${p.k === 'js' ? `<p class="small muted">Программа откроется в песочнице без доступа к интернету и запустится, только когда ты нажмёшь «Запустить».</p>` : ''}
     <div class="row gap wrap"><button class="btn big" id="sh-open">${icon('play')} Открыть проект</button><a class="btn ghost" href="#projects">Мои проекты</a></div>
     <p class="small muted">Можно менять что угодно и сохранить свою версию. Проект друга от этого не изменится.</p>
   </section>`;

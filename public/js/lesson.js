@@ -88,7 +88,10 @@ export function makeExercise(type, item, ctx, rng) {
   const near = sameUnit.length >= 3 ? sameUnit : pool.filter(p => p.uid !== item.uid);
   switch (type) {
     case 'learn': return { type, item };
-    case 'choose': return { type, item, options: choices(item.a, near.map(p => p.a), rng) };
+    case 'choose': { // неверные варианты того же вида: к команде — команды, к слову — слова
+      const kin = near.filter(p => (itemKind(p) === 'code') === (itemKind(item) === 'code'));
+      return { type, item, options: choices(item.a, (kin.length >= 3 ? kin : near).map(p => p.a), rng) };
+    }
     case 'meaning': return { type, item, options: choices(item.q, near.map(p => p.q), rng) };
     case 'type': return { type, item };
     case 'build': {
