@@ -29,6 +29,35 @@ const SPACE = `<defs><linearGradient id="an-heat"><stop offset="0" stop-color="#
   <g fill="#fff" opacity=".8"><circle cx="20" cy="20" r="1"/><circle cx="70" cy="140" r="1.2"/><circle cx="120" cy="18" r=".8"/><circle cx="300" cy="30" r="1.1"/><circle cx="250" cy="150" r=".9"/><circle cx="190" cy="10" r="1"/><circle cx="40" cy="160" r=".8"/><circle cx="310" cy="110" r="1"/><circle cx="96" cy="60" r=".7"/><circle cx="230" cy="40" r=".8"/></g>`;
 
 const SCENES = {
+  // ---------- тело человека: мягкий розовый фон ----------
+  heartbeat: { cap: 'Сердце сжимается и толкает кровь: тук-тук около 80 раз в минуту', svg: `<rect x="-10" y="-10" width="340" height="190" fill="#fff0f3"/>
+    <path d="M10 140h70l10-20 14 34 14-52 14 38 10-20 178 0" fill="none" stroke="#e03131" stroke-width="3" stroke-dasharray="420" stroke-dashoffset="420"><animate attributeName="stroke-dashoffset" values="420;0" dur="2s" repeatCount="indefinite"/></path>
+    <g transform="translate(160 56) scale(1.5)"><g><path d="M0 44C-52 10-30-28 0-6 30-28 52 10 0 44z" fill="#ff6b6b" stroke="${INK}" stroke-width="4"/><path d="M-22-6q6-12 16-12" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".7"/><animateTransform attributeName="transform" type="scale" values="1;1.15;1;1.07;1;1" keyTimes="0;.1;.2;.3;.4;1" dur="0.8s" repeatCount="indefinite"/></g></g>
+    ${[0, 1, 2, 3].map(i => `<circle r="6" fill="#fa5252" stroke="${INK}" stroke-width="1.5"><animateMotion dur="3s" begin="${i * 0.75}s" repeatCount="indefinite" path="M190 70C250 40 300 80 300 120"/></circle>`).join('')}` },
+  breathe: { cap: 'Диафрагма опускается — вдох, поднимается — выдох', svg: `<rect x="-10" y="-10" width="340" height="190" fill="#fff0f3"/>
+    <path d="M160 14v40M160 54l-16 14M160 54l16 14" stroke="${INK}" stroke-width="6" stroke-linecap="round" fill="none"/>
+    <g transform="translate(160 60)"><g><path d="M-8 0c-40 0-54 50-48 86 4 10 26 10 40 2 6-4 8-10 8-18V4z" fill="#ffa8a8" stroke="${INK}" stroke-width="3"/><path d="M8 0c40 0 54 50 48 86-4 10-26 10-40 2-6-4-8-10-8-18V4z" fill="#ffa8a8" stroke="${INK}" stroke-width="3"/><animateTransform attributeName="transform" type="scale" values="1 1;1.12 1.06;1 1" dur="4s" repeatCount="indefinite"/></g></g>
+    <path d="M90 160q70-30 140 0" fill="none" stroke="#e8590c" stroke-width="6" stroke-linecap="round"><animate attributeName="d" values="M90 156q70-34 140 0;M90 164q70-10 140 0;M90 156q70-34 140 0" dur="4s" repeatCount="indefinite"/></path>
+    <text x="40" y="60" font-family="Nunito,sans-serif" font-weight="900" font-size="16" fill="#1c7ed6">вдох<animate attributeName="opacity" values="1;0;1" dur="4s" repeatCount="indefinite"/></text><text x="250" y="60" font-family="Nunito,sans-serif" font-weight="900" font-size="16" fill="#868e96" opacity="0">выдох<animate attributeName="opacity" values="0;1;0" dur="4s" repeatCount="indefinite"/></text>` },
+  signal: { cap: 'Сигнал бежит по нейронам быстрее гоночной машины', svg: `<rect x="-10" y="-10" width="340" height="190" fill="#f8f0fc"/>
+    ${[[50, 90], [160, 70], [270, 96]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="20" fill="#da77f2" stroke="${INK}" stroke-width="3"/><circle cx="${x}" cy="${y}" r="7" fill="#862e9c"/><path d="M${x - 14} ${y - 14}l-12-14M${x - 18} ${y + 8}l-16 8M${x} ${y + 20}v16" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`).join('')}
+    <path d="M70 90C100 90 120 70 140 70M180 70C210 70 230 96 250 96" stroke="${INK}" stroke-width="4" fill="none"/>
+    <circle r="7" fill="#ffd43b" stroke="${INK}" stroke-width="2"><animateMotion dur="2s" repeatCount="indefinite" path="M50 90L70 90C100 90 120 70 140 70L180 70C210 70 230 96 250 96L270 96"/></circle>` },
+  digest: { cap: 'Путь еды: рот → пищевод → желудок → кишечник', svg: `<rect x="-10" y="-10" width="340" height="190" fill="#fff4e6"/>
+    <path d="M60 20q20-14 40 0" stroke="${INK}" stroke-width="4" fill="#ffd8a8"/><path d="M80 24v46c-20 2-30 16-28 30 2 18 22 26 40 22 14-3 18-16 12-24-6-8-16-2-16-10V24" fill="#ffa8a8" stroke="${INK}" stroke-width="3"/>
+    <path d="M120 120h160v14H140v14h140" fill="none" stroke="#ffc078" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle r="7" fill="#51cf66" stroke="${INK}" stroke-width="2"><animateMotion dur="6s" repeatCount="indefinite" path="M80 22V70Q60 90 76 110Q100 118 120 120H280V134H140V148H280"/></circle>
+    <text x="200" y="40" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="15" fill="${INK}">от 1 до 3 дней</text>` },
+  divide: { cap: 'Клетка делится на две — так растёт и чинится тело', svg: `<rect x="-10" y="-10" width="340" height="190" fill="#fff0f3"/>
+    <g><ellipse cx="160" cy="85" rx="50" ry="40" fill="#ffe3e3" stroke="${INK}" stroke-width="3"><animate attributeName="rx" values="50;90;50" dur="4s" repeatCount="indefinite"/></ellipse>
+    <circle cy="85" r="14" fill="#da77f2" stroke="${INK}" stroke-width="3"><animate attributeName="cx" values="160;110;160" dur="4s" repeatCount="indefinite"/></circle>
+    <circle cy="85" r="14" fill="#da77f2" stroke="${INK}" stroke-width="3"><animate attributeName="cx" values="160;210;160" dur="4s" repeatCount="indefinite"/></circle>
+    <path d="M160 45v80" stroke="${INK}" stroke-width="3" stroke-dasharray="4 4" opacity="0"><animate attributeName="opacity" values="0;0;1;0" keyTimes="0;.35;.5;.6" dur="4s" repeatCount="indefinite"/></path></g>` },
+  flex: { cap: 'Мышца сокращается и тянет кость — рука сгибается', svg: `<rect x="-10" y="-10" width="340" height="190" fill="#fff0f3"/>
+    <rect x="60" y="100" width="110" height="18" rx="9" fill="#fff" stroke="${INK}" stroke-width="3"/>
+    <g><rect x="160" y="100" width="100" height="16" rx="8" fill="#fff" stroke="${INK}" stroke-width="3"/><circle cx="268" cy="108" r="14" fill="#ffd8a8" stroke="${INK}" stroke-width="3"/><animateTransform attributeName="transform" type="rotate" values="0 165 108;-60 165 108;0 165 108" dur="3s" repeatCount="indefinite"/></g>
+    <circle cx="165" cy="108" r="10" fill="#74c0fc" stroke="${INK}" stroke-width="3"/>
+    <ellipse cx="112" cy="90" rx="44" ry="10" fill="#ff6b6b" stroke="${INK}" stroke-width="3"><animate attributeName="ry" values="10;20;10" dur="3s" repeatCount="indefinite"/><animate attributeName="rx" values="44;36;44" dur="3s" repeatCount="indefinite"/></ellipse>` },
   // ---------- безопасность: светлый фон, анимации на SMIL ----------
   padlock: { cap: 'Длинный пароль — тысячи лет перебора, короткий — секунды', svg: `<rect x="-10" y="-10" width="340" height="190" fill="#e7f5ff"/>
     <text x="70" y="40" text-anchor="middle" font-family="monospace" font-weight="700" font-size="16" fill="#e03131">123456</text>
@@ -193,6 +222,7 @@ const SCENES = {
 
 // Какая сцена у какого раздела
 const BY_UNIT = {
+  'body-cells': 'divide', 'body-heart': 'heartbeat', 'body-lungs': 'breathe', 'body-brain': 'signal', 'body-bones': 'flex', 'body-food': 'digest',
   'js-hello': 'box', 'js-if': 'branch', 'js-loops': 'loop',
   'safe-pass': 'padlock', 'safe-phish': 'hook', 'safe-data': 'privacy', 'safe-device': 'defend',
   'sky-sun': 'orbits', 'sky-planets': 'planets', 'sky-moon': 'phases', 'sky-stars': 'starlife', 'sky-galaxy': 'galaxy', 'sky-space': 'rocket',

@@ -861,3 +861,23 @@ code,pre,kbd,.code-in,.mono,textarea{font-variant-ligatures:none;font-feature-se
 .lx-missions li.done{color:#2b8a3e}
 .lx-missions li.now{color:var(--ink,#16302c);font-weight:800}
 .lx-missions li.now .small{font-weight:600}
+/* ---------- Тело человека ---------- */
+.course-hero.hero-body{background:radial-gradient(circle at 85% 12%,#ff8fab55 0,transparent 45%),linear-gradient(150deg,#a61e4d,#5c1032)}
+.course-hero.hero-body .btn:not(.ghost-light){color:#5c1032}
+.bl-grid{display:grid;gap:14px;margin:12px 0}
+@media (min-width:860px){.bl-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.bl-body{display:block;width:100%;max-width:260px;margin:0 auto}
+.bl-o{cursor:pointer;transition:transform .2s,filter .2s;transform-box:fill-box;transform-origin:center}
+.bl-o:hover,.bl-o:focus-visible{filter:drop-shadow(0 0 4px #ffd43b);outline:none}
+.bl-o.on{filter:drop-shadow(0 0 5px #fab005) drop-shadow(0 0 2px #fab005);animation:bl-pulse 1.2s ease-in-out infinite}
+@keyframes bl-pulse{50%{transform:scale(1.08)}}
+@media (prefers-reduced-motion:reduce){.bl-o.on{animation:none}}
+.bl-info{display:flex;gap:14px;align-items:center}
+.bl-art{flex:0 0 112px}.bl-art .sky-art{width:112px;height:112px}
+.bl-fact{min-height:3em}
+.bl-day label{display:flex;gap:10px;align-items:center;font-weight:800;flex-wrap:wrap}
+.bl-day input{width:90px;font-size:1.1rem;padding:8px;border-radius:10px;border:2px solid var(--line)}
+.bl-stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:12px 0}
+.bl-stat{background:#fff0f3;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:2px}
+.bl-stat b{font-size:1.3rem;color:#a61e4d}.bl-emo{font-size:1.4rem}
+.bl-stat span:last-child{font-size:.85rem}
