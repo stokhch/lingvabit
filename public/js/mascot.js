@@ -114,10 +114,11 @@ const HELD = {
   heart: `<path d="M15 44C-6 30-2 12 7 10c4-1 7 1 8 4 1-3 4-5 8-4 9 2 13 20-8 34z" fill="#ff6b6b" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/><path d="M6 20q2-5 6-5" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
   js: `<rect x="-2" y="8" width="34" height="34" rx="4" fill="#f7df1e" stroke="${INK}" stroke-width="3.5"/><text x="27" y="37" font-size="15" font-weight="900" fill="${INK}" font-family="Nunito,sans-serif" text-anchor="end">JS</text>`,
   shield: `<path d="M15 4l15 6v14c0 11-7 17-15 21C7 41 0 35 0 24V10z" fill="#4dabf7" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/><path d="M8 24l5 5 10-10" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>`,
+  aidkit: `<rect x="-1" y="14" width="32" height="28" rx="5" fill="#fff" stroke="${INK}" stroke-width="3.5"/><path d="M9 14v-5h12v5" fill="none" stroke="${INK}" stroke-width="3"/><path d="M12 20h6v5h5v6h-5v5h-6v-5H7v-6h5z" fill="#e03131"/>`,
   bone: `<g transform="rotate(-30 15 26)"><rect x="0" y="22" width="30" height="8" fill="#fff8ec" stroke="${INK}" stroke-width="3"/><circle cx="0" cy="21" r="5" fill="#fff8ec" stroke="${INK}" stroke-width="3"/><circle cx="0" cy="31" r="5" fill="#fff8ec" stroke="${INK}" stroke-width="3"/><circle cx="30" cy="21" r="5" fill="#fff8ec" stroke="${INK}" stroke-width="3"/><circle cx="30" cy="31" r="5" fill="#fff8ec" stroke="${INK}" stroke-width="3"/><rect x="1" y="23.5" width="28" height="5" fill="#fff8ec"/></g>`,
   battery: `<rect x="1" y="10" width="28" height="34" rx="5" fill="#fff" stroke="${INK}" stroke-width="3.5"/><rect x="9" y="5" width="12" height="6" rx="2" fill="${INK}"/><rect x="6" y="30" width="18" height="10" rx="2" fill="#69db7c"/><path d="M17 15l-5 8h6l-4 7" stroke="#e0a800" stroke-width="2.5" fill="none" stroke-linejoin="round"/>`
 };
-const HELD_OF = { pg: 'db', ora: 'db', py: 'term', git: 'branch', pve: 'server', ai: 'bulb', rb: 'gear', kids: 'battery', think: 'bulb', games: 'term', web: 'web', sky: 'scope', safe: 'shield', js: 'js', linux: 'term', body: 'heart', money: 'coin', dino: 'bone' };
+const HELD_OF = { pg: 'db', ora: 'db', py: 'term', git: 'branch', pve: 'server', ai: 'bulb', rb: 'gear', kids: 'battery', think: 'bulb', games: 'term', web: 'web', sky: 'scope', safe: 'shield', js: 'js', linux: 'term', body: 'heart', money: 'coin', dino: 'bone', aid: 'aidkit' };
 const held = () => HELD[HELD_OF[TOPIC] || 'db'];
 
 // ---------- реплики Бита ----------
@@ -137,6 +138,7 @@ const TOPIC_LINES = {
   pg: { right: ['Запрос как по учебнику.', 'Postgres доволен.'], wrong: ['Ничего, даже у Postgres бывают ERROR.'], done: ['Postgres пожал бы тебе руку, если бы она у него была.'], perfect: ['Это уровень продакшена.'] },
   ora: { right: ['Запрос как по учебнику.', 'Postgres доволен.'], wrong: ['Ничего, даже у Postgres бывают ERROR.'] },
   sky: { right: ['Звёздный ответ!', 'Прямо в цель, как ракета.', 'Хьюстон, у нас всё отлично!'], wrong: ['Даже астрономы ошибаются. Перепроверим!'], done: ['Ещё немного — и в космонавты.'], perfect: ['Ответы яркие, как Сириус!'] },
+  aid: { right: ['Верно, так и помогают!', 'Спокойно и правильно!', 'Настоящий спасатель!'], wrong: ['Ничего, для этого и тренируемся.'], done: ['Ещё один навык в копилку.'], perfect: ['Без ошибок — можно на курсы инструкторов!'] },
   dino: { right: ['Рр-р-р! Верно!', 'Настоящий палеонтолог!', 'Кость к кости!'], wrong: ['Даже учёные иногда путают кости. Ещё раз!'], done: ['Ещё один скелет собран.'], perfect: ['Ни одной ошибки — хоть в музей!'] },
   money: { right: ['В копилку!', 'Финансист растёт!', 'Посчитано до копейки!'], wrong: ['Не страшно: это учебные деньги. Пересчитаем!'], done: ['Ещё немного — и мечта накопится.'], perfect: ['Ни одной лишней траты!'] },
   body: { right: ['Сердце стучит от радости!', 'Нейроны в восторге!', 'Прямо как у врача!'], wrong: ['Даже врачи учатся всю жизнь. Ещё раз!'], done: ['Ещё немного — и ты знаешь тело как свои пять пальцев.'], perfect: ['Здоровый результат: ни одной ошибки!'] },

@@ -946,3 +946,25 @@ code,pre,kbd,.code-in,.mono,textarea{font-variant-ligatures:none;font-feature-se
 .dd-size.ref .dd-bar i{background:linear-gradient(90deg,#74c0fc,#1c7ed6)}
 .dd-bar b{position:relative;padding-left:8px;line-height:22px;font-size:13px;color:#3b2a1a}
 @media (max-width:520px){.dd-size{grid-template-columns:1fr}.dd-size small{grid-column:1}}
+
+/* ---------- тропа «Первая помощь» ---------- */
+.course-hero.hero-aid{background:radial-gradient(circle at 85% 12%,#ffc9c955 0,transparent 45%),linear-gradient(150deg,#e03131,#7d1414)}
+.course-hero.hero-aid .btn:not(.ghost-light){color:#7d1414}
+.aid-tabs{display:flex;gap:8px;margin:12px 0}
+.aid-cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.aid-case{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px;cursor:pointer;text-align:center}
+.aid-mini{width:90px;height:90px}
+.aid-pic{width:110px;height:110px;flex:none}
+.aid-done{padding-left:22px;margin:10px 0}
+.aid-done li{margin:6px 0;color:#adb5bd}
+.aid-done li.ok{color:inherit;font-weight:700}
+.aid-pool{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.aid-pool .btn{white-space:normal;text-align:left}
+.aid-msg{min-height:1.5em;font-weight:700;color:#c92a2a}
+.aid-fin{text-align:center;margin:10px 0}
+.aid-chat{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.aid-bubble{max-width:80%;padding:8px 12px;border-radius:14px;background:#f1f3f5}
+.aid-bubble.disp{align-self:flex-start;background:#ffe3e3;border-bottom-left-radius:4px}
+.aid-bubble.me{align-self:flex-end;background:#d3f9d8;border-bottom-right-radius:4px}
+.aid-note{margin-top:18px}
+.aid-msg.good{color:#2b8a3e}
