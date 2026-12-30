@@ -30,6 +30,7 @@ import { renderMoneyGame } from './views/moneygame.js';
 import { renderDinoDig } from './views/dinodig.js';
 import { renderAidTrainer } from './views/aidtrainer.js';
 import { renderCritLab } from './views/critlab.js';
+import { renderEnLab } from './views/enlab.js';
 import { WORLDS, GROWNUP } from './data/worlds.js';
 import { artFor, galleryHtml } from './art/index.js';
 import { GAMES } from './games/steps.js';
@@ -53,7 +54,7 @@ const UNIT_COLORS = ['#0f8f7a', '#4f86f7', '#e0742b', '#8b5cf6', '#d6457a', '#2f
 let cleanup = null;
 
 // Короткое приглашение на другую тропу (карточка на главной)
-const PITCH = { crit: 'Факт или мнение, проверка новостей, уловки и ошибки в спорах.', aid: 'Порезы, ожоги, обморок и как вызвать скорую.', dino: 'Хищники, великаны, морские ящеры и свои раскопки.', money: 'Бюджет, накопления, проценты и защита от мошенников.', body: 'Сердце, мозг, кости и путь бутерброда — с удивительными фактами.', linux: 'Терминал: папки, файлы, права, процессы и серверы.', js: 'Кнопки, счётчики и своя игра прямо в браузере.', safe: 'Пароли, фишинг, личные данные и защита от вирусов.', sky: 'Планеты, звёзды, чёрные дыры и необычные факты.', web: 'Своя страница: заголовки, картинки, цвета и раскладка.', py: 'Первый настоящий язык: print, if, циклы и игры.', ai: 'Как учатся машины, нейросети, чат-боты и хорошие промпты.', rb: 'Датчики, моторы и программы для Arduino без железа.', pg: 'Основы PostgreSQL с самого начала.', ora: 'Знаете Oracle? Postgres через отличия, без азов.', git: 'Коммиты, ветки, GitHub и pull request.', pve: 'Свои ВМ и контейнеры, бэкапы и кластер.' };
+const PITCH = { en: 'Слова из программ, ошибок, кода и git — с озвучкой.', crit: 'Факт или мнение, проверка новостей, уловки и ошибки в спорах.', aid: 'Порезы, ожоги, обморок и как вызвать скорую.', dino: 'Хищники, великаны, морские ящеры и свои раскопки.', money: 'Бюджет, накопления, проценты и защита от мошенников.', body: 'Сердце, мозг, кости и путь бутерброда — с удивительными фактами.', linux: 'Терминал: папки, файлы, права, процессы и серверы.', js: 'Кнопки, счётчики и своя игра прямо в браузере.', safe: 'Пароли, фишинг, личные данные и защита от вирусов.', sky: 'Планеты, звёзды, чёрные дыры и необычные факты.', web: 'Своя страница: заголовки, картинки, цвета и раскладка.', py: 'Первый настоящий язык: print, if, циклы и игры.', ai: 'Как учатся машины, нейросети, чат-боты и хорошие промпты.', rb: 'Датчики, моторы и программы для Arduino без железа.', pg: 'Основы PostgreSQL с самого начала.', ora: 'Знаете Oracle? Postgres через отличия, без азов.', git: 'Коммиты, ветки, GitHub и pull request.', pve: 'Свои ВМ и контейнеры, бэкапы и кластер.' };
 
 const NAV = [['path', 'Учиться', 'map'], ['courses', 'Миры', 'grid'], ['review', 'Повторение', 'repeat'], ['sandbox', 'Песочница', 'term'], ['projects', 'Проекты', 'star'], ['cheats', 'Шпаргалка', 'book'], ['profile', 'Профиль', 'user']];
 
@@ -144,6 +145,7 @@ function renderPath(view) {
         <div class="hero-links"><a class="btn ghost-light small hero-hist" href="#blitz">${icon('bolt')} Молния${s.blitz?.[C().id] ? ` · рекорд ${s.blitz[C().id]}` : ''}</a>
         ${C().id === 'sky' ? `<a class="btn ghost-light small hero-hist" href="#sandbox">${icon('star')} Планетарий</a>` : ''}
         ${C().id === 'money' ? `<a class="btn ghost-light small hero-hist" href="#sandbox">${icon('coin')} Накопи на мечту</a>` : ''}
+        ${C().id === 'en' ? `<a class="btn ghost-light small hero-hist" href="#sandbox">${icon('book')} Переведи ошибку</a>` : ''}
         ${C().id === 'crit' ? `<a class="btn ghost-light small hero-hist" href="#sandbox">${icon('bulb')} Детектор фейков</a>` : ''}
         ${C().id === 'aid' ? `<a class="btn ghost-light small hero-hist" href="#sandbox">${icon('shield')} Тренажёр</a>` : ''}
         ${C().id === 'dino' ? `<a class="btn ghost-light small hero-hist" href="#sandbox">${icon('star')} Раскопки</a>` : ''}
@@ -287,10 +289,10 @@ function startHistoryQuiz(view) {
 }
 
 // ---------- песочница под текущую тропу ----------
-const SANDBOX_ABOUT = { crit: 'Детектор фейков и кривой график.', aid: 'Тренажёр: что делать и звонок 112.', dino: 'Раскопки: расчисти песок и угадай скелет.', money: 'Игра «Накопи на мечту»: копилка или вклад?', body: 'Нажми на орган и узнай свой «организм за день».', linux: 'Учебный терминал с файлами и миссиями.', js: 'HTML и JavaScript: страница оживает, консоль под ней.', safe: 'Игра «Найди обман в письме» и проверка пароля.', sky: 'Планетарий: твой вес на Марсе и возраст на Юпитере.', web: 'Пиши HTML и CSS — страница видна сразу.', pg: 'Свободные запросы к базе кофейни.', ora: 'Свободные запросы к базе кофейни.', py: 'Настоящий Python прямо в браузере.', git: 'Симулятор git с графом коммитов.', pve: 'Симулятор консоли Proxmox.', ai: 'Научи машину на своих примерах.', rb: 'Робот-пылесос с датчиком расстояния.' };
+const SANDBOX_ABOUT = { en: 'Переведи сообщение программы и послушай слова.', crit: 'Детектор фейков и кривой график.', aid: 'Тренажёр: что делать и звонок 112.', dino: 'Раскопки: расчисти песок и угадай скелет.', money: 'Игра «Накопи на мечту»: копилка или вклад?', body: 'Нажми на орган и узнай свой «организм за день».', linux: 'Учебный терминал с файлами и миссиями.', js: 'HTML и JavaScript: страница оживает, консоль под ней.', safe: 'Игра «Найди обман в письме» и проверка пароля.', sky: 'Планетарий: твой вес на Марсе и возраст на Юпитере.', web: 'Пиши HTML и CSS — страница видна сразу.', pg: 'Свободные запросы к базе кофейни.', ora: 'Свободные запросы к базе кофейни.', py: 'Настоящий Python прямо в браузере.', git: 'Симулятор git с графом коммитов.', pve: 'Симулятор консоли Proxmox.', ai: 'Научи машину на своих примерах.', rb: 'Робот-пылесос с датчиком расстояния.' };
 function renderSandboxHere(view) {
   if (S().home === 'kids') return openMaze(view, null);
-  cleanup = ({ py: renderPySandbox, git: renderGitSandbox, pve: renderPveSandbox, ai: renderAiSandbox, rb: renderRoboSandbox, web: renderWebSandbox, sky: renderPlanetarium, safe: renderSafety, js: renderJsSandbox, linux: renderLinuxSandbox, body: renderBodyLab, money: renderMoneyGame, dino: renderDinoDig, aid: renderAidTrainer, crit: renderCritLab }[C().id] || renderSandbox)(view) || null;
+  cleanup = ({ py: renderPySandbox, git: renderGitSandbox, pve: renderPveSandbox, ai: renderAiSandbox, rb: renderRoboSandbox, web: renderWebSandbox, sky: renderPlanetarium, safe: renderSafety, js: renderJsSandbox, linux: renderLinuxSandbox, body: renderBodyLab, money: renderMoneyGame, dino: renderDinoDig, aid: renderAidTrainer, crit: renderCritLab, en: renderEnLab }[C().id] || renderSandbox)(view) || null;
 }
 
 // ---------- свои проекты ----------
