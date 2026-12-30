@@ -1,7 +1,7 @@
 // Экран урока: одно упражнение за другим, проверка, обратная связь от Бита, итоги.
 // Ошибочные упражнения с командами возвращаются в конец урока (один раз), как в языковых приложениях.
 import { esc, md, icon, $, $$, resultTable, plural, confetti } from '../ui.js';
-import { artFor, artTitle } from '../astro/art.js';
+import { artFor, artTitle } from '../art/index.js';
 import { bit, say, glitch } from '../mascot.js';
 import * as fx from '../fx.js';
 import { isCorrect, normalize, exerciseItems, shuffle, itemKind } from '../lesson.js';

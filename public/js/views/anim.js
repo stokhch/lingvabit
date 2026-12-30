@@ -29,6 +29,32 @@ const SPACE = `<defs><linearGradient id="an-heat"><stop offset="0" stop-color="#
   <g fill="#fff" opacity=".8"><circle cx="20" cy="20" r="1"/><circle cx="70" cy="140" r="1.2"/><circle cx="120" cy="18" r=".8"/><circle cx="300" cy="30" r="1.1"/><circle cx="250" cy="150" r=".9"/><circle cx="190" cy="10" r="1"/><circle cx="40" cy="160" r=".8"/><circle cx="310" cy="110" r="1"/><circle cx="96" cy="60" r=".7"/><circle cx="230" cy="40" r=".8"/></g>`;
 
 const SCENES = {
+  // ---------- безопасность: светлый фон, анимации на SMIL ----------
+  padlock: { cap: 'Длинный пароль — тысячи лет перебора, короткий — секунды', svg: `<rect x="-10" y="-10" width="340" height="190" fill="#e7f5ff"/>
+    <text x="70" y="40" text-anchor="middle" font-family="monospace" font-weight="700" font-size="16" fill="#e03131">123456</text>
+    <path d="M52 90v-14a18 18 0 0 1 36 0v14" fill="none" stroke="${INK}" stroke-width="6"><animateTransform attributeName="transform" type="translate" values="0 0;0 0;0 -12;0 -12;0 0" keyTimes="0;.3;.4;.9;1" dur="3s" repeatCount="indefinite"/></path>
+    <rect x="44" y="88" width="52" height="44" rx="8" fill="#ffa8a8" stroke="${INK}" stroke-width="4"/>
+    <text x="70" y="158" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="14" fill="#e03131">взломан за 1 сек</text>
+    <text x="230" y="40" text-anchor="middle" font-family="monospace" font-weight="700" font-size="13" fill="#2b8a3e">ЖукЕстСемьАрбузов!</text>
+    <path d="M212 90v-14a18 18 0 0 1 36 0v14" fill="none" stroke="${INK}" stroke-width="6"/>
+    <rect x="204" y="88" width="52" height="44" rx="8" fill="#b2f2bb" stroke="${INK}" stroke-width="4"/>
+    <circle cx="230" cy="106" r="6" fill="${INK}"/>
+    <g font-family="monospace" font-size="11" fill="#868e96"><text x="282" y="100">a?<animate attributeName="opacity" values="1;0;1" dur=".6s" repeatCount="indefinite"/></text><text x="282" y="118">z7<animate attributeName="opacity" values="0;1;0" dur=".6s" repeatCount="indefinite"/></text></g>
+    <text x="230" y="158" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="14" fill="#2b8a3e">миллионы лет</text>` },
+  hook: { cap: 'Фишинг: письмо-приманка ловит пароль на крючок', svg: `<rect x="-10" y="-10" width="340" height="190" fill="#d0ebff"/><path d="M-10 60q40-10 80 0t80 0 80 0 80 0 80 0V190H-10z" fill="#74c0fc" opacity=".6"/>
+    <g><animateTransform attributeName="transform" type="translate" values="0 0;0 10;0 0" dur="2.4s" repeatCount="indefinite"/>
+      <path d="M160 -10v110a14 14 0 1 1-14-14" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>
+      <rect x="128" y="120" width="54" height="36" rx="4" fill="#fff" stroke="${INK}" stroke-width="3"/><path d="M128 122l27 18 27-18" fill="none" stroke="${INK}" stroke-width="3"/>
+      <text x="155" y="150" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="11" fill="#e03131">ПРИЗ!</text></g>
+    <g><animateMotion dur="5s" repeatCount="indefinite" path="M20 110q50-30 90 -6q-40 30-90 6"/><ellipse rx="18" ry="10" fill="#ffd43b" stroke="${INK}" stroke-width="3"/><path d="M-18 0l-10-8v16z" fill="#ffd43b" stroke="${INK}" stroke-width="3"/><circle cx="9" cy="-2" r="2.5" fill="${INK}"/></g>
+    <text x="260" y="50" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="15" fill="${INK}">не клюй!</text>` },
+  privacy: { cap: 'Каждый пост оставляет цифровой след', svg: `<rect x="-10" y="-10" width="340" height="190" fill="#f3f0ff"/>
+    ${[0, 1, 2, 3, 4, 5].map(i => `<g transform="translate(${40 + i * 48} ${130 - (i % 2) * 24})"><ellipse rx="10" ry="15" fill="#748ffc" opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.1;.85;1" dur="6s" begin="${i * 0.6}s" repeatCount="indefinite"/></ellipse></g>`).join('')}
+    <text x="160" y="40" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="15" fill="${INK}">фото · адрес · школа · геометка</text>` },
+  defend: { cap: 'Обновления и антивирус не пускают вирусы', svg: `<rect x="-10" y="-10" width="340" height="190" fill="#ebfbee"/>
+    <path d="M220 30l40 14v34c0 28-18 42-40 50-22-8-40-22-40-50V44z" fill="#4dabf7" stroke="${INK}" stroke-width="4"/><path d="M204 78l12 12 22-24" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+    <g><animateMotion dur="2.4s" repeatCount="indefinite" keyPoints="0;1;0" keyTimes="0;.5;1" calcMode="spline" keySplines=".5 0 1 1;0 0 .5 1" path="M30 80H160"/>
+      <circle r="16" fill="#94d82d" stroke="${INK}" stroke-width="3"/><path d="M0-16v-8M0 16v8M-16 0h-8M16 0h8M11-11l6-6M-11 11l-6 6M11 11l6 6M-11-11l-6-6" stroke="${INK}" stroke-width="3"/><circle cx="-5" cy="-3" r="2.5" fill="${INK}"/><circle cx="5" cy="-3" r="2.5" fill="${INK}"/></g>` },
   // ---------- астрономия: тёмный космос и звёзды ----------
   orbits: { cap: 'Планеты летят вокруг Солнца: чем дальше, тем длиннее год', svg: `${SPACE}
     <circle cx="160" cy="85" r="16" fill="#ffb703"/><circle cx="160" cy="85" r="24" fill="#ffb703" opacity=".25" class="an-pulse"/>
@@ -167,6 +193,7 @@ const SCENES = {
 
 // Какая сцена у какого раздела
 const BY_UNIT = {
+  'safe-pass': 'padlock', 'safe-phish': 'hook', 'safe-data': 'privacy', 'safe-device': 'defend',
   'sky-sun': 'orbits', 'sky-planets': 'planets', 'sky-moon': 'phases', 'sky-stars': 'starlife', 'sky-galaxy': 'galaxy', 'sky-space': 'rocket',
   'rb-what': 'cycle', 'rb-blink': 'blink', 'rb-sense': 'sense', 'rb-move': 'motor', 'rb-smart': 'smart',
   'ai-learn': 'learn', 'ai-nn': 'nn', 'ai-chat': 'chat',

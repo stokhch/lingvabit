@@ -22,7 +22,8 @@ import { renderThinkMap, renderThinkPuzzle } from './views/think.js';
 import { renderGamesHub, renderGameBuilder } from './views/games.js';
 import { renderWebSandbox } from './views/websandbox.js';
 import { renderPlanetarium } from './views/planetarium.js';
-import { artFor, galleryHtml } from './astro/art.js';
+import { renderSafety } from './views/safety.js';
+import { artFor, galleryHtml } from './art/index.js';
 import { GAMES } from './games/steps.js';
 import { THINK_PUZZLES } from './think/puzzles.js';
 import { KINDS, kindForCourse } from './projects.js';
@@ -44,7 +45,7 @@ const UNIT_COLORS = ['#0f8f7a', '#4f86f7', '#e0742b', '#8b5cf6', '#d6457a', '#2f
 let cleanup = null;
 
 // Короткое приглашение на другую тропу (карточка на главной)
-const PITCH = { sky: 'Планеты, звёзды, чёрные дыры и необычные факты.', web: 'Своя страница: заголовки, картинки, цвета и раскладка.', py: 'Первый настоящий язык: print, if, циклы и игры.', ai: 'Как учатся машины, нейросети, чат-боты и хорошие промпты.', rb: 'Датчики, моторы и программы для Arduino без железа.', pg: 'Основы PostgreSQL с самого начала.', ora: 'Знаете Oracle? Postgres через отличия, без азов.', git: 'Коммиты, ветки, GitHub и pull request.', pve: 'Свои ВМ и контейнеры, бэкапы и кластер.' };
+const PITCH = { safe: 'Пароли, фишинг, личные данные и защита от вирусов.', sky: 'Планеты, звёзды, чёрные дыры и необычные факты.', web: 'Своя страница: заголовки, картинки, цвета и раскладка.', py: 'Первый настоящий язык: print, if, циклы и игры.', ai: 'Как учатся машины, нейросети, чат-боты и хорошие промпты.', rb: 'Датчики, моторы и программы для Arduino без железа.', pg: 'Основы PostgreSQL с самого начала.', ora: 'Знаете Oracle? Postgres через отличия, без азов.', git: 'Коммиты, ветки, GitHub и pull request.', pve: 'Свои ВМ и контейнеры, бэкапы и кластер.' };
 
 const NAV = [['path', 'Учиться', 'map'], ['courses', 'Тропы', 'grid'], ['review', 'Повторение', 'repeat'], ['sandbox', 'Песочница', 'term'], ['projects', 'Проекты', 'star'], ['cheats', 'Шпаргалка', 'book'], ['profile', 'Профиль', 'user']];
 
@@ -134,6 +135,7 @@ function renderPath(view) {
         ${cur ? `<a class="btn big" href="#lesson-${cur.id}" ${cur.kind === 'chest' ? `data-node="${cur.id}"` : ''}>${icon('play')} ${s.stats.lessons ? 'Продолжить' : 'Начать первый урок'}</a>` : '<p><b>Курс пройден целиком!</b></p>'}
         <div class="hero-links"><a class="btn ghost-light small hero-hist" href="#blitz">${icon('bolt')} Молния${s.blitz?.[C().id] ? ` · рекорд ${s.blitz[C().id]}` : ''}</a>
         ${C().id === 'sky' ? `<a class="btn ghost-light small hero-hist" href="#sandbox">${icon('star')} Планетарий</a>` : ''}
+        ${C().id === 'safe' ? `<a class="btn ghost-light small hero-hist" href="#sandbox">${icon('shield')} Найди обман</a>` : ''}
         ${HISTORY[C().id] ? `<a class="btn ghost-light small hero-hist" href="#history">${icon('scroll')} ${esc(C().histLabel || `История ${C().short}`)}</a>` : ''}</div></div>
         ${bit(ch.mood, 150, 'hero-bit')}
       </div>
@@ -271,10 +273,10 @@ function startHistoryQuiz(view) {
 }
 
 // ---------- песочница под текущую тропу ----------
-const SANDBOX_ABOUT = { sky: 'Планетарий: твой вес на Марсе и возраст на Юпитере.', web: 'Пиши HTML и CSS — страница видна сразу.', pg: 'Свободные запросы к базе кофейни.', ora: 'Свободные запросы к базе кофейни.', py: 'Настоящий Python прямо в браузере.', git: 'Симулятор git с графом коммитов.', pve: 'Симулятор консоли Proxmox.', ai: 'Научи машину на своих примерах.', rb: 'Робот-пылесос с датчиком расстояния.' };
+const SANDBOX_ABOUT = { safe: 'Игра «Найди обман в письме» и проверка пароля.', sky: 'Планетарий: твой вес на Марсе и возраст на Юпитере.', web: 'Пиши HTML и CSS — страница видна сразу.', pg: 'Свободные запросы к базе кофейни.', ora: 'Свободные запросы к базе кофейни.', py: 'Настоящий Python прямо в браузере.', git: 'Симулятор git с графом коммитов.', pve: 'Симулятор консоли Proxmox.', ai: 'Научи машину на своих примерах.', rb: 'Робот-пылесос с датчиком расстояния.' };
 function renderSandboxHere(view) {
   if (S().home === 'kids') return openMaze(view, null);
-  cleanup = ({ py: renderPySandbox, git: renderGitSandbox, pve: renderPveSandbox, ai: renderAiSandbox, rb: renderRoboSandbox, web: renderWebSandbox, sky: renderPlanetarium }[C().id] || renderSandbox)(view) || null;
+  cleanup = ({ py: renderPySandbox, git: renderGitSandbox, pve: renderPveSandbox, ai: renderAiSandbox, rb: renderRoboSandbox, web: renderWebSandbox, sky: renderPlanetarium, safe: renderSafety }[C().id] || renderSandbox)(view) || null;
 }
 
 // ---------- свои проекты ----------
@@ -377,7 +379,7 @@ function switchCourse(id) {
 }
 
 // Тропы по порядку: от самого простого к сложному
-const ORDER = ['sky', 'ai', 'rb', 'web', 'py', 'git', 'pg', 'pve', 'ora'];
+const ORDER = ['sky', 'safe', 'ai', 'rb', 'web', 'py', 'git', 'pg', 'pve', 'ora'];
 
 function renderCourses(view) {
   const s = S();

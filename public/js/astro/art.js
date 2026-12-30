@@ -72,3 +72,5 @@ export function artFor(id, cls = '') {
 }
 export const artFigure = id => PICS[id] ? `<figure class="sky-fig">${artFor(id)}<figcaption>${PICS[id].t}</figcaption></figure>` : '';
 export const galleryHtml = ids => ids?.length ? `<div class="sky-gallery">${ids.map(artFigure).join('')}</div>` : '';
+export { PICS };
+export const FRAME = `<rect width="120" height="120" rx="14" fill="#0b0d26"/>${STARS}`;
