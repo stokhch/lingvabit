@@ -6,7 +6,7 @@ import { sfx } from '../sfx.js';
 import * as fx from '../fx.js';
 import { LETTERS, clueCount, passwordScore } from '../safe/letters.js';
 
-const piece = (x, i, where) => typeof x === 'string' ? esc(x) : `<button class="sf-clue" data-k="${where}${i}">${esc(x.t)}</button>`;
+const piece = (x, i, where) => typeof x === 'string' ? esc(x) : `<span class="sf-clue" role="button" tabindex="0" data-k="${where}${i}">${esc(x.t)}</span>`;
 
 export function renderSafety(view) {
   let n = 0, found = new Set(), verdict = null, score = 0, misses = 0;
@@ -49,6 +49,7 @@ export function renderSafety(view) {
       const [where, i] = [b.dataset.k[0], +b.dataset.k.slice(1)];
       const clue = where === 'h' ? l.head[i] : l.body[i];
       if (found.has(b.dataset.k) || verdict) b.classList.add('found');
+      b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); b.click(); } };
       b.onclick = () => {
         if (!found.has(b.dataset.k)) { found.add(b.dataset.k); sfx('ok'); fx.pop(b, 'улика!'); }
         b.classList.add('found');

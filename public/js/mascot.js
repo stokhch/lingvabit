@@ -12,7 +12,13 @@ export const SKINS = [
   { id: 'space', title: 'Космос', price: 60, shell: '#5f3dc4', dark: '#432a8f', face: '#9775fa', chip: '#d0bfff' },
   { id: 'ocean', title: 'Океан', price: 60, shell: '#1864ab', dark: '#0f4a80', face: '#4dabf7', chip: '#a5d8ff' },
   { id: 'berry', title: 'Ягодка', price: 80, shell: '#c2255c', dark: '#8f1a44', face: '#f06595', chip: '#ffdeeb' },
+  { id: 'candy', title: 'Леденец', price: 90, shell: '#f783ac', dark: '#d6336c', face: '#ffdeeb', chip: '#ffffff' },
   { id: 'night', title: 'Ночной режим', price: 100, shell: '#212529', dark: '#000000', face: '#495057', chip: '#69db7c' },
+  { id: 'tiger', title: 'Тигрёнок', price: 110, shell: '#f76707', dark: '#1b1b1b', face: '#ffc078', chip: '#fff4e6' },
+  { id: 'pixel', title: 'Пиксели', price: 130, shell: '#37b24d', dark: '#2b8a3e', face: '#8ce99a', chip: '#ffe066' },
+  { id: 'robot', title: 'Робот', price: 140, shell: '#868e96', dark: '#495057', face: '#ced4da', chip: '#ff6b6b' },
+  { id: 'dragon', title: 'Дракон', price: 160, shell: '#2f9e44', dark: '#1e6b2e', face: '#b2f2bb', chip: '#ffd43b' },
+  { id: 'galaxy', title: 'Галактика', price: 180, shell: '#3b1f78', dark: '#1c0f3d', face: '#b197fc', chip: '#ffffff' },
   { id: 'gold', title: 'Золотой', price: 200, shell: '#e0a800', dark: '#b07f00', face: '#ffd43b', chip: '#fff3bf' },
   // редкие: не продаются, открываются серией заданий дня (daily.js)
   { id: 'aurora', title: 'Северное сияние', price: 0, rare: '3 дня заданий дня подряд', shell: '#3b5bdb', dark: '#0ca678', face: '#63e6be', chip: '#ffd43b' }
@@ -25,6 +31,9 @@ export const ACCS = [
   { id: 'bow', title: 'Бабочка', price: 40 },
   { id: 'headphones', title: 'Наушники', price: 70 },
   { id: 'wizard', title: 'Шляпа волшебника', price: 120 },
+  { id: 'scarf', title: 'Полосатый шарф', price: 50 },
+  { id: 'cape', title: 'Плащ героя', price: 90 },
+  { id: 'halo', title: 'Светящийся нимб', price: 150 },
   { id: 'crown', title: 'Корона', price: 250 },
   { id: 'medal', title: 'Медаль упорства', price: 0, rare: '7 дней заданий дня подряд' },
   { id: 'rocket', title: 'Ракетный ранец', price: 0, rare: '14 дней заданий дня подряд' }
@@ -41,10 +50,55 @@ function accessory(id) {
     case 'bow': return `<path d="M100 128l-22-12v24zM100 128l22-12v24z" fill="#e03131" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><circle cx="100" cy="128" r="6" fill="#c92a2a" stroke="${INK}" stroke-width="3"/>`;
     case 'headphones': return `<path d="M40 104C40 54 68 34 100 34s60 20 60 70" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="M40 104C40 54 68 34 100 34s60 20 60 70" fill="none" stroke="#495057" stroke-width="3" stroke-linecap="round"/><rect x="28" y="92" width="22" height="34" rx="9" fill="#4f86f7" stroke="${INK}" stroke-width="4"/><rect x="150" y="92" width="22" height="34" rx="9" fill="#4f86f7" stroke="${INK}" stroke-width="4"/>`;
     case 'wizard': return `<path d="M62 70L104 2l34 68z" fill="#5f3dc4" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M50 72q50-16 100 0q-50 12-100 0z" fill="#432a8f" stroke="${INK}" stroke-width="4"/><path d="M100 30l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z" fill="#ffd43b"/><circle cx="116" cy="54" r="3" fill="#ffd43b"/><circle cx="86" cy="50" r="2.5" fill="#fff"/>`;
+    case 'scarf': return `<path d="M54 122q46 20 92 0l2 12q-48 22-96 0z" fill="#4dabf7" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M70 129l-2 11M86 133l-1 11M114 133l1 11M130 129l2 11" stroke="#fff" stroke-width="4"/><path d="M128 134l8 34 12-4-6-32z" fill="#4dabf7" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M131 148l9-2M134 160l9-2" stroke="#fff" stroke-width="4"/><path d="M136 168l-2 6M142 166l1 6M147 164l3 5" stroke="${INK}" stroke-width="2.5" stroke-linecap="round"/>`;
+    case 'cape': return `<path d="M62 116q38 14 76 0" stroke="#a51111" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="100" cy="122" r="7" fill="#ffd43b" stroke="${INK}" stroke-width="3"/><path d="M100 117l1.5 3.3 3.5.4-2.6 2.4.7 3.5-3.1-1.8-3.1 1.8.7-3.5-2.6-2.4 3.5-.4z" fill="#e0a800"/>`;
+    case 'halo': return `<ellipse cx="100" cy="36" rx="30" ry="8" fill="none" stroke="#ffe066" stroke-width="7" class="bit-glow"/><ellipse cx="100" cy="36" rx="30" ry="8" fill="none" stroke="#fff9db" stroke-width="2"/>`;
     case 'crown': return `<path d="M66 64l-4-30 20 16 18-26 18 26 20-16-4 30z" fill="#ffd43b" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><circle cx="100" cy="52" r="5" fill="#e03131" stroke="${INK}" stroke-width="2.5"/><circle cx="80" cy="56" r="3.5" fill="#4f86f7"/><circle cx="120" cy="56" r="3.5" fill="#4f86f7"/>`;
     case 'medal': return `<path d="M86 116l14 22 14-22" fill="none" stroke="#e03131" stroke-width="7" stroke-linejoin="round"/><circle cx="100" cy="148" r="13" fill="#ffd43b" stroke="${INK}" stroke-width="4"/><path d="M100 140l2.4 5 5.6.8-4 3.9 1 5.5-5-2.6-5 2.6 1-5.5-4-3.9 5.6-.8z" fill="#e0a800"/>`;
     case 'rocket': return `<g stroke="${INK}" stroke-width="4" stroke-linejoin="round"><path d="M30 150l6 22 6-22z" fill="#ff922b"/><path d="M158 150l6 22 6-22z" fill="#ff922b"/><rect x="24" y="96" width="24" height="54" rx="10" fill="#adb5bd"/><rect x="152" y="96" width="24" height="54" rx="10" fill="#adb5bd"/></g><path d="M36 154l3 10 3-10zM164 154l3 10 3-10z" fill="#ffe066"/><rect x="24" y="110" width="24" height="8" fill="#e03131"/><rect x="152" y="110" width="24" height="8" fill="#e03131"/>`;
   }
+  return '';
+}
+
+// Узор на панцире: у каждого скина свой рисунок, обрезанный по форме панциря.
+const SHELL = 'M30 128C30 84 62 54 100 54s70 30 70 74c0 34-30 56-70 56S30 162 30 128z';
+let uidN = 0;
+const star = (x, y, r, c = '#fff', o = 1) => `<path d="M${x} ${y - r}L${x + r * .3} ${y - r * .3}L${x + r} ${y}L${x + r * .3} ${y + r * .3}L${x} ${y + r}L${x - r * .3} ${y + r * .3}L${x - r} ${y}L${x - r * .3} ${y - r * .3}z" fill="${c}" opacity="${o}"/>`;
+function shellArt(K, u) {
+  const g = (id, stops, x2 = 0, y2 = 1) => `<linearGradient id="${id}${u}" x1="0" y1="0" x2="${x2}" y2="${y2}">${stops.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join('')}</linearGradient>`;
+  switch (K.id) {
+    case 'lava': return { fill: `url(#lv${u})`, defs: g('lv', [[0, '#ff922b'], [.5, K.shell], [1, '#7a1f02']]),
+      art: `<path d="M40 120l16 14-6 16 18 10M70 176l10-18 16 4 6-14M160 120l-14 16 8 14-16 12M130 178l-8-16 10-10" stroke="#ffe066" stroke-width="4" fill="none" stroke-linejoin="round" class="bit-glow"/><path d="M40 120l16 14-6 16 18 10M160 120l-14 16 8 14-16 12" stroke="#fff3bf" stroke-width="1.5" fill="none"/><circle cx="62" cy="168" r="3" fill="#ffe066"/><circle cx="142" cy="166" r="2.5" fill="#ffe066"/>` };
+    case 'space': return { fill: `url(#sp${u})`, defs: `<radialGradient id="sp${u}" cx=".3" cy=".8" r=".9"><stop offset="0" stop-color="#9775fa"/><stop offset=".55" stop-color="${K.shell}"/><stop offset="1" stop-color="#1c1240"/></radialGradient>`,
+      art: `${star(52, 138, 4)}${star(150, 150, 5, '#ffe066')}${star(70, 172, 3)}${star(136, 176, 3.5)}<circle cx="44" cy="156" r="1.6" fill="#fff"/><circle cx="160" cy="132" r="1.6" fill="#fff"/><circle cx="118" cy="168" r="1.4" fill="#fff"/><circle cx="80" cy="150" r="7" fill="#ff922b"/><ellipse cx="80" cy="150" rx="13" ry="3.5" fill="none" stroke="#ffd8a8" stroke-width="2" transform="rotate(-20 80 150)"/>` };
+    case 'ocean': return { fill: `url(#oc${u})`, defs: g('oc', [[0, '#4dabf7'], [.6, K.shell], [1, '#0b2f55']]),
+      art: `<path d="M28 140q12-8 24 0t24 0t24 0t24 0t24 0t24 0M28 158q12-8 24 0t24 0t24 0t24 0t24 0t24 0M28 176q12-8 24 0t24 0t24 0t24 0t24 0t24 0" stroke="#a5d8ff" stroke-width="3" fill="none" opacity=".7"/><circle cx="60" cy="130" r="4" fill="none" stroke="#e7f5ff" stroke-width="2"/><circle cx="68" cy="122" r="2.5" fill="none" stroke="#e7f5ff" stroke-width="1.6"/><circle cx="146" cy="134" r="3.5" fill="none" stroke="#e7f5ff" stroke-width="2"/>` };
+    case 'berry': return { fill: K.shell, defs: '',
+      art: [[50, 140], [70, 150], [56, 164], [80, 172], [150, 140], [130, 150], [144, 164], [120, 172], [64, 132], [136, 132], [90, 160], [110, 160]].map(([x, y]) => `<path d="M${x} ${y - 4}q3 4 0 8q-3-4 0-8z" fill="#ffe066" stroke="#8f1a44" stroke-width=".8"/>`).join('') };
+    case 'candy': return { fill: K.shell, defs: `<pattern id="cd${u}" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="9" height="18" fill="#fff" opacity=".75"/></pattern>`,
+      art: `<rect x="20" y="50" width="160" height="140" fill="url(#cd${u})"/><path d="M40 118q60 20 120 0" stroke="#fff" stroke-width="5" fill="none" opacity=".5"/>` };
+    case 'night': return { fill: K.shell, defs: '',
+      art: `<g stroke="#69db7c" stroke-width="2.5" fill="none" class="bit-glow"><path d="M40 138h18l8 10h14M38 160h22l10 12M160 138h-18l-8 10h-14M162 160h-22l-10 12M86 178v-14h-10"/></g><g fill="#69db7c"><circle cx="80" cy="148" r="3.5"/><circle cx="70" cy="172" r="3.5"/><circle cx="120" cy="148" r="3.5"/><circle cx="130" cy="172" r="3.5"/><circle cx="76" cy="164" r="3"/></g>` };
+    case 'tiger': return { fill: K.shell, defs: '',
+      art: `<g fill="${K.dark}"><path d="M30 130q16 2 26 12q-14-2-26 2z"/><path d="M34 158q18-2 30 10q-16 0-28 6z"/><path d="M58 182q10-10 22-8q-8 6-12 14z"/><path d="M170 130q-16 2-26 12q14-2 26 2z"/><path d="M166 158q-18-2-30 10q16 0 28 6z"/><path d="M142 182q-10-10-22-8q8 6 12 14z"/></g>` };
+    case 'pixel': return { fill: K.shell, defs: `<pattern id="px${u}" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#2b8a3e"/><rect x="8" y="8" width="8" height="8" fill="#51cf66"/></pattern>`,
+      art: `<rect x="20" y="110" width="160" height="80" fill="url(#px${u})" opacity=".8"/><rect x="48" y="140" width="8" height="8" fill="#ffe066"/><rect x="144" y="156" width="8" height="8" fill="#ffe066"/><rect x="64" y="168" width="8" height="8" fill="#fff"/>` };
+    case 'robot': return { fill: `url(#rb${u})`, defs: g('rb', [[0, '#dee2e6'], [.45, K.shell], [1, '#343a40']], 1, 1),
+      art: `<path d="M36 140h128M44 166h112" stroke="#343a40" stroke-width="2.5" opacity=".7"/>${[[46, 132], [154, 132], [52, 152], [148, 152], [64, 176], [136, 176]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.2" fill="#f1f3f5" stroke="#343a40" stroke-width="1.5"/>`).join('')}<rect x="66" y="145" width="20" height="12" rx="2" fill="#212529"/><path d="M69 151h4l2-3 3 6 2-3h3" stroke="#ff6b6b" stroke-width="1.6" fill="none"/>` };
+    case 'dragon': return { fill: K.shell, defs: `<pattern id="dr${u}" width="14" height="10" patternUnits="userSpaceOnUse"><path d="M0 10q7-12 14 0" fill="none" stroke="#1e6b2e" stroke-width="2"/><path d="M-7 5q7-12 14 0M7 5q7-12 14 0" fill="none" stroke="#69db7c" stroke-width="1.4" opacity=".6"/></pattern>`,
+      art: `<rect x="20" y="100" width="160" height="90" fill="url(#dr${u})"/><path d="M100 122l-7 10 7 6 7-6zM100 144l-6 9 6 5 6-5zM100 164l-5 8 5 4 5-4z" fill="#ffd43b" stroke="#16302c" stroke-width="2" stroke-linejoin="round"/>` };
+    case 'galaxy': return { fill: `url(#gx${u})`, defs: `<radialGradient id="gx${u}" cx=".7" cy=".85" r=".8"><stop offset="0" stop-color="#f783ac"/><stop offset=".35" stop-color="#7048e8"/><stop offset=".7" stop-color="${K.shell}"/><stop offset="1" stop-color="#0b0620"/></radialGradient>`,
+      art: `<path d="M38 170q40-40 124-34" stroke="#e5dbff" stroke-width="10" fill="none" opacity=".25"/><path d="M42 168q40-36 118-30" stroke="#fff" stroke-width="3" fill="none" opacity=".4"/><g class="bit-twinkle">${star(56, 140, 5)}${star(146, 170, 4.5, '#ffd8f0')}${star(120, 140, 3)}</g>${[[44, 156], [72, 178], [96, 150], [158, 140], [132, 182], [84, 136]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.5" fill="#fff"/>`).join('')}` };
+    case 'gold': return { fill: `url(#gd${u})`, defs: g('gd', [[0, '#fff3bf'], [.35, '#ffd43b'], [.6, K.shell], [1, '#8a5d00']], 1, 1) + `<linearGradient id="gs${u}" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>`,
+      art: `<rect class="bit-shine" x="-40" y="40" width="40" height="160" fill="url(#gs${u})" transform="skewX(-20)"/>${star(54, 142, 5)}${star(148, 160, 4)}${star(128, 178, 3)}` };
+    case 'aurora': return { fill: `url(#au${u})`, defs: g('au', [[0, '#3b5bdb'], [.4, '#4c6ef5'], [.7, '#12b886'], [1, '#7048e8']]),
+      art: `<path d="M28 136q30-14 50 0t50 0t50 0" stroke="#63e6be" stroke-width="7" fill="none" opacity=".55"/><path d="M28 156q30-14 50 0t50 0t50 0" stroke="#d0bfff" stroke-width="6" fill="none" opacity=".45"/><path d="M28 174q30-12 50 0t50 0t50 0" stroke="#96f2d7" stroke-width="5" fill="none" opacity=".4"/>${star(60, 128, 3)}${star(140, 128, 3)}` };
+  }
+  return { fill: K.shell, defs: '', art: '' };
+}
+// Аксессуары, которые рисуются позади Бита
+function accessoryBack(id) {
+  if (id === 'cape') return `<path d="M60 90Q4 140 10 188h180q6-48-50-98z" fill="#e03131" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M28 182q6-44 34-80M172 182q-6-44-34-80" stroke="#a51111" stroke-width="3" fill="none"/>`;
   return '';
 }
 
@@ -53,6 +107,7 @@ export function bit(mood = 'calm', size = 140, cls = '', skin = null) {
   const K = skin ? SKINS.find(x => x.id === skin.color) || SKINS[0] : SKIN;
   const acc = skin ? skin.acc || 'none' : ACC;
   const led = LED[mood] || LED.calm;
+  const u = 'b' + (++uidN), A = shellArt(K, u);
   const eyes = {
     happy: `<path d="M76 92q8-9 16 0M108 92q8-9 16 0" stroke="${INK}" stroke-width="4.5" fill="none" stroke-linecap="round"/>`,
     sleepy: `<path d="M76 94q8 5 16 0M108 94q8 5 16 0" stroke="${INK}" stroke-width="4" fill="none" stroke-linecap="round"/>`,
@@ -73,7 +128,9 @@ export function bit(mood = 'calm', size = 140, cls = '', skin = null) {
     .map(([x1, y1, x2, y2]) => `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>`).join('');
   const zz = mood === 'sleepy' ? `<text x="140" y="44" font-size="20" font-weight="900" fill="${INK}" opacity=".55" font-family="Nunito,sans-serif">z</text><text x="154" y="30" font-size="14" font-weight="900" fill="${INK}" opacity=".4" font-family="Nunito,sans-serif">z</text>` : '';
   return `<svg class="bit bit-${mood} ${cls}" width="${size}" height="${size}" viewBox="0 0 200 200" role="img" aria-label="Бит">
+  <defs><clipPath id="cl${u}"><path d="${SHELL}"/></clipPath>${A.defs}</defs>
   <ellipse cx="100" cy="188" rx="58" ry="7" fill="${INK}" opacity=".14"/>
+  ${accessoryBack(acc)}
   ${legs}
   <g class="bit-ant">
     <path d="M84 52Q74 26 58 20" stroke="${INK}" stroke-width="4.5" fill="none" stroke-linecap="round"/>
@@ -82,7 +139,9 @@ export function bit(mood = 'calm', size = 140, cls = '', skin = null) {
     <circle class="bit-led" cx="143" cy="19" r="9" fill="${led}" stroke="${INK}" stroke-width="3"/>
     <circle cx="54" cy="16" r="2.6" fill="#fff" opacity=".8"/><circle cx="140" cy="16" r="2.6" fill="#fff" opacity=".8"/>
   </g>
-  <path d="M30 128C30 84 62 54 100 54s70 30 70 74c0 34-30 56-70 56S30 162 30 128z" fill="${K.shell}" stroke="${INK}" stroke-width="4.5"/>
+  <path d="${SHELL}" fill="${A.fill}" data-shell="${K.shell}"/>
+  <g clip-path="url(#cl${u})">${A.art}</g>
+  <path d="${SHELL}" fill="none" stroke="${INK}" stroke-width="4.5"/>
   <path d="M100 120v62" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>
   <path d="M46 140q6 22 30 32M154 140q-6 22-30 32" stroke="${K.dark}" stroke-width="5" fill="none" stroke-linecap="round"/>
   <rect x="56" y="146" width="7" height="7" rx="1.5" fill="${K.chip}"/><rect x="66" y="156" width="7" height="7" rx="1.5" fill="${K.chip}" opacity=".6"/>

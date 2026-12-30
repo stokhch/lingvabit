@@ -37,6 +37,29 @@ function readJson(req) {
   });
 }
 
+import { validNick, autoNick, nickText } from './public/js/data/nicks.js';
+
+// Рейтинг: только ник из готовых слов, скин Бита и очки. Ни почты, ни имени, ни id наружу не уходит.
+const dayKey = t => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+export function leaderboard(users, { by = 'week', meId = null, now = Date.now(), limit = 50 } = {}) {
+  const week = new Set(Array.from({ length: 7 }, (_, i) => dayKey(now - i * 86400000)));
+  const rows = [];
+  for (const u of Object.values(users)) {
+    const s = u.state;
+    if (!s || typeof s !== 'object' || s.hideRank) continue;
+    const xp = Math.max(0, Math.floor(+s.xp || 0));
+    const wk = Object.entries(s.xpLog || {}).reduce((a, [k, v]) => a + (week.has(k) ? Math.max(0, +v || 0) : 0), 0);
+    if (!xp) continue;
+    const nick = validNick(s.rankNick) ? s.rankNick : autoNick(u.id);
+    const skin = { color: String(s.skin?.color || 'classic').slice(0, 20), acc: String(s.skin?.acc || 'none').slice(0, 20) };
+    rows.push({ nick: nickText(nick), skin, xp, week: Math.floor(wk), streak: Math.max(0, Math.floor(+s.streak || 0)), me: u.id === meId });
+  }
+  const key = by === 'all' ? 'xp' : 'week';
+  rows.sort((a, b) => b[key] - a[key] || b.xp - a.xp);
+  const meIdx = rows.findIndex(r => r.me);
+  return { by: key === 'xp' ? 'all' : 'week', total: rows.length, top: rows.slice(0, limit).map((r, i) => ({ rank: i + 1, ...r })), me: meIdx >= 0 ? { rank: meIdx + 1, ...rows[meIdx] } : null };
+}
+
 export async function createAccounts({ store, lingvaUrl = '', fetchImpl = globalThis.fetch, now = () => Date.now() }) {
   const db = await store.load();
   let saving = Promise.resolve();
@@ -109,6 +132,7 @@ export async function createAccounts({ store, lingvaUrl = '', fetchImpl = global
       }
 
       const me = auth(req);
+      if (route === 'GET /api/leaderboard') return send(res, 200, leaderboard(db.users, { by: url.searchParams.get('by') || 'week', meId: me?.user.id, now: now() }));
       if (route === 'POST /api/logout') { if (me) { delete db.sessions[me.token]; persist(); } return send(res, 200, { ok: true }); }
       if (!me) return send(res, 401, { error: 'Нужно войти' });
       if (route === 'GET /api/me') return send(res, 200, { user: publicUser(me.user) });

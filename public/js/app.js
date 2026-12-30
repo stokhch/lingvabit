@@ -32,6 +32,7 @@ import { renderAidTrainer } from './views/aidtrainer.js';
 import { renderCritLab } from './views/critlab.js';
 import { renderEnLab } from './views/enlab.js';
 import { renderLearnLab } from './views/learnlab.js';
+import { renderRating } from './views/rating.js';
 import { WORLDS, GROWNUP } from './data/worlds.js';
 import { artFor, galleryHtml } from './art/index.js';
 import { GAMES } from './games/steps.js';
@@ -57,7 +58,7 @@ let cleanup = null;
 // Короткое приглашение на другую тропу (карточка на главной)
 const PITCH = { learn: 'Память, повторение, внимание и приёмы чемпионов по запоминанию.', en: 'Слова из программ, ошибок, кода и git — с озвучкой.', crit: 'Факт или мнение, проверка новостей, уловки и ошибки в спорах.', aid: 'Порезы, ожоги, обморок и как вызвать скорую.', dino: 'Хищники, великаны, морские ящеры и свои раскопки.', money: 'Бюджет, накопления, проценты и защита от мошенников.', body: 'Сердце, мозг, кости и путь бутерброда — с удивительными фактами.', linux: 'Терминал: папки, файлы, права, процессы и серверы.', js: 'Кнопки, счётчики и своя игра прямо в браузере.', safe: 'Пароли, фишинг, личные данные и защита от вирусов.', sky: 'Планеты, звёзды, чёрные дыры и необычные факты.', web: 'Своя страница: заголовки, картинки, цвета и раскладка.', py: 'Первый настоящий язык: print, if, циклы и игры.', ai: 'Как учатся машины, нейросети, чат-боты и хорошие промпты.', rb: 'Датчики, моторы и программы для Arduino без железа.', pg: 'Основы PostgreSQL с самого начала.', ora: 'Знаете Oracle? Postgres через отличия, без азов.', git: 'Коммиты, ветки, GitHub и pull request.', pve: 'Свои ВМ и контейнеры, бэкапы и кластер.' };
 
-const NAV = [['path', 'Учиться', 'map'], ['courses', 'Миры', 'grid'], ['review', 'Повторение', 'repeat'], ['sandbox', 'Песочница', 'term'], ['projects', 'Проекты', 'star'], ['cheats', 'Шпаргалка', 'book'], ['profile', 'Профиль', 'user']];
+const NAV = [['path', 'Учиться', 'map'], ['courses', 'Миры', 'grid'], ['review', 'Повторение', 'repeat'], ['sandbox', 'Песочница', 'term'], ['projects', 'Проекты', 'star'], ['rating', 'Рейтинг', 'trophy'], ['cheats', 'Шпаргалка', 'book'], ['profile', 'Профиль', 'user']];
 
 function shell() {
   app.innerHTML = `<header class="top">
@@ -83,10 +84,36 @@ function topStats() {
   b.hidden = !due; b.textContent = due;
 }
 
+// ---------- пробный режим ----------
+// Без входа можно попробовать немного: TRIAL_FREE разных уроков, уровней, головоломок или игр.
+// Повторять уже начатые можно сколько угодно. Ограничение действует только там, где есть регистрация
+// (на сайте с сервером); в демо-версии без сервера войти нельзя, поэтому там всё открыто.
+const TRIAL_FREE = 3;
+const GATED = h => h.startsWith('lesson-') || h.startsWith('kids-') || h.startsWith('think-') || h.startsWith('game-') || h === 'blitz' || h === 'review-go' || h === 'history-quiz';
+function trialBlocks(h) {
+  if (!GATED(h) || account.token || !account.config?.accounts) return false;
+  const used = S().trial || (S().trial = []);
+  if (used.includes(h)) return false;
+  if (used.length < TRIAL_FREE) { used.push(h); store.save(); return false; }
+  return true;
+}
+function renderTrialEnd(view, h) {
+  const used = (S().trial || []).length;
+  view.innerHTML = `<section class="band trial-end">
+    <div class="row gap">${bit('wow', 96)}<div><h1>Понравилось? Давай дальше вместе!</h1>
+      <p class="lead">Пробных занятий: ${used} из ${TRIAL_FREE}. Чтобы продолжить, зарегистрируйся — это бесплатно. Всё, что уже пройдено, монеты и скины сохранятся в аккаунте и будут на любом устройстве.</p></div></div>
+    <div class="card" id="trial-acc"></div>
+    <p class="small muted">Без регистрации по-прежнему открыты песочницы, шпаргалка и история технологий.</p>
+  </section>`;
+  renderAccount($('#trial-acc', view), 'register');
+}
+
 // ---------- маршрутизация ----------
 function route() {
   cleanup?.(); cleanup = null;
   const h = decodeURIComponent(location.hash.slice(1)) || 'path';
+  if (GATED(h) && !account.config) { account.loadConfig().then(route); return; }
+  if (trialBlocks(h)) { document.body.classList.remove('in-lesson'); topStats(); return renderTrialEnd($('#view'), h); }
   setTopic(h.startsWith('think') ? 'think' : h.startsWith('game') ? 'games' : S().home === 'kids' || h.startsWith('kids') ? 'kids' : C().id); // Бит держит предмет своей тропы, реплики под тропу
   const view = $('#view');
   document.body.classList.toggle('in-lesson', h.startsWith('lesson-') || h === 'review-go' || h === 'history-quiz' || h === 'blitz' || h.startsWith('kids-') || h.startsWith('think-') || h.startsWith('game-'));
@@ -95,6 +122,7 @@ function route() {
   window.scrollTo(0, 0);
   if (h.startsWith('lesson-')) return startLesson(view, h.slice(7));
   if (h === 'review-go') return startReview(view);
+  if (h === 'rating') return renderRating(view);
   if (h === 'history-quiz') return startHistoryQuiz(view);
   if (h === 'blitz') return startBlitz(view);
   if (h === 'daily') return startDaily(view);
@@ -143,7 +171,7 @@ function renderPath(view) {
       <div class="course-hero hero-${C().id}">
         <div>${audienceTags(C().id)}<h1>${esc(C().hero || C().title)}</h1><p class="lead">${esc(C().about)}${C().sql === false ? '' : ' Все задания выполняются на настоящем Postgres прямо в браузере.'}</p>
         ${cur ? `<a class="btn big" href="#lesson-${cur.id}" ${cur.kind === 'chest' ? `data-node="${cur.id}"` : ''}>${icon('play')} ${s.stats.lessons ? 'Продолжить' : 'Начать первый урок'}</a>` : '<p><b>Курс пройден целиком!</b></p>'}
-        <div class="hero-links"><a class="btn ghost-light small hero-hist" href="#blitz">${icon('bolt')} Молния${s.blitz?.[C().id] ? ` · рекорд ${s.blitz[C().id]}` : ''}</a>
+        <div class="hero-links"><a class="btn ghost-light small hero-hist" href="#rating">🏆 Рейтинг</a><a class="btn ghost-light small hero-hist" href="#blitz">${icon('bolt')} Молния${s.blitz?.[C().id] ? ` · рекорд ${s.blitz[C().id]}` : ''}</a>
         ${C().id === 'sky' ? `<a class="btn ghost-light small hero-hist" href="#sandbox">${icon('star')} Планетарий</a>` : ''}
         ${C().id === 'money' ? `<a class="btn ghost-light small hero-hist" href="#sandbox">${icon('coin')} Накопи на мечту</a>` : ''}
         ${C().id === 'learn' ? `<a class="btn ghost-light small hero-hist" href="#sandbox">${icon('bulb')} Дворец памяти</a>` : ''}
@@ -161,6 +189,7 @@ function renderPath(view) {
     </div>
     <aside class="home-side">
       ${dailyCardHtml()}
+      ${ratingCardHtml()}
       <div class="card bit-card">
         <div class="row gap">${bit(ch.mood, 72)}<div><b>${esc(ch.title)}</b><div class="small muted">${esc(ch.hint)}</div></div></div>
         <div class="battery-big">${batteryHtml(ch)}<span>${ch.xp} / ${ch.goal} XP</span></div>
@@ -320,6 +349,10 @@ function finaleCard(kind, allDone) {
 
 // ---------- задание дня ----------
 const dailyCourse = () => S().home === 'kids' ? courseById('ai') : C();
+function ratingCardHtml() {
+  return `<a class="card rating-card" href="#rating"><div class="row gap"><span class="rating-cup">🏆</span><div><b>Рейтинг учеников</b>
+    <div class="small">У тебя <b>${S().xp || 0} XP</b>. Посмотри, кто занимается больше всех на этой неделе.</div></div></div></a>`;
+}
 function dailyCardHtml() {
   const s = S(), today = doneToday(s), streak = liveDaily(s);
   const next = DAILY_REWARDS.find(r => !(s.skin?.owned || []).includes(r.id));
@@ -350,7 +383,7 @@ function kidsMapPlus(view) {
   if (S().home !== 'kids') { S().home = 'kids'; store.save(); topStats(); }
   renderKidsMap(view);
   const allDone = Object.keys(S().kids || {}).length >= 12;
-  $('.kids-hero', view)?.insertAdjacentHTML('afterend', `<div class="daily-row">${dailyCardHtml()}</div>`);
+  $('.kids-hero', view)?.insertAdjacentHTML('afterend', `<div class="daily-row">${dailyCardHtml()}${ratingCardHtml()}</div>`);
   $('.k-nextpath', view)?.insertAdjacentHTML('beforebegin', finaleCard('maze', allDone) + gamesCard());
 }
 
@@ -441,7 +474,7 @@ function renderCourses(view) {
 }
 
 // ---------- аккаунт ----------
-async function renderAccount(box) {
+async function renderAccount(box, startMode = 'login') {
   const cfg = await account.loadConfig();
   if (!box.isConnected) return;
   const u = account.user;
@@ -455,7 +488,7 @@ async function renderAccount(box) {
     $('#acc-out', box).onclick = async () => { await account.logout(); toast('Вы вышли. Прогресс остался и в браузере, и в аккаунте.'); renderAccount(box); };
     return;
   }
-  let mode = 'login';
+  let mode = startMode;
   const draw = (err = '') => {
     box.innerHTML = `<b>${icon('user')} Аккаунт</b>
       <div class="small muted">${cfg.lingva ? 'Есть аккаунт в Лингве? Входи с тем же e-mail и паролем. ' : ''}С аккаунтом прогресс, монеты и скины сохранятся на сервере и будут на любом устройстве. Прогресс из этого браузера перенесётся в аккаунт.</div>
@@ -494,6 +527,7 @@ function renderProfile(view) {
       ${[['Уроков', st.lessons], ['Без ошибок', st.perfect], ['Глюков повержено', st.bosses], ['Рекорд «Молнии»', Math.max(0, ...Object.values(s.blitz || {}))], ...(st.queries ? [['SQL-заданий решено', st.queries]] : []), ['Точность', acc + '%'], ['Лучшее комбо', st.bestCombo], ['Рекорд стрика', s.bestStreak], ['Карточек в памяти', Object.keys(s.cards).length]]
         .map(([t, v]) => `<div class="stat"><b>${v}</b><span>${t}</span></div>`).join('')}
     </div>
+    ${ratingCardHtml()}
     <a class="card shop-link" href="#shop">${bit('happy', 56)}<div><b>${icon('coin')} ${s.coins || 0} монет · Магазин Бита</b><div class="small muted">Скины и аксессуары за монеты, заработанные учёбой.</div></div></a>
     <h2>Достижения</h2>
     <div class="badges">${G.BADGES.map(b => `<div class="badge ${s.badges[b.id] ? 'got' : ''}">${icon('trophy')}<b>${esc(b.title)}</b><span>${esc(b.about)}</span></div>`).join('')}</div>
