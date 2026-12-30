@@ -24,6 +24,7 @@ import { renderWebSandbox } from './views/websandbox.js';
 import { renderPlanetarium } from './views/planetarium.js';
 import { renderSafety } from './views/safety.js';
 import { renderJsSandbox, JS_TEMPLATE } from './views/jssandbox.js';
+import { renderLinuxSandbox } from './views/linuxterm.js';
 import { artFor, galleryHtml } from './art/index.js';
 import { GAMES } from './games/steps.js';
 import { THINK_PUZZLES } from './think/puzzles.js';
@@ -46,7 +47,7 @@ const UNIT_COLORS = ['#0f8f7a', '#4f86f7', '#e0742b', '#8b5cf6', '#d6457a', '#2f
 let cleanup = null;
 
 // Короткое приглашение на другую тропу (карточка на главной)
-const PITCH = { js: 'Кнопки, счётчики и своя игра прямо в браузере.', safe: 'Пароли, фишинг, личные данные и защита от вирусов.', sky: 'Планеты, звёзды, чёрные дыры и необычные факты.', web: 'Своя страница: заголовки, картинки, цвета и раскладка.', py: 'Первый настоящий язык: print, if, циклы и игры.', ai: 'Как учатся машины, нейросети, чат-боты и хорошие промпты.', rb: 'Датчики, моторы и программы для Arduino без железа.', pg: 'Основы PostgreSQL с самого начала.', ora: 'Знаете Oracle? Postgres через отличия, без азов.', git: 'Коммиты, ветки, GitHub и pull request.', pve: 'Свои ВМ и контейнеры, бэкапы и кластер.' };
+const PITCH = { linux: 'Терминал: папки, файлы, права, процессы и серверы.', js: 'Кнопки, счётчики и своя игра прямо в браузере.', safe: 'Пароли, фишинг, личные данные и защита от вирусов.', sky: 'Планеты, звёзды, чёрные дыры и необычные факты.', web: 'Своя страница: заголовки, картинки, цвета и раскладка.', py: 'Первый настоящий язык: print, if, циклы и игры.', ai: 'Как учатся машины, нейросети, чат-боты и хорошие промпты.', rb: 'Датчики, моторы и программы для Arduino без железа.', pg: 'Основы PostgreSQL с самого начала.', ora: 'Знаете Oracle? Postgres через отличия, без азов.', git: 'Коммиты, ветки, GitHub и pull request.', pve: 'Свои ВМ и контейнеры, бэкапы и кластер.' };
 
 const NAV = [['path', 'Учиться', 'map'], ['courses', 'Тропы', 'grid'], ['review', 'Повторение', 'repeat'], ['sandbox', 'Песочница', 'term'], ['projects', 'Проекты', 'star'], ['cheats', 'Шпаргалка', 'book'], ['profile', 'Профиль', 'user']];
 
@@ -274,10 +275,10 @@ function startHistoryQuiz(view) {
 }
 
 // ---------- песочница под текущую тропу ----------
-const SANDBOX_ABOUT = { js: 'HTML и JavaScript: страница оживает, консоль под ней.', safe: 'Игра «Найди обман в письме» и проверка пароля.', sky: 'Планетарий: твой вес на Марсе и возраст на Юпитере.', web: 'Пиши HTML и CSS — страница видна сразу.', pg: 'Свободные запросы к базе кофейни.', ora: 'Свободные запросы к базе кофейни.', py: 'Настоящий Python прямо в браузере.', git: 'Симулятор git с графом коммитов.', pve: 'Симулятор консоли Proxmox.', ai: 'Научи машину на своих примерах.', rb: 'Робот-пылесос с датчиком расстояния.' };
+const SANDBOX_ABOUT = { linux: 'Учебный терминал с файлами и миссиями.', js: 'HTML и JavaScript: страница оживает, консоль под ней.', safe: 'Игра «Найди обман в письме» и проверка пароля.', sky: 'Планетарий: твой вес на Марсе и возраст на Юпитере.', web: 'Пиши HTML и CSS — страница видна сразу.', pg: 'Свободные запросы к базе кофейни.', ora: 'Свободные запросы к базе кофейни.', py: 'Настоящий Python прямо в браузере.', git: 'Симулятор git с графом коммитов.', pve: 'Симулятор консоли Proxmox.', ai: 'Научи машину на своих примерах.', rb: 'Робот-пылесос с датчиком расстояния.' };
 function renderSandboxHere(view) {
   if (S().home === 'kids') return openMaze(view, null);
-  cleanup = ({ py: renderPySandbox, git: renderGitSandbox, pve: renderPveSandbox, ai: renderAiSandbox, rb: renderRoboSandbox, web: renderWebSandbox, sky: renderPlanetarium, safe: renderSafety, js: renderJsSandbox }[C().id] || renderSandbox)(view) || null;
+  cleanup = ({ py: renderPySandbox, git: renderGitSandbox, pve: renderPveSandbox, ai: renderAiSandbox, rb: renderRoboSandbox, web: renderWebSandbox, sky: renderPlanetarium, safe: renderSafety, js: renderJsSandbox, linux: renderLinuxSandbox }[C().id] || renderSandbox)(view) || null;
 }
 
 // ---------- свои проекты ----------
@@ -380,7 +381,7 @@ function switchCourse(id) {
 }
 
 // Тропы по порядку: от самого простого к сложному
-const ORDER = ['sky', 'safe', 'ai', 'rb', 'web', 'js', 'py', 'git', 'pg', 'pve', 'ora'];
+const ORDER = ['sky', 'safe', 'ai', 'rb', 'web', 'js', 'py', 'git', 'linux', 'pg', 'pve', 'ora'];
 
 function renderCourses(view) {
   const s = S();

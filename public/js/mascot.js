@@ -114,7 +114,7 @@ const HELD = {
   shield: `<path d="M15 4l15 6v14c0 11-7 17-15 21C7 41 0 35 0 24V10z" fill="#4dabf7" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/><path d="M8 24l5 5 10-10" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>`,
   battery: `<rect x="1" y="10" width="28" height="34" rx="5" fill="#fff" stroke="${INK}" stroke-width="3.5"/><rect x="9" y="5" width="12" height="6" rx="2" fill="${INK}"/><rect x="6" y="30" width="18" height="10" rx="2" fill="#69db7c"/><path d="M17 15l-5 8h6l-4 7" stroke="#e0a800" stroke-width="2.5" fill="none" stroke-linejoin="round"/>`
 };
-const HELD_OF = { pg: 'db', ora: 'db', py: 'term', git: 'branch', pve: 'server', ai: 'bulb', rb: 'gear', kids: 'battery', think: 'bulb', games: 'term', web: 'web', sky: 'scope', safe: 'shield', js: 'js' };
+const HELD_OF = { pg: 'db', ora: 'db', py: 'term', git: 'branch', pve: 'server', ai: 'bulb', rb: 'gear', kids: 'battery', think: 'bulb', games: 'term', web: 'web', sky: 'scope', safe: 'shield', js: 'js', linux: 'term' };
 const held = () => HELD[HELD_OF[TOPIC] || 'db'];
 
 // ---------- реплики Бита ----------
@@ -134,6 +134,7 @@ const TOPIC_LINES = {
   pg: { right: ['Запрос как по учебнику.', 'Postgres доволен.'], wrong: ['Ничего, даже у Postgres бывают ERROR.'], done: ['Postgres пожал бы тебе руку, если бы она у него была.'], perfect: ['Это уровень продакшена.'] },
   ora: { right: ['Запрос как по учебнику.', 'Postgres доволен.'], wrong: ['Ничего, даже у Postgres бывают ERROR.'] },
   sky: { right: ['Звёздный ответ!', 'Прямо в цель, как ракета.', 'Хьюстон, у нас всё отлично!'], wrong: ['Даже астрономы ошибаются. Перепроверим!'], done: ['Ещё немного — и в космонавты.'], perfect: ['Ответы яркие, как Сириус!'] },
+  linux: { right: ['Команда выполнена!', 'Терминал доволен.', 'Без ошибок, как у настоящего админа.'], wrong: ['command not found? Бывает. Ещё раз!'], done: ['Ещё немного — и сервер тебе подчинится.'], perfect: ['Ни одного Permission denied!'] },
   js: { right: ['Браузер выполнил без ошибок!', 'console.log одобряет.', 'Код ожил!'], wrong: ['Даже у профи бывает undefined. Разберёмся!'], done: ['Ещё немного — и своя игра в браузере.'], perfect: ['Ни одной ошибки в консоли!'] },
   safe: { right: ['Мошенник ушёл ни с чем!', 'Защита на высоте.', 'Глаз-алмаз: обман не пройдёт.'], wrong: ['Хорошо, что это тренировка. Разберёмся!'], done: ['Теперь тебя так просто не обмануть.'], perfect: ['Ни одной лазейки!'] },
   web: { right: ['Страница стала лучше!', 'Тег закрыт как надо.', 'Браузер понял тебя с первого раза.'], wrong: ['Даже у опытных верстальщиков что-то съезжает. Поправим!'], done: ['Скоро у тебя будет своя страница.'], perfect: ['Чистая вёрстка!'] },

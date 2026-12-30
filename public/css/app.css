@@ -852,3 +852,12 @@ body.in-lesson .top,body.in-lesson .nav{display:none}
 .js-tip{display:flex;gap:6px;align-items:center;margin:4px 0 6px;padding:6px 8px;border-radius:8px;background:#2f3d3b;color:#fff;font-family:Nunito,sans-serif}
 .js-clear{margin-left:auto;font-size:.75rem;padding:2px 10px}
 code,pre,kbd,.code-in,.mono,textarea{font-variant-ligatures:none;font-feature-settings:'liga' 0,'calt' 0}
+/* ---------- Linux ---------- */
+.course-hero.hero-linux{background:radial-gradient(circle at 85% 15%,#69db7c40 0,transparent 45%),linear-gradient(150deg,#1e2a29,#0b1211)}
+.course-hero.hero-linux .btn:not(.ghost-light){color:#0b1211}
+.lx-bar{height:10px;border-radius:5px;background:#e9ecef;margin:8px 0;overflow:hidden}.lx-bar i{display:block;height:100%;background:#2b8a3e;transition:width .4s}
+.lx-missions{padding-left:22px;margin:6px 0;line-height:1.5}
+.lx-missions li{margin:4px 0;color:var(--muted)}
+.lx-missions li.done{color:#2b8a3e}
+.lx-missions li.now{color:var(--ink,#16302c);font-weight:800}
+.lx-missions li.now .small{font-weight:600}
