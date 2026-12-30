@@ -45,14 +45,13 @@ export function leaderboard(users, { by = 'week', meId = null, now = Date.now(),
   const week = new Set(Array.from({ length: 7 }, (_, i) => dayKey(now - i * 86400000)));
   const rows = [];
   for (const u of Object.values(users)) {
-    const s = u.state;
-    if (!s || typeof s !== 'object' || s.hideRank) continue;
+    const s = u.state && typeof u.state === 'object' ? u.state : {};
+    if (s.hideRank) continue;
     const xp = Math.max(0, Math.floor(+s.xp || 0));
     const wk = Object.entries(s.xpLog || {}).reduce((a, [k, v]) => a + (week.has(k) ? Math.max(0, +v || 0) : 0), 0);
-    if (!xp) continue;
     const nick = validNick(s.rankNick) ? s.rankNick : autoNick(u.id);
     const skin = { color: String(s.skin?.color || 'classic').slice(0, 20), acc: String(s.skin?.acc || 'none').slice(0, 20) };
-    rows.push({ nick: nickText(nick), skin, xp, week: Math.floor(wk), streak: Math.max(0, Math.floor(+s.streak || 0)), me: u.id === meId });
+    rows.push({ nick: nickText(nick), skin, xp, week: Math.floor(wk), streak: Math.max(0, Math.floor(+s.streak || 0)), lingva: u.via === 'lingva', me: u.id === meId });
   }
   const key = by === 'all' ? 'xp' : 'week';
   rows.sort((a, b) => b[key] - a[key] || b.xp - a.xp);

@@ -15,10 +15,10 @@ const users = {
 
 test('рейтинг: неделя и всё время, скрытые и новички не попадают', () => {
   const w = leaderboard(users, { by: 'week', now: NOW, meId: 'local:b' });
-  assert.deepEqual(w.top.map(r => r.week), [90, 10]);
-  assert.equal(w.total, 2); assert.equal(w.me.rank, 1);
+  assert.deepEqual(w.top.map(r => r.week), [90, 10, 0]);
+  assert.equal(w.total, 3); assert.equal(w.me.rank, 1);
   const all = leaderboard(users, { by: 'all', now: NOW });
-  assert.deepEqual(all.top.map(r => r.xp), [500, 100]);
+  assert.deepEqual(all.top.map(r => r.xp), [500, 100, 0]);
   assert.equal(all.top[0].nick, nickText([0, 0]));
   assert.equal(all.top[0].skin.color, 'lava');
 });
@@ -41,4 +41,11 @@ test('адрес /api/leaderboard отвечает и без входа', async 
   const r = await fetch(`http://127.0.0.1:${srv.address().port}/api/leaderboard?by=all`);
   assert.equal(r.status, 200); assert.deepEqual((await r.json()).top, []);
   srv.close();
+});
+
+test('ученик Лингвы попадает в рейтинг сразу после входа, даже без очков', () => {
+  const u = { 'lingva:7': { id: 'lingva:7', via: 'lingva', createdAt: 1, state: null }, 'lingva:8': { id: 'lingva:8', via: 'lingva', state: { hideRank: true } } };
+  const r = leaderboard(u, { meId: 'lingva:7' });
+  assert.equal(r.total, 1); assert.equal(r.me.rank, 1); assert.equal(r.top[0].lingva, true); assert.equal(r.top[0].xp, 0);
+  assert.ok(!JSON.stringify(r).includes('lingva:7'));
 });

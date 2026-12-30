@@ -18,7 +18,7 @@ export function renderRating(view) {
     return `<li class="rt-row ${r.me ? 'me' : ''} ${r.rank <= 3 ? 'top' : ''}">
       <span class="rt-rank">${MEDAL[r.rank - 1] || r.rank}</span>
       <span class="rt-ava">${bit(r.rank === 1 ? 'happy' : 'calm', 40, '', r.skin)}</span>
-      <span class="rt-nick">${esc(r.nick)}${r.me ? ' <small>это ты</small>' : ''}</span>
+      <span class="rt-nick">${esc(r.nick)}${r.lingva ? ' <small class="rt-lv" title="Учится и в Лингве">Лингва</small>' : ''}${r.me ? ' <small>это ты</small>' : ''}</span>
       <span class="rt-xp"><b>${by === 'week' ? r.week : r.xp}</b> XP${r.streak >= 3 ? ` <small>${icon('flame')}${r.streak}</small>` : ''}</span></li>`;
   }
 

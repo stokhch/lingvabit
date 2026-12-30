@@ -1110,3 +1110,4 @@ code,pre,kbd,.code-in,.mono,textarea{font-variant-ligatures:none;font-feature-se
 .rating-card{display:block;text-decoration:none;color:inherit;margin:10px 0;border:2px solid color-mix(in srgb,var(--gold) 55%,var(--line))}
 .rating-card:hover{transform:translateY(-1px)}
 .rating-cup{font-size:30px;line-height:1}
+.rt-nick small.rt-lv{color:var(--gold-ink);border:1.5px solid currentColor;border-radius:8px;padding:0 5px;font-size:11px}
