@@ -10,6 +10,12 @@ import { sfx, muteBtn } from '../sfx.js';
 
 export const BLITZ_SECONDS = 60;
 
+// Заголовок вопроса: его используют «Молния» и обби
+export function questionHead(ex, it) {
+  const kind = itemKind(it);
+  return `${ex.type === 'choose' ? `<h2>${esc(it.q)}</h2>` : kind === 'code' ? `<pre class="code-big">${esc(it.a)}</pre><div class="small muted">Что делает эта команда?</div>` : `<h2>${kind === 'phrase' ? `Зачем писать ИИ такую фразу: «${esc(it.a)}»` : `Что такое «${esc(it.a)}»?`}</h2>`}`;
+}
+
 // Команды разделов, которые ученик уже открыл (минимум — первый раздел)
 export function blitzPool(course, done = {}) {
   const open = new Set(pathState(course, done).filter(n => n.state !== 'locked').map(n => n.unit));
@@ -86,7 +92,7 @@ export function renderBlitz(root, { course, onExit, onAgain }) {
     const tier = G.comboTier(res.combo);
     body.innerHTML = `<div class="bz-q">
       <div class="bz-combo ${tier ? 't' + tier.mult : ''}">${tier ? `${icon('flame')} ${res.combo} подряд${tier.mult > 1 ? ` · ×${tier.mult}` : ''}` : '&nbsp;'}</div>
-      ${ex.type === 'choose' ? `<h2>${esc(it.q)}</h2>` : kind === 'code' ? `<pre class="code-big">${esc(it.a)}</pre><div class="small muted">Что делает эта команда?</div>` : `<h2>${kind === 'phrase' ? `Зачем писать ИИ такую фразу: «${esc(it.a)}»` : `Что такое «${esc(it.a)}»?`}</h2>`}
+      ${questionHead(ex, it)}
       <div class="opts">${ex.options.map((o, i) => `<button class="opt ${ex.type === 'choose' && kind === 'code' ? 'mono' : ''}" data-v="${esc(o)}"><kbd>${i + 1}</kbd><span>${esc(o)}</span></button>`).join('')}</div></div>`;
     lock = false;
     $$('.opt', body).forEach(b => b.onclick = () => {

@@ -33,6 +33,8 @@ import { renderCritLab } from './views/critlab.js';
 import { renderEnLab } from './views/enlab.js';
 import { renderLearnLab } from './views/learnlab.js';
 import { renderRating } from './views/rating.js';
+import { renderObby } from './views/obby.js';
+import { renderRoom } from './views/room.js';
 import { WORLDS, GROWNUP } from './data/worlds.js';
 import { artFor, galleryHtml } from './art/index.js';
 import { GAMES } from './games/steps.js';
@@ -89,7 +91,7 @@ function topStats() {
 // Повторять уже начатые можно сколько угодно. Ограничение действует только там, где есть регистрация
 // (на сайте с сервером); в демо-версии без сервера войти нельзя, поэтому там всё открыто.
 const TRIAL_FREE = 3;
-const GATED = h => h.startsWith('lesson-') || h.startsWith('kids-') || h.startsWith('think-') || h.startsWith('game-') || h === 'blitz' || h === 'review-go' || h === 'history-quiz';
+const GATED = h => h.startsWith('lesson-') || h.startsWith('kids-') || h.startsWith('think-') || h.startsWith('game-') || h === 'blitz' || h === 'obby' || h === 'review-go' || h === 'history-quiz';
 function trialBlocks(h) {
   if (!GATED(h) || account.token || !account.config?.accounts) return false;
   const used = S().trial || (S().trial = []);
@@ -116,13 +118,15 @@ function route() {
   if (trialBlocks(h)) { document.body.classList.remove('in-lesson'); topStats(); return renderTrialEnd($('#view'), h); }
   setTopic(h.startsWith('think') ? 'think' : h.startsWith('game') ? 'games' : S().home === 'kids' || h.startsWith('kids') ? 'kids' : C().id); // Бит держит предмет своей тропы, реплики под тропу
   const view = $('#view');
-  document.body.classList.toggle('in-lesson', h.startsWith('lesson-') || h === 'review-go' || h === 'history-quiz' || h === 'blitz' || h.startsWith('kids-') || h.startsWith('think-') || h.startsWith('game-'));
+  document.body.classList.toggle('in-lesson', h.startsWith('lesson-') || h === 'review-go' || h === 'history-quiz' || h === 'blitz' || h === 'obby' || h.startsWith('kids-') || h.startsWith('think-') || h.startsWith('game-'));
   $$('[data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === h || (h === 'path' && a.dataset.nav === 'path')));
   topStats();
   window.scrollTo(0, 0);
   if (h.startsWith('lesson-')) return startLesson(view, h.slice(7));
   if (h === 'review-go') return startReview(view);
   if (h === 'rating') return renderRating(view);
+  if (h === 'room') return renderRoom(view);
+  if (h === 'obby') { cleanup = renderObby(view, { course: C(), onExit: () => { location.hash = 'path'; }, onAgain: () => route() }); return; }
   if (h === 'history-quiz') return startHistoryQuiz(view);
   if (h === 'blitz') return startBlitz(view);
   if (h === 'daily') return startDaily(view);
@@ -171,7 +175,7 @@ function renderPath(view) {
       <div class="course-hero hero-${C().id}">
         <div>${audienceTags(C().id)}<h1>${esc(C().hero || C().title)}</h1><p class="lead">${esc(C().about)}${C().sql === false ? '' : ' Все задания выполняются на настоящем Postgres прямо в браузере.'}</p>
         ${cur ? `<a class="btn big" href="#lesson-${cur.id}" ${cur.kind === 'chest' ? `data-node="${cur.id}"` : ''}>${icon('play')} ${s.stats.lessons ? 'Продолжить' : 'Начать первый урок'}</a>` : '<p><b>Курс пройден целиком!</b></p>'}
-        <div class="hero-links"><a class="btn ghost-light small hero-hist" href="#rating">🏆 Рейтинг</a><a class="btn ghost-light small hero-hist" href="#blitz">${icon('bolt')} Молния${s.blitz?.[C().id] ? ` · рекорд ${s.blitz[C().id]}` : ''}</a>
+        <div class="hero-links"><a class="btn ghost-light small hero-hist" href="#obby">🧗 Обби</a><a class="btn ghost-light small hero-hist" href="#room">🏠 Комната</a><a class="btn ghost-light small hero-hist" href="#rating">🏆 Рейтинг</a><a class="btn ghost-light small hero-hist" href="#blitz">${icon('bolt')} Молния${s.blitz?.[C().id] ? ` · рекорд ${s.blitz[C().id]}` : ''}</a>
         ${C().id === 'sky' ? `<a class="btn ghost-light small hero-hist" href="#sandbox">${icon('star')} Планетарий</a>` : ''}
         ${C().id === 'money' ? `<a class="btn ghost-light small hero-hist" href="#sandbox">${icon('coin')} Накопи на мечту</a>` : ''}
         ${C().id === 'learn' ? `<a class="btn ghost-light small hero-hist" href="#sandbox">${icon('bulb')} Дворец памяти</a>` : ''}
@@ -189,6 +193,7 @@ function renderPath(view) {
     </div>
     <aside class="home-side">
       ${dailyCardHtml()}
+      ${roomCardHtml()}
       ${ratingCardHtml()}
       <div class="card bit-card">
         <div class="row gap">${bit(ch.mood, 72)}<div><b>${esc(ch.title)}</b><div class="small muted">${esc(ch.hint)}</div></div></div>
@@ -349,6 +354,10 @@ function finaleCard(kind, allDone) {
 
 // ---------- задание дня ----------
 const dailyCourse = () => S().home === 'kids' ? courseById('ai') : C();
+function roomCardHtml() {
+  return `<a class="card rating-card room-card" href="#room"><div class="row gap"><span class="rating-cup">🏠</span><div><b>Комната Бита</b>
+    <div class="small">Мебель за монеты и полка с кубками за тропы. У тебя <b>${S().coins || 0}</b> монет.</div></div></div></a>`;
+}
 function ratingCardHtml() {
   return `<a class="card rating-card" href="#rating"><div class="row gap"><span class="rating-cup">🏆</span><div><b>Рейтинг учеников</b>
     <div class="small">У тебя <b>${S().xp || 0} XP</b>. Посмотри, кто занимается больше всех на этой неделе.</div></div></div></a>`;
@@ -383,7 +392,7 @@ function kidsMapPlus(view) {
   if (S().home !== 'kids') { S().home = 'kids'; store.save(); topStats(); }
   renderKidsMap(view);
   const allDone = Object.keys(S().kids || {}).length >= 12;
-  $('.kids-hero', view)?.insertAdjacentHTML('afterend', `<div class="daily-row">${dailyCardHtml()}${ratingCardHtml()}</div>`);
+  $('.kids-hero', view)?.insertAdjacentHTML('afterend', `<div class="daily-row">${dailyCardHtml()}${roomCardHtml()}${ratingCardHtml()}</div>`);
   $('.k-nextpath', view)?.insertAdjacentHTML('beforebegin', finaleCard('maze', allDone) + gamesCard());
 }
 
@@ -527,6 +536,7 @@ function renderProfile(view) {
       ${[['Уроков', st.lessons], ['Без ошибок', st.perfect], ['Глюков повержено', st.bosses], ['Рекорд «Молнии»', Math.max(0, ...Object.values(s.blitz || {}))], ...(st.queries ? [['SQL-заданий решено', st.queries]] : []), ['Точность', acc + '%'], ['Лучшее комбо', st.bestCombo], ['Рекорд стрика', s.bestStreak], ['Карточек в памяти', Object.keys(s.cards).length]]
         .map(([t, v]) => `<div class="stat"><b>${v}</b><span>${t}</span></div>`).join('')}
     </div>
+    ${roomCardHtml()}
     ${ratingCardHtml()}
     <a class="card shop-link" href="#shop">${bit('happy', 56)}<div><b>${icon('coin')} ${s.coins || 0} монет · Магазин Бита</b><div class="small muted">Скины и аксессуары за монеты, заработанные учёбой.</div></div></a>
     <h2>Достижения</h2>

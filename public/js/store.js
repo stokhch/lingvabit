@@ -52,7 +52,7 @@ export function mergeStates(a, b) {
   const [main, other] = (a.xp || 0) >= (b.xp || 0) ? [a, b] : [b, a];
   const out = structuredClone(main);
   const maxMap = k => { out[k] = { ...(other[k] || {}), ...(main[k] || {}) }; for (const [id, v] of Object.entries(other[k] || {})) if (typeof v === 'number') out[k][id] = Math.max(v, main[k]?.[id] ?? 0); };
-  for (const k of ['done', 'badges', 'kids', 'think', 'gameSteps', 'blitz', 'xpLog']) maxMap(k);
+  for (const k of ['done', 'badges', 'kids', 'think', 'gameSteps', 'blitz', 'xpLog', 'obby']) maxMap(k);
   out.gameDraft = { ...(other.gameDraft || {}), ...(main.gameDraft || {}) };
   out.cards = { ...(other.cards || {}), ...(main.cards || {}) };
   out.kidsCode = { ...(other.kidsCode || {}), ...(main.kidsCode || {}) };
@@ -68,5 +68,9 @@ export function mergeStates(a, b) {
   out.coins = Math.max(main.coins || 0, other.coins || 0);
   const owned = new Set([...(main.skin?.owned || []), ...(other.skin?.owned || [])]);
   out.skin = { ...(other.skin || {}), ...(main.skin || {}), owned: [...owned] };
+  if (main.room || other.room) {
+    const ra = main.room || {}, rb = other.room || {};
+    out.room = { ...rb, ...ra, owned: [...new Set([...(ra.owned || []), ...(rb.owned || [])])], walls: [...new Set([...(ra.walls || []), ...(rb.walls || [])])], slots: { ...(rb.slots || {}), ...(ra.slots || {}) } };
+  }
   return out;
 }
