@@ -13,7 +13,7 @@ import { renderKidsMap, renderKidsLevel } from './views/kids.js';
 import { pathState, findNode, buildLesson, buildBoss, buildReview, coursePool, lessonCount, seeded, taskExercise, shuffle, itemKind, cardNoun } from './lesson.js';
 import { renderPlayer, batteryHtml } from './views/player.js';
 import { renderSandbox } from './views/sandbox.js';
-import { renderGitSandbox, renderPveSandbox } from './views/sandboxes.js';
+import { renderGitSandbox, renderPveSandbox, renderDockerSandbox } from './views/sandboxes.js';
 import { renderPySandbox } from './views/pysandbox.js';
 import { renderAiSandbox, renderRoboSandbox } from './views/labs.js';
 import { renderProjects, renderShared } from './views/projects.js';
@@ -33,6 +33,7 @@ import { renderCritLab } from './views/critlab.js';
 import { renderEnLab } from './views/enlab.js';
 import { renderLearnLab } from './views/learnlab.js';
 import { renderRating } from './views/rating.js';
+import { renderAgentLab, renderSecLab } from './views/reviewlab.js';
 import { renderObby } from './views/obby.js';
 import { renderRoom } from './views/room.js';
 import { WORLDS, GROWNUP } from './data/worlds.js';
@@ -58,7 +59,7 @@ const UNIT_COLORS = ['#0f8f7a', '#4f86f7', '#e0742b', '#8b5cf6', '#d6457a', '#2f
 let cleanup = null;
 
 // Короткое приглашение на другую тропу (карточка на главной)
-const PITCH = { learn: 'Память, повторение, внимание и приёмы чемпионов по запоминанию.', en: 'Слова из программ, ошибок, кода и git — с озвучкой.', crit: 'Факт или мнение, проверка новостей, уловки и ошибки в спорах.', aid: 'Порезы, ожоги, обморок и как вызвать скорую.', dino: 'Хищники, великаны, морские ящеры и свои раскопки.', money: 'Бюджет, накопления, проценты и защита от мошенников.', body: 'Сердце, мозг, кости и путь бутерброда — с удивительными фактами.', linux: 'Терминал: папки, файлы, права, процессы и серверы.', js: 'Кнопки, счётчики и своя игра прямо в браузере.', safe: 'Пароли, фишинг, личные данные и защита от вирусов.', sky: 'Планеты, звёзды, чёрные дыры и необычные факты.', web: 'Своя страница: заголовки, картинки, цвета и раскладка.', py: 'Первый настоящий язык: print, if, циклы и игры.', ai: 'Как учатся машины, нейросети, чат-боты и хорошие промпты.', rb: 'Датчики, моторы и программы для Arduino без железа.', pg: 'Основы PostgreSQL с самого начала.', ora: 'Знаете Oracle? Postgres через отличия, без азов.', git: 'Коммиты, ветки, GitHub и pull request.', pve: 'Свои ВМ и контейнеры, бэкапы и кластер.' };
+const PITCH = { agents: 'Как ставить задачи ИИ-агентам, подключать инструменты и проверять их работу.', docker: 'Контейнеры, образы, Dockerfile, тома, сети и Compose — с симулятором.', sec: 'Пароли, SQL-инъекции, XSS, секреты, защита серверов и инциденты.', learn: 'Память, повторение, внимание и приёмы чемпионов по запоминанию.', en: 'Слова из программ, ошибок, кода и git — с озвучкой.', crit: 'Факт или мнение, проверка новостей, уловки и ошибки в спорах.', aid: 'Порезы, ожоги, обморок и как вызвать скорую.', dino: 'Хищники, великаны, морские ящеры и свои раскопки.', money: 'Бюджет, накопления, проценты и защита от мошенников.', body: 'Сердце, мозг, кости и путь бутерброда — с удивительными фактами.', linux: 'Терминал: папки, файлы, права, процессы и серверы.', js: 'Кнопки, счётчики и своя игра прямо в браузере.', safe: 'Пароли, фишинг, личные данные и защита от вирусов.', sky: 'Планеты, звёзды, чёрные дыры и необычные факты.', web: 'Своя страница: заголовки, картинки, цвета и раскладка.', py: 'Первый настоящий язык: print, if, циклы и игры.', ai: 'Как учатся машины, нейросети, чат-боты и хорошие промпты.', rb: 'Датчики, моторы и программы для Arduino без железа.', pg: 'Основы PostgreSQL с самого начала.', ora: 'Знаете Oracle? Postgres через отличия, без азов.', git: 'Коммиты, ветки, GitHub и pull request.', pve: 'Свои ВМ и контейнеры, бэкапы и кластер.' };
 
 const NAV = [['path', 'Учиться', 'map'], ['courses', 'Миры', 'grid'], ['review', 'Повторение', 'repeat'], ['sandbox', 'Песочница', 'term'], ['projects', 'Проекты', 'star'], ['rating', 'Рейтинг', 'trophy'], ['cheats', 'Шпаргалка', 'book'], ['profile', 'Профиль', 'user']];
 
@@ -325,10 +326,10 @@ function startHistoryQuiz(view) {
 }
 
 // ---------- песочница под текущую тропу ----------
-const SANDBOX_ABOUT = { learn: 'Дворец памяти и таймер «Помидор».', en: 'Переведи сообщение программы и послушай слова.', crit: 'Детектор фейков и кривой график.', aid: 'Тренажёр: что делать и звонок 112.', dino: 'Раскопки: расчисти песок и угадай скелет.', money: 'Игра «Накопи на мечту»: копилка или вклад?', body: 'Нажми на орган и узнай свой «организм за день».', linux: 'Учебный терминал с файлами и миссиями.', js: 'HTML и JavaScript: страница оживает, консоль под ней.', safe: 'Игра «Найди обман в письме» и проверка пароля.', sky: 'Планетарий: твой вес на Марсе и возраст на Юпитере.', web: 'Пиши HTML и CSS — страница видна сразу.', pg: 'Свободные запросы к базе кофейни.', ora: 'Свободные запросы к базе кофейни.', py: 'Настоящий Python прямо в браузере.', git: 'Симулятор git с графом коммитов.', pve: 'Симулятор консоли Proxmox.', ai: 'Научи машину на своих примерах.', rb: 'Робот-пылесос с датчиком расстояния.' };
+const SANDBOX_ABOUT = { agents: 'Проверь работу агента и поставь ему задачу.', docker: 'Симулятор Docker: контейнеры, порты, сборка, Compose.', sec: 'Найди уязвимость в коде и настройках.', learn: 'Дворец памяти и таймер «Помидор».', en: 'Переведи сообщение программы и послушай слова.', crit: 'Детектор фейков и кривой график.', aid: 'Тренажёр: что делать и звонок 112.', dino: 'Раскопки: расчисти песок и угадай скелет.', money: 'Игра «Накопи на мечту»: копилка или вклад?', body: 'Нажми на орган и узнай свой «организм за день».', linux: 'Учебный терминал с файлами и миссиями.', js: 'HTML и JavaScript: страница оживает, консоль под ней.', safe: 'Игра «Найди обман в письме» и проверка пароля.', sky: 'Планетарий: твой вес на Марсе и возраст на Юпитере.', web: 'Пиши HTML и CSS — страница видна сразу.', pg: 'Свободные запросы к базе кофейни.', ora: 'Свободные запросы к базе кофейни.', py: 'Настоящий Python прямо в браузере.', git: 'Симулятор git с графом коммитов.', pve: 'Симулятор консоли Proxmox.', ai: 'Научи машину на своих примерах.', rb: 'Робот-пылесос с датчиком расстояния.' };
 function renderSandboxHere(view) {
   if (S().home === 'kids') return openMaze(view, null);
-  cleanup = ({ py: renderPySandbox, git: renderGitSandbox, pve: renderPveSandbox, ai: renderAiSandbox, rb: renderRoboSandbox, web: renderWebSandbox, sky: renderPlanetarium, safe: renderSafety, js: renderJsSandbox, linux: renderLinuxSandbox, body: renderBodyLab, money: renderMoneyGame, dino: renderDinoDig, aid: renderAidTrainer, crit: renderCritLab, en: renderEnLab, learn: renderLearnLab }[C().id] || renderSandbox)(view) || null;
+  cleanup = ({ py: renderPySandbox, git: renderGitSandbox, pve: renderPveSandbox, docker: renderDockerSandbox, agents: renderAgentLab, sec: renderSecLab, ai: renderAiSandbox, rb: renderRoboSandbox, web: renderWebSandbox, sky: renderPlanetarium, safe: renderSafety, js: renderJsSandbox, linux: renderLinuxSandbox, body: renderBodyLab, money: renderMoneyGame, dino: renderDinoDig, aid: renderAidTrainer, crit: renderCritLab, en: renderEnLab, learn: renderLearnLab }[C().id] || renderSandbox)(view) || null;
 }
 
 // ---------- свои проекты ----------

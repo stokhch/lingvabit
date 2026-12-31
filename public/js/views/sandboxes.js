@@ -4,6 +4,7 @@ import { esc, icon, $, $$ } from '../ui.js';
 import { renderTerm } from './term.js';
 import * as git from '../sim/gitsim.js';
 import * as pve from '../sim/pvesim.js';
+import * as dk from '../sim/dockersim.js';
 
 // ---------- Git: граф коммитов ----------
 const LANE_COLORS = ['#0f8f7a', '#4f86f7', '#e0742b', '#8b5cf6', '#d6457a', '#2f9e44'];
@@ -35,6 +36,24 @@ export function renderGitSandbox(view) {
       ['Конфликт', 'git switch -c price\necho "Кофе 200" > menu.txt\ngit commit -am "Цена"\ngit switch main\necho "Кофе 250" > menu.txt\ngit commit -am "Другая цена"\ngit merge price'],
       ['Лог', 'git log --oneline'],
       ['Статус', 'git status']
+    ]
+  });
+}
+
+export function renderDockerSandbox(view) {
+  renderTerm(view, {
+    key: 'docker', title: 'Песочница Docker',
+    lead: 'Симулятор Docker: запускай контейнеры, пробрасывай порты, собирай образ, подключай тома и сети, поднимай проект через Compose. Настоящий Docker в браузере не работает, поэтому это модель, но вывод команд похож на настоящий.',
+    prompt: () => 'you@laptop:~/shop$ ',
+    sim: { make: dk.newHost, exec: dk.exec },
+    welcome: 'Это симулятор Docker. Начни с docker run hello-world или нажми пример ниже. help — список команд.',
+    examples: [
+      ['Первый контейнер', 'docker run hello-world\ndocker ps -a'],
+      ['Веб-сервер', 'docker run -d --name web -p 8080:80 nginx\ndocker ps\ncurl localhost:8080'],
+      ['Перепутанный порт', 'docker run -d --name bad -p 80:8080 nginx\ncurl localhost:80'],
+      ['Свой образ', 'cat Dockerfile\ndocker build -t shop-api .\ndocker images'],
+      ['Сеть и имена', 'docker network create shop\ndocker run -d --name db --network shop -e POSTGRES_PASSWORD=secret postgres:17\ndocker run --rm --network shop busybox ping -c 1 db'],
+      ['Compose', 'cat compose.yaml\ndocker compose up -d\ndocker compose ps\ndocker compose down']
     ]
   });
 }

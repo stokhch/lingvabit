@@ -1169,3 +1169,25 @@ code,pre,kbd,.code-in,.mono,textarea{font-variant-ligatures:none;font-feature-se
 .rm-item.on{border-color:var(--brand);box-shadow:0 0 0 3px #0f8f7a44}
 .rm-item.placed{opacity:.75}.rm-item.poor{opacity:.55}
 .rm-swatch{width:44px;height:34px;border-radius:8px;border:2px solid #16302c}
+
+.course-hero.hero-agents{background:radial-gradient(circle at 85% 12%,#d0bfff55 0,transparent 45%),linear-gradient(150deg,#5f3dc4,#1f1147)}
+.course-hero.hero-agents .btn:not(.ghost-light){color:#1f1147}
+.course-hero.hero-docker{background:radial-gradient(circle at 85% 12%,#a5d8ff55 0,transparent 45%),linear-gradient(150deg,#1c7ed6,#0b2f55)}
+.course-hero.hero-docker .btn:not(.ghost-light){color:#0b2f55}
+.course-hero.hero-sec{background:radial-gradient(circle at 85% 12%,#ffa8a855 0,transparent 45%),linear-gradient(150deg,#c92a2a,#3b0a0a)}
+.course-hero.hero-sec .btn:not(.ghost-light){color:#3b0a0a}
+
+/* песочницы «Проверь агента» и «Найди уязвимость» */
+.rl-card h3{margin-top:0}
+.rl-lines{list-style:none;counter-reset:ln;padding:0;margin:8px 0;display:grid;gap:4px}
+.rl-lines li{counter-increment:ln;display:grid;grid-template-columns:26px 1fr;align-items:center}
+.rl-lines li::before{content:counter(ln);color:var(--muted);font:700 12px var(--mono);text-align:right;padding-right:6px}
+.rl-line{all:unset;box-sizing:border-box;width:100%;padding:6px 10px;border-radius:10px;background:light-dark(#f1f3f5,#0f1f1d);border:2px solid transparent;cursor:pointer;overflow-x:auto}
+.rl-line code{background:none;padding:0;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
+.rl-line:hover:not(:disabled),.rl-line:focus-visible{border-color:var(--brand)}
+.rl-line.bad{border-color:#e03131;background:var(--bad-soft)}.rl-line.miss{border-color:#adb5bd;opacity:.8}
+.rl-fix{margin-top:6px}.rl-fix code{white-space:pre-wrap}
+.rl-brief textarea{width:100%;font:inherit;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);margin:8px 0}
+.rl-meter{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin:10px 0}.rl-meter i{display:block;height:100%;background:linear-gradient(90deg,#fab005,#2b8a3e);transition:width .4s}
+.rl-checks{list-style:none;padding:0;display:grid;gap:4px}
+.sf-tip>.bit{flex:none}

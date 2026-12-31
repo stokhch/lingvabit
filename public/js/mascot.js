@@ -175,9 +175,11 @@ const HELD = {
   shield: `<path d="M15 4l15 6v14c0 11-7 17-15 21C7 41 0 35 0 24V10z" fill="#4dabf7" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/><path d="M8 24l5 5 10-10" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>`,
   aidkit: `<rect x="-1" y="14" width="32" height="28" rx="5" fill="#fff" stroke="${INK}" stroke-width="3.5"/><path d="M9 14v-5h12v5" fill="none" stroke="${INK}" stroke-width="3"/><path d="M12 20h6v5h5v6h-5v5h-6v-5H7v-6h5z" fill="#e03131"/>`,
   bone: `<g transform="rotate(-30 15 26)"><rect x="0" y="22" width="30" height="8" fill="#fff8ec" stroke="${INK}" stroke-width="3"/><circle cx="0" cy="21" r="5" fill="#fff8ec" stroke="${INK}" stroke-width="3"/><circle cx="0" cy="31" r="5" fill="#fff8ec" stroke="${INK}" stroke-width="3"/><circle cx="30" cy="21" r="5" fill="#fff8ec" stroke="${INK}" stroke-width="3"/><circle cx="30" cy="31" r="5" fill="#fff8ec" stroke="${INK}" stroke-width="3"/><rect x="1" y="23.5" width="28" height="5" fill="#fff8ec"/></g>`,
+  bot: `<rect x="1" y="14" width="28" height="24" rx="6" fill="#adb5bd" stroke="${INK}" stroke-width="3.5"/><path d="M15 14V6" stroke="${INK}" stroke-width="3"/><circle cx="15" cy="5" r="3.5" fill="#ff6b6b" stroke="${INK}" stroke-width="2.5"/><circle cx="9" cy="24" r="3" fill="#7ef0d4"/><circle cx="21" cy="24" r="3" fill="#7ef0d4"/><path d="M9 32h12" stroke="${INK}" stroke-width="2.5" stroke-linecap="round"/>`,
+  box: `<rect x="-3" y="14" width="36" height="26" rx="2" fill="#1c7ed6" stroke="${INK}" stroke-width="3.5"/><path d="M4 18v18M10 18v18M16 18v18M22 18v18M28 18v18" stroke="#a5d8ff" stroke-width="2.4"/><rect x="-3" y="10" width="36" height="5" fill="#ffd43b" stroke="${INK}" stroke-width="3"/>`,
   battery: `<rect x="1" y="10" width="28" height="34" rx="5" fill="#fff" stroke="${INK}" stroke-width="3.5"/><rect x="9" y="5" width="12" height="6" rx="2" fill="${INK}"/><rect x="6" y="30" width="18" height="10" rx="2" fill="#69db7c"/><path d="M17 15l-5 8h6l-4 7" stroke="#e0a800" stroke-width="2.5" fill="none" stroke-linejoin="round"/>`
 };
-const HELD_OF = { pg: 'db', ora: 'db', py: 'term', git: 'branch', pve: 'server', ai: 'bulb', rb: 'gear', kids: 'battery', think: 'bulb', games: 'term', web: 'web', sky: 'scope', safe: 'shield', js: 'js', linux: 'term', body: 'heart', money: 'coin', dino: 'bone', aid: 'aidkit', crit: 'bulb', en: 'term', learn: 'bulb' };
+const HELD_OF = { agents: 'bot', docker: 'box', sec: 'shield', pg: 'db', ora: 'db', py: 'term', git: 'branch', pve: 'server', ai: 'bulb', rb: 'gear', kids: 'battery', think: 'bulb', games: 'term', web: 'web', sky: 'scope', safe: 'shield', js: 'js', linux: 'term', body: 'heart', money: 'coin', dino: 'bone', aid: 'aidkit', crit: 'bulb', en: 'term', learn: 'bulb' };
 const held = () => HELD[HELD_OF[TOPIC] || 'db'];
 
 // ---------- реплики Бита ----------
@@ -194,6 +196,9 @@ const LINES = {
 };
 // Фразы, которые подходят только к своей тропе: добавляются к общим
 const TOPIC_LINES = {
+  agents: { right: ['Агент понял задачу!', 'Проверено, а не на слово!'], wrong: ['Ничего: проверка для того и нужна.'], done: ['Задача, план, проверка — так и работают с агентами.'] },
+  docker: { right: ['Контейнер поднялся!', 'Собралось с первого раза!'], wrong: ['Бывает: docker logs подскажет.'], done: ['Работает не только у меня — работает везде.'] },
+  sec: { right: ['Дыра закрыта!', 'Взломщик остался ни с чем.'], wrong: ['Лучше ошибиться здесь, чем на продакшене.'], done: ['Ещё один слой защиты на месте.'] },
   pg: { right: ['Запрос как по учебнику.', 'Postgres доволен.'], wrong: ['Ничего, даже у Postgres бывают ERROR.'], done: ['Postgres пожал бы тебе руку, если бы она у него была.'], perfect: ['Это уровень продакшена.'] },
   ora: { right: ['Запрос как по учебнику.', 'Postgres доволен.'], wrong: ['Ничего, даже у Postgres бывают ERROR.'] },
   sky: { right: ['Звёздный ответ!', 'Прямо в цель, как ракета.', 'Хьюстон, у нас всё отлично!'], wrong: ['Даже астрономы ошибаются. Перепроверим!'], done: ['Ещё немного — и в космонавты.'], perfect: ['Ответы яркие, как Сириус!'] },
