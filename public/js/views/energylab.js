@@ -1,69 +1,80 @@
-// Песочница тропы «Энергетика для физика»: калькулятор мощностей с компенсацией и калькулятор LCOE.
+// Песочница тропы «Эффективность ТЭС на газе и мазуте»: расход топлива блока и потери котла.
 import { $, $$ } from '../ui.js';
 import { bit } from '../mascot.js';
-import { powerTriangle, compensation, lcoe, PLANTS } from '../energy/calc.js';
+import { FUELS, fuelUse, airExcess, fluegasLoss, boilerEff } from '../energy/calc.js';
 import { sfx } from '../sfx.js';
 
 const f = (n, d = 0) => Number.isFinite(n) ? n.toLocaleString('ru-RU', { maximumFractionDigits: d, minimumFractionDigits: d }) : '—';
 
 export function renderEnergyLab(view) {
-  let tab = 'power';
+  let tab = 'fuel';
   const draw = () => {
     view.innerHTML = `<section class="band">
-      <div class="row gap">${bit('think', 72)}<div><h1>Энерголаборатория</h1><p class="lead">Инженерные прикидки: мощности и ток нагрузки, компенсация реактивной мощности и стоимость энергии разных станций. Цифры — для оценки порядка величин.</p></div></div>
-      <div class="aid-tabs"><button class="btn ${tab === 'power' ? '' : 'ghost'}" data-t="power">Мощности и ток</button><button class="btn ${tab === 'lcoe' ? '' : 'ghost'}" data-t="lcoe">Стоимость энергии</button></div>
+      <div class="row gap">${bit('think', 72)}<div><h1>Энерголаборатория</h1><p class="lead">Прикидки для тепловой станции: сколько топлива сжигает блок и сколько денег даёт каждый процент КПД, а ещё где котёл теряет тепло. Цифры — для оценки.</p></div></div>
+      <div class="aid-tabs"><button class="btn ${tab === 'fuel' ? '' : 'ghost'}" data-t="fuel">Расход топлива</button><button class="btn ${tab === 'boiler' ? '' : 'ghost'}" data-t="boiler">Потери котла</button></div>
       <div id="el-box"></div></section>`;
     $$('[data-t]', view).forEach(b => b.onclick = () => { tab = b.dataset.t; sfx('tap'); draw(); });
-    (tab === 'power' ? power : cost)($('#el-box', view));
+    (tab === 'fuel' ? fuel : boiler)($('#el-box', view));
   };
 
-  function power(box) {
+  function fuel(box) {
     box.innerHTML = `<div class="card el-form">
-      <label>Активная мощность, кВт <input id="el-p" type="number" value="400" min="1"></label>
-      <label>cos φ <input id="el-c" type="range" min="0.5" max="1" step="0.01" value="0.75"><b id="el-cv"></b></label>
-      <label>Напряжение <select id="el-u"><option value="0.4">0,4 кВ</option><option value="6">6 кВ</option><option value="10">10 кВ</option><option value="110">110 кВ</option></select></label>
-      <label>Целевой cos φ после компенсации <select id="el-t"><option>0.92</option><option selected>0.95</option><option>0.98</option></select></label>
+      <label>Топливо <select id="el-f"><option value="gas">Природный газ</option><option value="oil">Мазут М100</option></select></label>
+      <label>Мощность блока, МВт <input id="el-p" type="number" value="300" min="1"></label>
+      <label>КПД блока, % <input id="el-e" type="range" min="25" max="62" step="0.5" value="38"><b id="el-ev"></b></label>
+      <label>Часов работы в год <input id="el-h" type="number" value="6000" min="1" max="8760"></label>
+      <label>Цена топлива, ₽ за <span id="el-un">тыс. м³</span> <input id="el-c" type="number" value="6000" min="0" step="100"></label>
       <div id="el-out" aria-live="polite"></div></div>`;
     const upd = () => {
-      const P = +$('#el-p', box).value || 0, c = +$('#el-c', box).value, U = +$('#el-u', box).value, t = +$('#el-t', box).value;
-      $('#el-cv', box).textContent = c.toFixed(2);
-      const a = powerTriangle({ P, cos: c, U }), Qc = compensation(P, c, t), b = powerTriangle({ P, cos: Math.max(c, t), U });
-      const w = 220, h = 120, sx = w / Math.max(a.S, 1), px = P * sx, qy = Math.min(h, a.Q * sx);
+      const fu = $('#el-f', box).value, P = +$('#el-p', box).value || 0, e = +$('#el-e', box).value / 100, h = +$('#el-h', box).value || 0, c = +$('#el-c', box).value || 0;
+      $('#el-ev', box).textContent = (e * 100).toFixed(1) + '%';
+      $('#el-un', box).textContent = FUELS[fu].unit;
+      const a = fuelUse({ P, eff: e, hours: h, fuel: fu }), b = fuelUse({ P, eff: e + 0.01, hours: h, fuel: fu });
+      const save = a.natural - b.natural;
       $('#el-out', box).innerHTML = `
-        <svg class="el-tri" viewBox="-10 -10 ${w + 60} ${h + 30}" role="img" aria-label="Треугольник мощностей">
-          <path d="M0 ${h}h${px}v${-qy}z" fill="#e7f5ff" stroke="#1c7ed6" stroke-width="3"/>
-          <text x="${px / 2}" y="${h + 16}" text-anchor="middle" font-size="12" fill="currentColor">P = ${f(P)} кВт</text>
-          <text x="${px + 6}" y="${h - qy / 2}" font-size="12" fill="#e8590c">Q = ${f(a.Q)} квар</text>
-          <text x="${px / 2 - 10}" y="${h - qy / 2 - 8}" text-anchor="end" font-size="12" fill="#1c7ed6">S = ${f(a.S)} кВ·А</text>
-        </svg>
         <div class="el-grid">
-          <div class="stat"><b>${f(a.S)}</b><span>кВ·А полная мощность</span></div>
-          <div class="stat"><b>${f(a.I)}</b><span>А ток в линии (3 фазы)</span></div>
-          <div class="stat"><b>${f(Qc)}</b><span>квар конденсаторов до cos φ ${t}</span></div>
-          <div class="stat"><b>${f(b.I)}</b><span>А ток после компенсации</span></div>
+          <div class="stat"><b>${f(a.b)}</b><span>г у.т. на кВт·ч</span></div>
+          <div class="stat"><b>${f(a.ut / 1000)}</b><span>тыс. т условного топлива в год</span></div>
+          <div class="stat"><b>${f(a.natural / 1000)}</b><span>${fu === 'gas' ? 'млн м³ газа' : 'тыс. т мазута'} в год</span></div>
+          <div class="stat"><b>${f(a.natural * c / 1e6)}</b><span>млн ₽ на топливо в год</span></div>
         </div>
-        <p class="small muted">После компенсации ток падает на ${f(100 * (1 - b.I / a.I))}%, а потери в линии — примерно на ${f(100 * (1 - (b.I / a.I) ** 2))}%: они пропорциональны квадрату тока.</p>`;
+        <div class="card el-win"><b>+1% КПД</b> сэкономит ${f(save / 1000, 1)} ${fu === 'gas' ? 'млн м³ газа' : 'тыс. т мазута'} и примерно <b>${f(save * c / 1e6)} млн ₽</b> в год.</div>
+        <p class="small muted">Как считаем: тепло топлива = выработка / КПД. Удельный расход b = 123 / КПД. Для сравнения: старый паровой блок — 320–350 г у.т./кВт·ч, ПГУ — около 220.</p>`;
     };
     $$('input, select', box).forEach(i => i.oninput = upd);
+    $('#el-f', box).onchange = () => { $('#el-c', box).value = $('#el-f', box).value === 'gas' ? 6000 : 25000; upd(); };
     upd();
   }
 
-  function cost(box) {
+  function boiler(box) {
     box.innerHTML = `<div class="card el-form">
-      <p class="small muted">LCOE — все затраты станции за срок службы, делённые на всю её выработку, с учётом дисконтирования. Меняй ставку и КИУМ и смотри, как меняется рейтинг.</p>
-      <label>Ставка дисконтирования, % <input id="el-r" type="range" min="2" max="20" step="1" value="10"><b id="el-rv"></b></label>
-      <label>Топливная составляющая ПГУ, ₽ за МВт·ч <input id="el-g" type="number" value="2500" min="0" step="100"></label>
-      <div id="el-lc" aria-live="polite"></div>
-      <p class="small muted">Затраты в примерах — порядок величин, а не цены конкретных проектов.</p></div>`;
+      <p class="small muted">Меняй то, что показывают приборы в дымоходе, и смотри, сколько тепла уходит в трубу.</p>
+      <label>Топливо <select id="el-bf"><option value="gas">Природный газ</option><option value="oil">Мазут М100</option></select></label>
+      <label>Температура уходящих газов, °C <input id="el-t" type="range" min="90" max="250" step="5" value="140"><b id="el-tv"></b></label>
+      <label>Кислород в дыме, % <input id="el-o" type="range" min="0.5" max="10" step="0.5" value="3"><b id="el-ov"></b></label>
+      <label>Угарный газ CO в дыме, ppm <input id="el-co" type="number" value="20" min="0" step="10"></label>
+      <div id="el-bo" aria-live="polite"></div></div>`;
     const upd = () => {
-      const r = +$('#el-r', box).value, g = +$('#el-g', box).value;
-      $('#el-rv', box).textContent = r + '%';
-      const rows = PLANTS.map(p => ({ ...p, v: lcoe({ ...p, fuel: p.id === 'ccgt' ? g : p.fuel, rate: r }) })).sort((a, b) => a.v - b.v);
-      const max = Math.max(...rows.map(x => x.v));
-      $('#el-lc', box).innerHTML = rows.map(x => `<div class="el-bar"><span>${x.title} <small class="muted">КИУМ ${Math.round(x.cuf * 100)}%</small></span><div><i style="width:${(x.v / max) * 100}%"></i></div><b>${f(x.v, 2)} ₽/кВт·ч</b></div>`).join('') +
-        `<p class="small">${r >= 12 ? 'При высокой ставке проигрывают станции с большими капитальными затратами — АЭС и ВЭС: деньги вложены сразу, а выработка растянута на десятилетия.' : 'При низкой ставке выигрывают станции с дорогим строительством, но дешёвым или бесплатным топливом.'}</p>`;
+      const fu = $('#el-bf', box).value, t = +$('#el-t', box).value, o = +$('#el-o', box).value, co = +$('#el-co', box).value || 0;
+      $('#el-tv', box).textContent = t + ' °C'; $('#el-ov', box).textContent = o + '%';
+      const a = airExcess(o), q2 = fluegasLoss({ tFlue: t, o2: o, fuel: fu }), eff = boilerEff({ q2, co });
+      const tips = [];
+      if (o > 4) tips.push('Воздуха слишком много: лишний воздух нагревается и улетает в трубу. Прикройте подачу воздуха и поищите присосы.');
+      if (o < 1 || co > 200) tips.push('Воздуха мало или горение плохое: в дыме угарный газ, топливо сгорает не полностью.');
+      if (fu === 'oil' && t < FUELS.oil.dew) tips.push('На мазуте дым ниже 140 °C опасен: на холодном металле оседает серная кислота и разъедает воздухоподогреватель.');
+      if (t > 170) tips.push('Дым слишком горячий: вероятно, грязные поверхности нагрева. Обдувка и чистка вернут 1–3% КПД.');
+      if (!tips.length) tips.push('Хороший режим: мало лишнего воздуха, нет недожога, дым не слишком горячий.');
+      $('#el-bo', box).innerHTML = `
+        <div class="el-grid">
+          <div class="stat"><b>${f(a, 2)}</b><span>избыток воздуха α</span></div>
+          <div class="stat"><b>${f(q2, 1)}%</b><span>тепла уходит в трубу (q2)</span></div>
+          <div class="stat"><b>${f(eff, 1)}%</b><span>примерный КПД котла</span></div>
+        </div>
+        <div class="el-bar"><span>Куда идёт тепло топлива</span><div><i style="width:${eff}%"></i></div></div>
+        ${tips.map(x => `<p class="el-tip">${x}</p>`).join('')}
+        <p class="small muted">Потерю q2 считаем по формуле Зигерта: разница температур дыма и воздуха, делённая на долю CO₂ в дыме. α ≈ 21 / (21 − O₂).</p>`;
     };
-    $$('input', box).forEach(i => i.oninput = upd);
+    $$('input, select', box).forEach(i => i.oninput = upd);
     upd();
   }
 

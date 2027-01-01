@@ -1,40 +1,34 @@
-// Расчёты «Энерголаборатории»: треугольник мощностей, ток, компенсация реактивной мощности и LCOE.
-// Чистые функции без DOM.
+// Расчёты «Энерголаборатории» для ТЭС на газе и мазуте. Чистые функции без DOM.
+// Цифры — для оценки порядка величин, а не для отчётности.
 
-// P в кВт, U в кВ (линейное), phases 1 или 3. Возвращает S (кВ·А), Q (квар), I (А)
-export function powerTriangle({ P, cos, U, phases = 3 }) {
-  const c = Math.min(1, Math.max(0.05, cos));
-  const S = P / c, Q = Math.sqrt(Math.max(0, S * S - P * P));
-  const I = phases === 3 ? S / (Math.sqrt(3) * U) : S / U;
-  return { S, Q, I };
+export const FUELS = {
+  gas: { title: 'Природный газ', unit: 'тыс. м³', q: 33.5, co2max: 11.7, A: 0.37, B: 0.009, dew: 0 },      // q — МДж на м³
+  oil: { title: 'Мазут М100', unit: 'т', q: 40.0, co2max: 15.6, A: 0.50, B: 0.007, dew: 140 }              // q — МДж на кг; dew — точка росы кислоты, °C
+};
+export const UT = 29.3; // МДж в 1 кг условного топлива
+
+// Удельный расход условного топлива, г у.т. на кВт·ч: 3600 кДж / 29,3 кДж на г = 122,9 г при КПД 100%
+export const specificFuel = eff => 3600 / UT / eff;
+
+// Расход топлива блока: мощность P (МВт), КПД eff (0..1), часы работы hours.
+// Возвращает условное топливо (т у.т.) и натуральное (тыс. м³ газа или т мазута).
+export function fuelUse({ P, eff, hours, fuel = 'gas' }) {
+  const heatGJ = P * hours * 3.6 / eff;            // ГДж тепла топлива
+  const ut = heatGJ * 1000 / UT / 1000;            // т у.т.
+  const f = FUELS[fuel];
+  const natural = heatGJ / f.q;                    // газ: тыс. м³ (ГДж / МДж на м³), мазут: т (ГДж / МДж на кг)
+  return { ut, natural, b: specificFuel(eff) };
 }
 
-// Мощность конденсаторов, чтобы поднять cos φ с c1 до c2: Qc = P · (tg φ1 − tg φ2)
-export function compensation(P, c1, c2) {
-  const tg = c => Math.sqrt(1 - c * c) / c;
-  return Math.max(0, P * (tg(c1) - tg(c2)));
+// Коэффициент избытка воздуха по кислороду в сухих дымовых газах
+export const airExcess = o2 => 21 / (21 - Math.min(20, Math.max(0, o2)));
+
+// Потеря с уходящими газами q2, % (формула Зигерта): разница температур дыма и воздуха, кислород в дыме
+export function fluegasLoss({ tFlue, tAir = 20, o2, fuel = 'gas' }) {
+  const f = FUELS[fuel];
+  const co2 = f.co2max * (1 - o2 / 21);
+  return Math.max(0, (tFlue - tAir) * (f.A / co2 + f.B));
 }
 
-// LCOE в рублях за кВт·ч.
-// capex — ₽ за кВт установленной мощности, opex — % от capex в год, fuel — ₽ за МВт·ч, cuf — КИУМ (0..1),
-// years — срок службы, rate — ставка дисконтирования в %.
-export function lcoe({ capex, opex, fuel, cuf, years, rate }) {
-  const r = rate / 100;
-  // на 1 кВт мощности: выработка кВт·ч в год
-  const energy = 8760 * cuf;
-  let costs = capex, gen = 0;
-  for (let t = 1; t <= years; t++) {
-    const d = (1 + r) ** t;
-    costs += (capex * opex / 100 + energy * fuel / 1000) / d;
-    gen += energy / d;
-  }
-  return gen > 0 ? costs / gen : Infinity;
-}
-
-// Примеры станций для сравнения: порядок величин, а не точные цены
-export const PLANTS = [
-  { id: 'ccgt', title: 'ПГУ на газе', capex: 90000, opex: 3, fuel: 2500, cuf: 0.6, years: 30 },
-  { id: 'npp', title: 'АЭС', capex: 400000, opex: 2, fuel: 500, cuf: 0.85, years: 60 },
-  { id: 'solar', title: 'СЭС на юге', capex: 80000, opex: 1.5, fuel: 0, cuf: 0.17, years: 25 },
-  { id: 'wind', title: 'ВЭС', capex: 140000, opex: 2.5, fuel: 0, cuf: 0.3, years: 25 }
-];
+// Примерный КПД котла брутто: 100 − q2 − q3 − q5 (q3 — недожог, q5 — через стенки)
+export const boilerEff = ({ q2, co = 0, q5 = 0.5 }) => Math.max(0, 100 - q2 - Math.min(3, co / 1000 * 3) - q5);
