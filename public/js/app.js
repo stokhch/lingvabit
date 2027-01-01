@@ -33,6 +33,7 @@ import { renderCritLab } from './views/critlab.js';
 import { renderEnLab } from './views/enlab.js';
 import { renderLearnLab } from './views/learnlab.js';
 import { renderRating } from './views/rating.js';
+import { AGE_GROUPS, FIT_LEVELS, recommend, fitScore } from './fit.js';
 import { renderAgentLab, renderSecLab } from './views/reviewlab.js';
 import { renderObby } from './views/obby.js';
 import { renderRoom } from './views/room.js';
@@ -59,7 +60,7 @@ const UNIT_COLORS = ['#0f8f7a', '#4f86f7', '#e0742b', '#8b5cf6', '#d6457a', '#2f
 let cleanup = null;
 
 // Короткое приглашение на другую тропу (карточка на главной)
-const PITCH = { agents: 'Как ставить задачи ИИ-агентам, подключать инструменты и проверять их работу.', docker: 'Контейнеры, образы, Dockerfile, тома, сети и Compose — с симулятором.', sec: 'Пароли, SQL-инъекции, XSS, секреты, защита серверов и инциденты.', learn: 'Память, повторение, внимание и приёмы чемпионов по запоминанию.', en: 'Слова из программ, ошибок, кода и git — с озвучкой.', crit: 'Факт или мнение, проверка новостей, уловки и ошибки в спорах.', aid: 'Порезы, ожоги, обморок и как вызвать скорую.', dino: 'Хищники, великаны, морские ящеры и свои раскопки.', money: 'Бюджет, накопления, проценты и защита от мошенников.', body: 'Сердце, мозг, кости и путь бутерброда — с удивительными фактами.', linux: 'Терминал: папки, файлы, права, процессы и серверы.', js: 'Кнопки, счётчики и своя игра прямо в браузере.', safe: 'Пароли, фишинг, личные данные и защита от вирусов.', sky: 'Планеты, звёзды, чёрные дыры и необычные факты.', web: 'Своя страница: заголовки, картинки, цвета и раскладка.', py: 'Первый настоящий язык: print, if, циклы и игры.', ai: 'Как учатся машины, нейросети, чат-боты и хорошие промпты.', rb: 'Датчики, моторы и программы для Arduino без железа.', pg: 'Основы PostgreSQL с самого начала.', ora: 'Знаете Oracle? Postgres через отличия, без азов.', git: 'Коммиты, ветки, GitHub и pull request.', pve: 'Свои ВМ и контейнеры, бэкапы и кластер.' };
+const PITCH = { pyx: 'Только отличия Python от других языков. Один урок на раздел и экстерн.', agents: 'Как ставить задачи ИИ-агентам, подключать инструменты и проверять их работу.', docker: 'Контейнеры, образы, Dockerfile, тома, сети и Compose — с симулятором.', sec: 'Пароли, SQL-инъекции, XSS, секреты, защита серверов и инциденты.', learn: 'Память, повторение, внимание и приёмы чемпионов по запоминанию.', en: 'Слова из программ, ошибок, кода и git — с озвучкой.', crit: 'Факт или мнение, проверка новостей, уловки и ошибки в спорах.', aid: 'Порезы, ожоги, обморок и как вызвать скорую.', dino: 'Хищники, великаны, морские ящеры и свои раскопки.', money: 'Бюджет, накопления, проценты и защита от мошенников.', body: 'Сердце, мозг, кости и путь бутерброда — с удивительными фактами.', linux: 'Терминал: папки, файлы, права, процессы и серверы.', js: 'Кнопки, счётчики и своя игра прямо в браузере.', safe: 'Пароли, фишинг, личные данные и защита от вирусов.', sky: 'Планеты, звёзды, чёрные дыры и необычные факты.', web: 'Своя страница: заголовки, картинки, цвета и раскладка.', py: 'Первый настоящий язык: print, if, циклы и игры.', ai: 'Как учатся машины, нейросети, чат-боты и хорошие промпты.', rb: 'Датчики, моторы и программы для Arduino без железа.', pg: 'Основы PostgreSQL с самого начала.', ora: 'Знаете Oracle? Postgres через отличия, без азов.', git: 'Коммиты, ветки, GitHub и pull request.', pve: 'Свои ВМ и контейнеры, бэкапы и кластер.' };
 
 const NAV = [['path', 'Учиться', 'map'], ['courses', 'Миры', 'grid'], ['review', 'Повторение', 'repeat'], ['sandbox', 'Песочница', 'term'], ['projects', 'Проекты', 'star'], ['rating', 'Рейтинг', 'trophy'], ['cheats', 'Шпаргалка', 'book'], ['profile', 'Профиль', 'user']];
 
@@ -67,7 +68,7 @@ function shell() {
   app.innerHTML = `<header class="top">
       <a class="logo" href="#path">${bit('calm', 40)}<span>Лингвабит</span></a>
       <a class="course-chip" href="#courses" title="Сменить тропу" id="course-chip"></a>
-      <div class="top-stats" id="top-stats"></div>${muteBtn('top-mute')}
+      <div class="top-stats" id="top-stats"></div>${muteBtn('top-mute')}<a class="top-prof" href="#profile" aria-label="Личный кабинет" title="Личный кабинет">${icon('user')}</a>
     </header>
     <nav class="nav" id="nav">${NAV.map(([id, t, ic]) => `<a href="#${id}" data-nav="${id}">${icon(ic)}<span>${t}</span><b class="nav-badge" data-badge="${id}" hidden></b></a>`).join('')}</nav>
     <main id="view"></main>`;
@@ -156,7 +157,7 @@ function renderPath(view) {
     return `<section class="unit ${locked ? 'locked' : ''}" style="--uc:${UNIT_COLORS[ui % UNIT_COLORS.length]}" id="unit-${u.id}">
       <div class="unit-head">
         <div><div class="unit-n">Раздел ${ui + 1} · ${doneN} из ${un.length}</div><h2>${esc(u.title)}</h2><p class="mission"><b>Миссия.</b> ${esc(questFor(u).story)}</p></div>
-        <button class="btn ghost-light small" data-theory="${ui}">${icon('bulb')} Теория</button>
+        <div class="unit-btns"><button class="btn ghost-light small" data-theory="${ui}">${icon('bulb')} Теория</button>${C().fast && !S().done[`${u.id}-boss`] ? `<a class="btn ghost-light small" href="#lesson-${u.id}-boss" title="Тема знакома? Сдай проверку раздела сразу">${icon('bolt')} Экстерном</a>` : ''}</div>
       </div>
       <div class="trail">${un.map(n => {
         const off = [0, 1, 2, 1, 0, -1, -2, -1][zig++ % 8];
@@ -257,7 +258,8 @@ function startLesson(view, id) {
   if (!findNode(C(), id)) { const other = COURSES.find(c => findNode(c, id)); if (other) { S().course = other.id; store.save(); topStats(); setTopic(other.id); } }
   const node = findNode(C(), id);
   const st = pathState(C(), S().done).find(n => n.id === id);
-  if (!node || node.kind === 'chest' || st.state === 'locked') { location.hash = 'path'; return; }
+  const extern = C().fast && node?.kind === 'boss'; // быстрый курс: проверку раздела можно сдать экстерном
+  if (!node || node.kind === 'chest' || (st.state === 'locked' && !extern)) { location.hash = 'path'; return; }
   const rng = seeded(Date.now());
   const steps = node.kind === 'boss' ? buildBoss(C(), node.unit, rng) : buildLesson(C(), node.unit, node.k, rng);
   const u = C().units[node.unit], q = questFor(u);
@@ -268,7 +270,11 @@ function startLesson(view, id) {
     title: `Раздел ${node.unit + 1}`, steps, kind: node.kind, nodeId: node.id, ci: C().ci, sql: C().sql, boss, intro,
     onExit: () => { location.hash = 'path'; },
     onRetry: () => route(),
-    onDone: () => { location.hash = 'path'; }
+    onDone: () => {
+      // экстерн сдан: уроки раздела засчитываются, сундук ждёт на тропе
+      if (extern && S().done[node.id]) { for (const n of pathState(C(), S().done)) if (n.unit === node.unit && n.kind === 'lesson' && !S().done[n.id]) S().done[n.id] = Date.now(); store.save(); }
+      location.hash = 'path';
+    }
   });
   void lessonCount;
 }
@@ -326,10 +332,10 @@ function startHistoryQuiz(view) {
 }
 
 // ---------- песочница под текущую тропу ----------
-const SANDBOX_ABOUT = { agents: 'Проверь работу агента и поставь ему задачу.', docker: 'Симулятор Docker: контейнеры, порты, сборка, Compose.', sec: 'Найди уязвимость в коде и настройках.', learn: 'Дворец памяти и таймер «Помидор».', en: 'Переведи сообщение программы и послушай слова.', crit: 'Детектор фейков и кривой график.', aid: 'Тренажёр: что делать и звонок 112.', dino: 'Раскопки: расчисти песок и угадай скелет.', money: 'Игра «Накопи на мечту»: копилка или вклад?', body: 'Нажми на орган и узнай свой «организм за день».', linux: 'Учебный терминал с файлами и миссиями.', js: 'HTML и JavaScript: страница оживает, консоль под ней.', safe: 'Игра «Найди обман в письме» и проверка пароля.', sky: 'Планетарий: твой вес на Марсе и возраст на Юпитере.', web: 'Пиши HTML и CSS — страница видна сразу.', pg: 'Свободные запросы к базе кофейни.', ora: 'Свободные запросы к базе кофейни.', py: 'Настоящий Python прямо в браузере.', git: 'Симулятор git с графом коммитов.', pve: 'Симулятор консоли Proxmox.', ai: 'Научи машину на своих примерах.', rb: 'Робот-пылесос с датчиком расстояния.' };
+const SANDBOX_ABOUT = { pyx: 'Настоящий Python прямо в браузере.', agents: 'Проверь работу агента и поставь ему задачу.', docker: 'Симулятор Docker: контейнеры, порты, сборка, Compose.', sec: 'Найди уязвимость в коде и настройках.', learn: 'Дворец памяти и таймер «Помидор».', en: 'Переведи сообщение программы и послушай слова.', crit: 'Детектор фейков и кривой график.', aid: 'Тренажёр: что делать и звонок 112.', dino: 'Раскопки: расчисти песок и угадай скелет.', money: 'Игра «Накопи на мечту»: копилка или вклад?', body: 'Нажми на орган и узнай свой «организм за день».', linux: 'Учебный терминал с файлами и миссиями.', js: 'HTML и JavaScript: страница оживает, консоль под ней.', safe: 'Игра «Найди обман в письме» и проверка пароля.', sky: 'Планетарий: твой вес на Марсе и возраст на Юпитере.', web: 'Пиши HTML и CSS — страница видна сразу.', pg: 'Свободные запросы к базе кофейни.', ora: 'Свободные запросы к базе кофейни.', py: 'Настоящий Python прямо в браузере.', git: 'Симулятор git с графом коммитов.', pve: 'Симулятор консоли Proxmox.', ai: 'Научи машину на своих примерах.', rb: 'Робот-пылесос с датчиком расстояния.' };
 function renderSandboxHere(view) {
   if (S().home === 'kids') return openMaze(view, null);
-  cleanup = ({ py: renderPySandbox, git: renderGitSandbox, pve: renderPveSandbox, docker: renderDockerSandbox, agents: renderAgentLab, sec: renderSecLab, ai: renderAiSandbox, rb: renderRoboSandbox, web: renderWebSandbox, sky: renderPlanetarium, safe: renderSafety, js: renderJsSandbox, linux: renderLinuxSandbox, body: renderBodyLab, money: renderMoneyGame, dino: renderDinoDig, aid: renderAidTrainer, crit: renderCritLab, en: renderEnLab, learn: renderLearnLab }[C().id] || renderSandbox)(view) || null;
+  cleanup = ({ py: renderPySandbox, pyx: renderPySandbox, git: renderGitSandbox, pve: renderPveSandbox, docker: renderDockerSandbox, agents: renderAgentLab, sec: renderSecLab, ai: renderAiSandbox, rb: renderRoboSandbox, web: renderWebSandbox, sky: renderPlanetarium, safe: renderSafety, js: renderJsSandbox, linux: renderLinuxSandbox, body: renderBodyLab, money: renderMoneyGame, dino: renderDinoDig, aid: renderAidTrainer, crit: renderCritLab, en: renderEnLab, learn: renderLearnLab }[C().id] || renderSandbox)(view) || null;
 }
 
 // ---------- свои проекты ----------
@@ -463,10 +469,18 @@ function renderCourses(view) {
       <span class="small">${c.units.length} ${plural(c.units.length, 'раздел', 'раздела', 'разделов')} · пройдено ${chests}${here(c.id) ? ' · сейчас здесь' : ''}</span></div></button>`;
   };
   const item = it => typeof it === 'string' ? (special[it] ? special[it]() : courseCard(it)) : '';
+  const allIds = [...WORLDS.flatMap(w => w.items.filter(i => typeof i === 'string')), ...GROWNUP.items];
+  const picks = s.fit ? recommend(allIds, s.fit) : [];
+  const ageT = s.fit ? AGE_GROUPS.find(g => g.id === s.fit.age)?.title : '', lvlT = s.fit ? FIT_LEVELS.find(l => l.v === s.fit.level)?.short : '';
+  const fitHtml = s.fit
+    ? `<section class="world fit-world"><h2 class="world-h">🎯 Подходит тебе</h2><p class="muted">${esc(ageT)} · опыт: ${esc(lvlT)}. <a href="#profile">Изменить</a></p><p><label class="fit-only"><input type="checkbox" id="fit-only" ${s.fitOnly ? 'checked' : ''}> Прятать неподходящие ниже</label></p>
+        <div class="courses">${picks.slice(0, 6).map(item).join('')}</div>${picks.length > 6 ? `<p class="small muted">И ещё ${picks.length - 6} — они отмечены ниже значком 🎯.</p>` : ''}</section>`
+    : `<a class="card fit-ask" href="#profile">🎯 <div><b>Подобрать тропы под тебя</b><div class="small muted">Укажи в профиле возраст и опыт программирования — подходящие курсы окажутся наверху.</div></div></a>`;
   const soonList = w => w.items.filter(it => typeof it !== 'string');
   const ready = w => w.items.filter(it => typeof it === 'string');
   view.innerHTML = `<section class="band">
     <h1>Миры и тропы</h1><p class="lead">Восемь миров, как в большой энциклопедии. В каждом — тропы: короткие курсы с уроками, битвами и песочницей. Выбирай любой мир. Опыт, стрик и достижения общие, а прогресс у каждой тропы свой.</p>
+    ${fitHtml}
     <nav class="worlds" aria-label="Миры">${WORLDS.map(w => `<a class="world-tile" href="#courses" data-world="${w.id}" style="--wc:${w.color}"><span class="wt-emo">${w.emoji}</span><b>${esc(w.title)}</b><span class="small">${ready(w).length ? `${ready(w).length} ${plural(ready(w).length, 'тропа', 'тропы', 'троп')}` : 'скоро'}${ready(w).length && soonList(w).length ? ` · ещё ${soonList(w).length} скоро` : ''}</span></a>`).join('')}</nav>
     ${WORLDS.map(w => `<section class="world" id="world-${w.id}" style="--wc:${w.color}">
       <h2 class="world-h"><span>${w.emoji}</span> ${esc(w.title)}</h2><p class="muted">${esc(w.about)}</p>
@@ -478,6 +492,13 @@ function renderCourses(view) {
       ${SOON.map(c => `<div class="course-card soon"><div class="cc-ic">${icon('lock')}</div><div><h2>${esc(c.title)}</h2><p>${esc(c.about)}</p><span class="small">Скоро</span></div></div>`).join('')}</div></details>
   </section>`;
   $$('[data-course]', view).forEach(b => b.onclick = () => switchCourse(b.dataset.course));
+  // отметить подходящие и (по желанию) спрятать остальные — только ниже блока «Подходит тебе»
+  if (s.fit) $$('.world:not(.fit-world) [data-course], .world:not(.fit-world) .course-card[href]', view).forEach(el => {
+    const id = el.dataset.course || ({ '#kids': 'kids', '#games': 'games', '#think': 'think' })[el.getAttribute('href')];
+    if (!id) return;
+    if (fitScore(id, s.fit) !== null) el.classList.add('fit'); else if (s.fitOnly) el.hidden = true; else el.classList.add('unfit');
+  });
+  $('#fit-only', view)?.addEventListener('change', e => { s.fitOnly = e.target.checked; store.save(); route(); });
   $$('[data-world]', view).forEach(a => a.onclick = e => { e.preventDefault(); $('#world-' + a.dataset.world, view)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   // взрослые курсы открыты, если ученик уже на одном из них
   if (GROWNUP.items.includes(C().id) && s.home !== 'kids') $('.grownup', view).open = true;
@@ -533,6 +554,10 @@ function renderProfile(view) {
       <div class="lead">Уровень ${lv.level} · ${esc(rank.title)} · ${s.xp} XP</div>
       <span class="bar"><i style="width:${lv.pct}%"></i></span></div></div>
     <div id="acc-box" class="card acc-box"><span class="small muted">Проверяю аккаунт…</span></div>
+    <div class="card fit-box"><b>🎯 Подбор курсов</b><div class="small muted">Укажи возраст и опыт — в «Мирах» подходящие тропы будут наверху.</div>
+      <div class="fit-row"><label>Возраст <select id="pf-age"><option value="">не указан</option>${AGE_GROUPS.map(g => `<option value="${g.id}" ${s.fit?.age === g.id ? 'selected' : ''}>${g.title}</option>`).join('')}</select></label>
+      <label>Опыт программирования <select id="pf-lvl">${FIT_LEVELS.map(l => `<option value="${l.v}" ${(s.fit?.level ?? 0) === l.v ? 'selected' : ''}>${l.title}</option>`).join('')}</select></label></div>
+      ${s.fit ? `<a class="btn small" href="#courses">Показать подходящие тропы</a>` : ''}</div>
     <div class="stats-grid">
       ${[['Уроков', st.lessons], ['Без ошибок', st.perfect], ['Глюков повержено', st.bosses], ['Рекорд «Молнии»', Math.max(0, ...Object.values(s.blitz || {}))], ...(st.queries ? [['SQL-заданий решено', st.queries]] : []), ['Точность', acc + '%'], ['Лучшее комбо', st.bestCombo], ['Рекорд стрика', s.bestStreak], ['Карточек в памяти', Object.keys(s.cards).length]]
         .map(([t, v]) => `<div class="stat"><b>${v}</b><span>${t}</span></div>`).join('')}
@@ -551,6 +576,8 @@ function renderProfile(view) {
       <div class="row gap between"><b>Начать заново</b><button class="btn ghost danger small" id="pf-reset">Сбросить прогресс</button></div>
     </div></section>`;
   renderAccount($('#acc-box', view));
+  const saveFit = () => { const age = $('#pf-age', view).value; s.fit = age ? { age, level: Number($('#pf-lvl', view).value) } : null; store.save(); toast(age ? 'Подберу тропы под тебя' : 'Подбор выключен'); route(); };
+  $('#pf-age', view).onchange = saveFit; $('#pf-lvl', view).onchange = saveFit;
   $('#pf-name', view).onchange = e => { s.name = e.target.value.trim() || 'Ученик'; store.save(); toast('Имя сохранено'); };
   $$('#pf-goal button', view).forEach(b => b.onclick = () => { s.goal = Number(b.dataset.g); store.save(); route(); });
   $('#pf-mute', view).onclick = () => { toggleMute(); route(); };

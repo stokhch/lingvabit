@@ -566,3 +566,5 @@ export const HISTORY = {
     ]
   }
 };
+// У быстрого курса Python та же история языка, что и у курса для начинающих
+HISTORY.pyx = HISTORY.py;

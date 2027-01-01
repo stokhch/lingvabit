@@ -27,7 +27,8 @@ const pick = (arr, n, rng) => shuffle(arr, rng).slice(0, n);
 
 // ---------- тропа ----------
 export const itemId = (unit, i) => `${unit.id}:${i}`;
-export const lessonCount = unit => Math.ceil(unit.items.length / LESSON_SIZE);
+export const FAST_LESSON = 10; // в быстрых курсах весь раздел — один урок
+export const lessonCount = unit => Math.ceil(unit.items.length / (unit.fast ? FAST_LESSON : LESSON_SIZE));
 
 // Все узлы тропы по порядку: уроки, проверка, сундук
 export function pathNodes(course) {
@@ -155,13 +156,16 @@ export function buildLesson(course, ui, k, rng = Math.random) {
   const pool = coursePool(course), ctx = { pool };
   const unit = course.units[ui];
   const items = pool.filter(p => p.unit === ui);
-  const fresh = items.slice(k * LESSON_SIZE, (k + 1) * LESSON_SIZE);
-  const earlier = k > 0 ? items.slice(0, k * LESSON_SIZE) : pool.filter(p => p.unit === ui - 1);
-  const review = pick(earlier, 2, rng);
+  const size = unit.fast ? FAST_LESSON : LESSON_SIZE;
+  const fresh = items.slice(k * size, (k + 1) * size);
+  const earlier = k > 0 ? items.slice(0, k * size) : pool.filter(p => p.unit === ui - 1);
+  const review = unit.fast ? [] : pick(earlier, 2, rng); // опытным повторение предыдущего раздела не нужно
   const steps = [];
-  for (const it of fresh) steps.push(makeExercise('learn', it, ctx, rng), makeExercise('choose', it, ctx, rng));
+  // быстрый курс: карточка-знакомство без отдельного лёгкого вопроса после каждой
+  for (const it of fresh) steps.push(makeExercise('learn', it, ctx, rng), ...(unit.fast ? [] : [makeExercise('choose', it, ctx, rng)]));
   const practice = [];
-  fresh.forEach((it, i) => practice.push(makeExercise(i % 2 ? hardType(it) : (canBuild(it) ? 'build' : 'meaning'), it, ctx, rng)));
+  // в быстром курсе практика — только на половину карточек (вторая половина придёт в проверке раздела)
+  fresh.forEach((it, i) => { if (!unit.fast || i % 2 === 0) practice.push(makeExercise(i % 2 ? hardType(it) : (canBuild(it) ? 'build' : 'meaning'), it, ctx, rng)); });
   if (fresh.length >= 3) practice.push(makeMatch(shuffle(fresh, rng), rng));
   else fresh.forEach(it => practice.push(makeExercise('meaning', it, ctx, rng)));
   for (const it of review) practice.push(makeExercise(canBuild(it) ? 'build' : 'choose', it, ctx, rng));
