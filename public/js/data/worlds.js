@@ -21,6 +21,6 @@ export const WORLDS = [
     items: ['safe', 'money', 'crit', { soon: 'Профессии', about: 'Кем работают люди и чему для этого учатся.' }] }
 ];
 
-export const GROWNUP = { title: 'Для старших и взрослых', about: 'Профессиональные тропы: ИИ-агенты, Docker, кибербезопасность, базы данных и серверы.', items: ['pyx', 'agents', 'docker', 'sec', 'pg', 'ora', 'pve'] };
+export const GROWNUP = { title: 'Для старших и взрослых', about: 'Профессиональные тропы: быстрый Python, ИИ-агенты, Docker, кибербезопасность, базы данных, серверы и энергетика.', items: ['pyx', 'agents', 'docker', 'sec', 'pg', 'ora', 'pve', 'energy'] };
 
 export const worldOf = id => WORLDS.find(w => w.items.includes(id))?.id || (GROWNUP.items.includes(id) ? 'grownup' : null);

@@ -23,9 +23,10 @@ import { AGENTS_COURSE } from './agents.js';
 import { DOCKER_COURSE } from './docker.js';
 import { SEC_COURSE } from './sec.js';
 import { PYX_COURSE } from './pyx.js';
+import { ENERGY_COURSE } from './energy.js';
 import { FACTS } from './facts.js';
 
-export const COURSES = [COURSE, ORACLE_COURSE, GIT_COURSE, PROXMOX_COURSE, PYTHON_COURSE, AI_COURSE, ROBOTICS_COURSE, WEB_COURSE, ASTRO_COURSE, SAFE_COURSE, JS_COURSE, LINUX_COURSE, BODY_COURSE, MONEY_COURSE, DINO_COURSE, AID_COURSE, CRIT_COURSE, EN_COURSE, LEARN_COURSE, AGENTS_COURSE, DOCKER_COURSE, SEC_COURSE, PYX_COURSE];
+export const COURSES = [COURSE, ORACLE_COURSE, GIT_COURSE, PROXMOX_COURSE, PYTHON_COURSE, AI_COURSE, ROBOTICS_COURSE, WEB_COURSE, ASTRO_COURSE, SAFE_COURSE, JS_COURSE, LINUX_COURSE, BODY_COURSE, MONEY_COURSE, DINO_COURSE, AID_COURSE, CRIT_COURSE, EN_COURSE, LEARN_COURSE, AGENTS_COURSE, DOCKER_COURSE, SEC_COURSE, PYX_COURSE, ENERGY_COURSE];
 // Быстрые курсы (fast): короткие уроки без лишних шагов
 for (const c of COURSES) if (c.fast) for (const u of c.units) u.fast = true;
 // Необычные факты из facts.js — последним абзацем теории раздела (если в разделе его ещё нет)

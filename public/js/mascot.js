@@ -179,7 +179,7 @@ const HELD = {
   box: `<rect x="-3" y="14" width="36" height="26" rx="2" fill="#1c7ed6" stroke="${INK}" stroke-width="3.5"/><path d="M4 18v18M10 18v18M16 18v18M22 18v18M28 18v18" stroke="#a5d8ff" stroke-width="2.4"/><rect x="-3" y="10" width="36" height="5" fill="#ffd43b" stroke="${INK}" stroke-width="3"/>`,
   battery: `<rect x="1" y="10" width="28" height="34" rx="5" fill="#fff" stroke="${INK}" stroke-width="3.5"/><rect x="9" y="5" width="12" height="6" rx="2" fill="${INK}"/><rect x="6" y="30" width="18" height="10" rx="2" fill="#69db7c"/><path d="M17 15l-5 8h6l-4 7" stroke="#e0a800" stroke-width="2.5" fill="none" stroke-linejoin="round"/>`
 };
-const HELD_OF = { pyx: 'term', agents: 'bot', docker: 'box', sec: 'shield', pg: 'db', ora: 'db', py: 'term', git: 'branch', pve: 'server', ai: 'bulb', rb: 'gear', kids: 'battery', think: 'bulb', games: 'term', web: 'web', sky: 'scope', safe: 'shield', js: 'js', linux: 'term', body: 'heart', money: 'coin', dino: 'bone', aid: 'aidkit', crit: 'bulb', en: 'term', learn: 'bulb' };
+const HELD_OF = { energy: 'battery', pyx: 'term', agents: 'bot', docker: 'box', sec: 'shield', pg: 'db', ora: 'db', py: 'term', git: 'branch', pve: 'server', ai: 'bulb', rb: 'gear', kids: 'battery', think: 'bulb', games: 'term', web: 'web', sky: 'scope', safe: 'shield', js: 'js', linux: 'term', body: 'heart', money: 'coin', dino: 'bone', aid: 'aidkit', crit: 'bulb', en: 'term', learn: 'bulb' };
 const held = () => HELD[HELD_OF[TOPIC] || 'db'];
 
 // ---------- реплики Бита ----------
@@ -196,6 +196,7 @@ const LINES = {
 };
 // Фразы, которые подходят только к своей тропе: добавляются к общим
 const TOPIC_LINES = {
+  energy: { right: ['Частота в норме!', 'Баланс сошёлся!', 'Сеть довольна.'], wrong: ['Не беда: защита сработала, разбираемся.'], done: ['Ещё одна подстанция под контролем.'] },
   pyx: { right: ['Питонично!', 'Идиоматично!', 'Коротко и ясно.'], wrong: ['Привычка из другого языка — бывает. Запомним!'], done: ['Ещё немного — и код будет выглядеть как у питониста со стажем.'] },
   agents: { right: ['Агент понял задачу!', 'Проверено, а не на слово!'], wrong: ['Ничего: проверка для того и нужна.'], done: ['Задача, план, проверка — так и работают с агентами.'] },
   docker: { right: ['Контейнер поднялся!', 'Собралось с первого раза!'], wrong: ['Бывает: docker logs подскажет.'], done: ['Работает не только у меня — работает везде.'] },
