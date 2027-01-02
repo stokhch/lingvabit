@@ -1268,3 +1268,4 @@ code,pre,kbd,.code-in,.mono,textarea{font-variant-ligatures:none;font-feature-se
 .learn-why{margin-top:8px;padding:8px 12px;border-radius:12px;background:light-dark(#fff9db,#3a3312);font-size:15px;text-align:left}
 .learn-card.dense{padding:12px}.learn-card.dense .term-big{font-size:22px;padding:8px 12px;margin:6px 0}.learn-card.dense>p{margin:6px 0;font-size:15.5px;line-height:1.45}
 .pl-ex>.sc-fig{margin:6px 0 8px;padding:4px}
+.pl-note{color:light-dark(#8a5a00,#ffd43b)}

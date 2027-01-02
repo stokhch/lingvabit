@@ -276,7 +276,7 @@ function startLesson(view, id) {
   // перед первым уроком раздела — сюжетная заставка с миссией
   const intro = node.kind === 'lesson' && node.k === 0 && !S().done[node.id] ? { title: `Миссия: ${u.title}`, text: q.story, theory: u.theory, anim: animFor(u.id) + unitSchemes(u) + galleryHtml(u.gallery), sub: `В конце раздела тебя ждёт глюк «${q.boss}».` } : null;
   cleanup = renderPlayer(view, {
-    title: `Раздел ${node.unit + 1}`, steps, kind: node.kind, nodeId: node.id, ci: C().ci, sql: C().sql, boss, intro, cheat: cheatHtml(u, node.unit + 1, C()),
+    title: `Раздел ${node.unit + 1}`, steps, kind: node.kind, nodeId: node.id, ci: C().ci, sql: C().sql, boss, intro, cheat: cheatHtml(u, node.unit + 1, C()), answers: C().units.flatMap(x => x.items.map(i => i.a)),
     onExit: () => { location.hash = 'path'; },
     onRetry: () => route(),
     onDone: () => {
@@ -308,7 +308,7 @@ function startReview(view) {
   if (!uids.length) uids = Object.entries(s.cards).filter(([uid]) => ofHere(uid)).sort((a, b) => a[1].ivl - b[1].ivl).slice(0, 8).map(([u]) => u);
   if (!uids.length) { location.hash = 'review'; return; }
   cleanup = renderPlayer(view, {
-    title: 'Повторение', steps: buildReview(C(), uids, s.cards, seeded(Date.now())), kind: 'review', nodeId: null, ci: C().ci, sql: C().sql,
+    title: 'Повторение', steps: buildReview(C(), uids, s.cards, seeded(Date.now())), kind: 'review', nodeId: null, ci: C().ci, sql: C().sql, answers: C().units.flatMap(x => x.items.map(i => i.a)),
     onExit: () => { location.hash = 'review'; }, onDone: () => { location.hash = 'path'; }
   });
 }

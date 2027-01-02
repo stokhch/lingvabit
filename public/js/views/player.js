@@ -6,6 +6,7 @@ import { schemeHtml } from '../energy/schemes.js';
 import { bit, say, glitch } from '../mascot.js';
 import * as fx from '../fx.js';
 import { isCorrect, normalize, exerciseItems, shuffle, itemKind } from '../lesson.js';
+import { checkWords } from '../answers.js';
 import { openDb, runSql, checkQuery } from '../pg.js';
 import { DEMO_TABLES } from '../data/pg-demo.js';
 import { store } from '../store.js';
@@ -269,7 +270,13 @@ export function renderPlayer(root, opts) {
       case 'choose': return a === ex.item.a;
       case 'meaning': return a === ex.item.q;
       case 'build': return isCorrect(a.join(' '), ex.item, opts.ci || itemKind(ex.item) !== 'code');
-      case 'type': return isCorrect(a, ex.item, opts.ci || itemKind(ex.item) !== 'code');
+      case 'type': {
+        // слова и понятия: засчитываем сокращения, другой порядок, окончания и мелкие опечатки; команды — строго
+        if (itemKind(ex.item) === 'code') return isCorrect(a, ex.item, opts.ci);
+        const r = checkWords(a, ex.item, opts.answers || []);
+        cur.note = r.note || '';
+        return r.ok;
+      }
       case 'output': case 'choice': return a === ex.a;
       case 'bug': return a === ex.bad;
       case 'order': return a.length === ex.parts.length && a.every((v, i) => ex.parts[v] === ex.parts[i]); // одинаковые плитки (например, две «}») взаимозаменяемы
@@ -283,7 +290,7 @@ export function renderPlayer(root, opts) {
     if (ex.type === 'match') return ok ? '' : '<div class="pl-ans">Пары собраны, но с ошибками. Эти карточки ещё встретятся в повторении.</div>';
     if (it) {
       const shown = ex.type === 'meaning' ? `<code class="pl-code-inline">${esc(it.a)}</code> — ${esc(it.q.toLowerCase())}` : `<code class="pl-code-inline">${esc(it.a)}</code>`;
-      return `${ok && ex.type !== 'type' && ex.type !== 'build' ? '' : `<div class="pl-ans">${ok ? 'Ответ' : 'Правильно'}: ${shown}</div>`}<div class="pl-h">${esc(it.h || '')}</div>`;
+      return `${ok && cur?.note ? `<div class="pl-ans pl-note">${esc(cur.note)}</div>` : ''}${ok && ex.type !== 'type' && ex.type !== 'build' ? '' : `<div class="pl-ans">${ok ? 'Ответ' : 'Правильно'}: ${shown}</div>`}<div class="pl-h">${esc(it.h || '')}</div>`;
     }
     if (ex.type === 'query') return '';
     if (ex.type === 'order') return `${ok ? '' : `<pre class="pl-pre">${esc(ex.parts.join('\n'))}</pre>`}<div class="pl-h">${md(ex.h || '')}</div>`;
