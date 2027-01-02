@@ -272,6 +272,21 @@ const SCHEMES = {
     }
   },
 
+  pressure: {
+    cap: 'Что видно: турбину крутит перепад давлений, а вакуум за ней делает перепад больше',
+    h: 286,
+    parts: { boiler: 'Котёл', turbine: 'Турбина', cond: 'Конденсатор', shrink: 'Пар становится водой' },
+    svg: hl => { const p = mk(hl); return [
+      p('boiler', `${box(6, 40, 78, 70, 'Котёл', '', '#fff4e6')}${note(45, 124, '10 МПа', '#c92a2a', 'middle')}${note(45, 136, '= 100 атмосфер', '#c92a2a', 'middle')}${note(45, 148, 'пар 540 °C', '#c92a2a', 'middle')}`),
+      pipe('M84 60H110', C.steam),
+      p('turbine', `<path d="M110 44L224 24V112L110 92Z" fill="#e7f5ff" stroke="#343a40" stroke-width="1.6"/><text x="167" y="64" text-anchor="middle" class="sc-l">Турбина</text>${note(167, 80, 'давление падает,', '#495057', 'middle')}${note(167, 92, 'пар толкает лопатки', '#495057', 'middle')}<path d="M118 132H216" stroke="#343a40" stroke-width="1.6" marker-end="url(#scar)"/><defs><marker id="scar" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#343a40"/></marker></defs>${note(167, 148, 'давление: высокое → низкое', '#343a40', 'middle')}`),
+      pipe('M224 68H246', C.steam, true, 3),
+      p('cond', `${box(246, 40, 108, 70, 'Конденсатор', '', '#e3fafc')}<path d="M256 90h88M256 98h88" stroke="${C.cool}" stroke-width="2"/>${note(300, 124, '4 кПа — в 25 раз', C.water, 'middle')}${note(300, 136, 'меньше атмосферы', C.water, 'middle')}${note(300, 148, 'пар → вода при 29 °C', C.water, 'middle')}`),
+      p('shrink', `<rect x="20" y="176" width="120" height="70" rx="6" fill="#fff5f5" stroke="${C.steam}" stroke-width="1.4" stroke-dasharray="4 3"/>${note(80, 196, '1 кг пара при 4 кПа', C.steam, 'middle')}${note(80, 210, 'занимает ≈ 35 м³', C.steam, 'middle')}${note(80, 224, '(как комната)', C.steam, 'middle')}<path d="M150 211H196" stroke="#343a40" stroke-width="2" marker-end="url(#scar)"/>${note(173, 204, 'холодные', '#495057', 'middle')}${note(173, 228, 'трубки', '#495057', 'middle')}<rect x="206" y="196" width="26" height="30" rx="3" fill="#d0ebff" stroke="${C.water}" stroke-width="1.4"/>${note(244, 206, '1 литр воды', C.water)}${note(244, 220, 'в 35 000 раз', C.water)}${note(244, 234, 'меньше места', C.water)}`),
+      `<text x="8" y="266" class="sc-s" text-anchor="start">Пар исчезает на трубках, освобождая место, — так и получается вакуум.</text><text x="8" y="280" class="sc-s" text-anchor="start">Насос откачивает только воздух, который просочился внутрь.</text>`
+    ].join(''); }
+  },
+
   fuelcost: {
     cap: 'Что видно: чем выше КПД, тем меньше топлива на каждый киловатт-час',
     h: 200,
