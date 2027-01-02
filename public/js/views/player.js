@@ -2,6 +2,7 @@
 // Ошибочные упражнения с командами возвращаются в конец урока (один раз), как в языковых приложениях.
 import { esc, md, icon, $, $$, resultTable, plural, confetti, modal } from '../ui.js';
 import { artFor, artTitle } from '../art/index.js';
+import { schemeHtml } from '../energy/schemes.js';
 import { bit, say, glitch } from '../mascot.js';
 import * as fx from '../fx.js';
 import { isCorrect, normalize, exerciseItems, shuffle, itemKind } from '../lesson.js';
@@ -142,6 +143,9 @@ export function renderPlayer(root, opts) {
 
   // Иллюстрация к карточке (тропа «Астрономия»): в уроке-знакомстве с подписью, в заданиях без неё
   function picFor(ex) {
+    // схема тропы ТЭС: в заданиях без подсветки и без подписи, чтобы не подсказывать ответ
+    if (ex.special && ex.scheme) return schemeHtml(ex.scheme.split(':')[0], { caption: false });
+    if (ex.item?.scheme && ['choose', 'type', 'build', 'meaning'].includes(ex.type)) return schemeHtml(ex.item.scheme.split(':')[0], { caption: false });
     const pic = ex.item?.pic;
     if (!pic || !['learn', 'choose', 'type', 'build', 'meaning'].includes(ex.type)) return '';
     return `<div class="pl-pic">${artFor(pic)}${ex.type === 'learn' ? `<span>${esc(artTitle(pic))}</span>` : ''}</div>`;
@@ -347,7 +351,7 @@ export function renderPlayer(root, opts) {
 
   const RENDER = {
     learn(ex, area) {
-      area.innerHTML = `<div class="learn-card">${itemKind(ex.item) === 'code' ? `<pre class="code-big">${esc(ex.item.a)}</pre>` : `<div class="term-big">${esc(ex.item.a)}</div>`}<p>${esc(ex.item.h || '')}</p>
+      area.innerHTML = `<div class="learn-card${ex.item.scheme || ex.item.ex ? ' dense' : ''}">${ex.item.scheme ? schemeHtml(ex.item.scheme) : ''}${itemKind(ex.item) === 'code' ? `<pre class="code-big">${esc(ex.item.a)}</pre>` : `<div class="term-big">${esc(ex.item.a)}</div>`}<p>${esc(ex.item.h || '')}</p>${ex.item.why ? `<p class="learn-why">${esc(ex.item.why)}</p>` : ''}
         ${ex.item.alt?.length ? `<p class="small muted">Так тоже можно: ${ex.item.alt.map(a => `<code>${esc(a)}</code>`).join(', ')}</p>` : ''}
         ${ex.item.ex ? `<div class="learn-ex"><div class="le-h">Пример программы</div><pre>${esc(ex.item.ex.code)}</pre><div class="le-out"><b>Результат:</b> <span>${esc(ex.item.ex.out)}</span></div></div>` : ''}</div>`;
     },

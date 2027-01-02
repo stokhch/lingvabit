@@ -1,0 +1,257 @@
+// Схемы тропы «ТЭС на газе и мазуте»: целая станция, котёл, турбина с конденсатором, ПГУ, мазутное хозяйство, баланс энергии.
+// schemeHtml('tps:boiler') рисует схему и подсвечивает деталь, о которой идёт речь; остальное приглушено.
+// Схемы рассчитаны на ширину телефона: viewBox 360 по ширине, подписи не мельче 10.
+
+const C = { fuel: '#e8590c', steam: '#e03131', water: '#1c7ed6', cool: '#15aabf', flue: '#868e96', power: '#f59f00', air: '#74b816', hot: '#ff922b' };
+
+const box = (x, y, w, h, label, sub = '', fill = '#f1f3f5') =>
+  `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${fill}" stroke="#343a40" stroke-width="1.6"/>` +
+  `<text x="${x + w / 2}" y="${y + h / 2 + (sub ? -2 : 4)}" text-anchor="middle" class="sc-l">${label}</text>` +
+  (sub ? `<text x="${x + w / 2}" y="${y + h / 2 + 11}" text-anchor="middle" class="sc-s">${sub}</text>` : '');
+const pipe = (d, color, flow = true, w = 4) => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"${flow ? ' class="sc-flow"' : ''}/>`;
+const note = (x, y, t, color = '#343a40', anchor = 'start') => `<text x="${x}" y="${y}" class="sc-n" fill="${color}" text-anchor="${anchor}">${t}</text>`;
+const flame = (x, y, s = 1) => `<path class="sc-flame" d="M${x} ${y}c${-8 * s} ${-6 * s} ${-6 * s} ${-16 * s} 0 ${-24 * s}c${1 * s} ${8 * s} ${9 * s} ${10 * s} ${6 * s} ${18 * s}c${4 * s} ${-3 * s} ${4 * s} ${-8 * s} ${3 * s} ${-11 * s}c${6 * s} ${8 * s} ${3 * s} ${15 * s} ${-9 * s} ${17 * s}z" fill="${C.hot}" stroke="${C.fuel}" stroke-width="1.2"/>`;
+const legend = (y, items) => items.map(([t, c], i) => {
+  const x = 8 + (i % 3) * 118, yy = y + Math.floor(i / 3) * 15;
+  return `<path d="M${x} ${yy}h18" stroke="${c}" stroke-width="4" stroke-linecap="round"/><text x="${x + 24}" y="${yy + 4}" class="sc-s" text-anchor="start">${t}</text>`;
+}).join('');
+
+// part(id, svg): деталь, которую можно подсветить
+const mk = (hl) => (id, svg) => `<g class="sc-part${hl ? (hl === id ? ' hl' : ' dim') : ''}">${svg}</g>`;
+
+const SCHEMES = {
+  tps: {
+    cap: 'Тепловая электростанция: вода ходит по кругу, топливо превращается в ток',
+    h: 262,
+    parts: { fuel: 'Топливо', boiler: 'Котёл', turbine: 'Турбина', gen: 'Генератор', cond: 'Конденсатор', pump: 'Насос', tower: 'Градирня', stack: 'Дымовая труба', grid: 'Сеть' },
+    svg: hl => { const p = mk(hl); return [
+      p('stack', `<path d="M22 118V22h18v96" fill="#dee2e6" stroke="#343a40" stroke-width="1.6"/>${note(31, 16, 'Труба', '#343a40', 'middle')}<path class="sc-smoke" d="M31 20c-6-8 6-10 0-18" stroke="${C.flue}" stroke-width="3" fill="none"/>`),
+      pipe('M60 86H40', C.flue),
+      p('fuel', `${box(4, 196, 62, 34, 'Газ', 'или мазут', '#fff4e6')}`),
+      pipe('M50 196V178H62', C.fuel),
+      p('boiler', `${box(60, 70, 72, 112, 'Котёл', '')}${flame(84, 172)}${flame(104, 172, .8)}<path d="M72 84h48M72 94h48M72 104h48" stroke="${C.water}" stroke-width="2.5"/>`),
+      pipe('M112 70V40H170', C.steam),
+      note(120, 34, 'пар 540 °C', C.steam),
+      p('turbine', `<path d="M170 26L240 14V80L170 68Z" fill="#e7f5ff" stroke="#343a40" stroke-width="1.6"/><text x="205" y="51" text-anchor="middle" class="sc-l">Турбина</text>`),
+      `<path d="M240 47h16" stroke="#343a40" stroke-width="4"/>`,
+      p('gen', `${box(256, 28, 50, 38, 'Генера-', 'тор', '#fff9db')}`),
+      pipe('M306 47H326', C.power),
+      p('grid', `<text x="340" y="44" text-anchor="middle" font-size="18">⚡</text>${note(340, 62, 'сеть', '#343a40', 'middle')}`),
+      pipe('M205 80V108', C.steam, true, 3),
+      p('cond', `${box(166, 108, 78, 40, 'Конден-', 'сатор', '#e3fafc')}`),
+      pipe('M205 148V206H162', C.water),
+      p('pump', `<circle cx="150" cy="206" r="12" fill="#e7f5ff" stroke="#343a40" stroke-width="1.6"/><path d="M144 206h10l-4-4m4 4l-4 4" stroke="#343a40" stroke-width="1.6" fill="none"/>${note(150, 230, 'насос', '#343a40', 'middle')}`),
+      pipe('M138 206H120V182', C.water),
+      pipe('M244 118H282', C.cool), pipe('M282 140H244', C.cool),
+      p('tower', `<path d="M276 196c6-22 6-44-2-74h56c-8 30-8 52-2 74z" fill="#f1f3f5" stroke="#343a40" stroke-width="1.6"/><text x="302" y="170" text-anchor="middle" class="sc-l">Градир-</text><text x="302" y="184" text-anchor="middle" class="sc-l">ня</text><path class="sc-smoke" d="M294 118c-5-8 5-10 0-18M310 118c-5-8 5-10 0-18" stroke="#adb5bd" stroke-width="3" fill="none"/>`),
+      legend(240, [['топливо', C.fuel], ['пар', C.steam], ['вода', C.water], ['охлаждение', C.cool], ['дым', C.flue], ['ток', C.power]])
+    ].join(''); }
+  },
+
+  boiler: {
+    cap: 'Котёл: куда уходит тепло топлива',
+    h: 262,
+    parts: { burner: 'Горелка', fan: 'Вентилятор', furnace: 'Топка', eco: 'Экономайзер', aph: 'Воздухоподогреватель', stack: 'Уходящие газы', o2: 'Кислородомер', walls: 'Стенки котла' },
+    svg: hl => { const p = mk(hl); return [
+      p('walls', `<rect x="60" y="20" width="120" height="190" rx="10" fill="none" stroke="#343a40" stroke-width="5" stroke-dasharray="2 0"/>${note(120, 226, 'стенки: теряется ≈ 0,5% (q5)', '#495057', 'middle')}`),
+      p('furnace', `<rect x="66" y="26" width="108" height="178" rx="6" fill="#fff4e6"/><text x="120" y="44" text-anchor="middle" class="sc-l">Топка</text>${flame(110, 190, 1.4)}${flame(135, 190, 1.1)}<path d="M74 60v120M166 60v120" stroke="${C.water}" stroke-width="3"/>${note(120, 112, 'трубы с водой', C.water, 'middle')}${note(120, 126, 'забирают тепло', C.water, 'middle')}`),
+      p('burner', `<path d="M40 180h26" stroke="${C.fuel}" stroke-width="7" stroke-linecap="round"/>${note(6, 166, 'горелка')}`),
+      pipe('M6 196H40V184', C.fuel), note(6, 208, 'топливо', C.fuel),
+      p('fan', `<circle cx="22" cy="132" r="12" fill="#ebfbee" stroke="#343a40" stroke-width="1.6"/><path class="sc-spin" d="M22 122v20M12 132h20" stroke="#343a40" stroke-width="2"/>${note(4, 112, 'воздух')}`),
+      pipe('M34 132H50V176', C.air),
+      pipe('M174 40H210V70', C.flue),
+      p('eco', `${box(196, 70, 74, 34, 'Экономайзер', 'дым греет воду', '#e7f5ff')}`),
+      pipe('M233 104V124', C.flue),
+      p('aph', `${box(196, 124, 74, 34, 'Воздухо-', 'подогреватель', '#ebfbee')}`),
+      pipe('M196 141H184V150', C.air, false, 2),
+      pipe('M270 141H300V40', C.flue),
+      p('stack', `<path d="M300 40V14h18v26" fill="#dee2e6" stroke="#343a40" stroke-width="1.6"/>${note(294, 12, 'дым 110–150 °C: q2 ≈ 5–7%', '#c92a2a', 'end')}${note(294, 26, 'самая большая потеря', '#495057', 'end')}`),
+      p('o2', `<circle cx="300" cy="170" r="14" fill="#fff" stroke="#343a40" stroke-width="1.6"/><text x="300" y="174" text-anchor="middle" class="sc-s">O₂</text><path d="M300 156v-10" stroke="#343a40" stroke-width="1.6"/>${note(300, 198, 'кислород', '#343a40', 'middle')}${note(300, 210, 'в дыме 1–3%', '#343a40', 'middle')}`),
+      legend(240, [['топливо', C.fuel], ['воздух', C.air], ['дым', C.flue]])
+    ].join(''); }
+  },
+
+  balance: {
+    cap: 'Куда уходит энергия топлива на паровом блоке',
+    h: 214,
+    parts: {},
+    svg: () => {
+      const rows = [['Топливо', 100, '#e8590c'], ['Потери котла (дым, стенки)', 7, '#adb5bd'], ['Конденсатор и градирня', 52, '#15aabf'], ['Собственные нужды станции', 3, '#868e96'], ['Отдано в сеть', 38, '#f59f00']];
+      return rows.map(([t, v, c], i) => { const y = 12 + i * 38; return `<text x="8" y="${y + 10}" class="sc-n" text-anchor="start">${t}</text><rect x="8" y="${y + 15}" width="${v * 2.9}" height="14" rx="4" fill="${c}"/><text x="${14 + v * 2.9}" y="${y + 26}" class="sc-l" text-anchor="start">${v}%</text>`; }).join('') +
+        `<text x="8" y="206" class="sc-s" text-anchor="start">Больше половины тепла уходит в конденсатор: так устроена тепловая машина.</text>`;
+    }
+  },
+
+  turbine: {
+    cap: 'Турбина и конденсатор: вакуум, регенерация и промперегрев',
+    h: 262,
+    parts: { hp: 'Часть высокого давления', lp: 'Часть низкого давления', reheat: 'Промперегрев', regen: 'Регенерация', cond: 'Конденсатор', vacuum: 'Вакуум', cool: 'Охлаждающая вода', pump: 'Питательный насос' },
+    svg: hl => { const p = mk(hl); return [
+      note(8, 20, 'из котла', C.steam), pipe('M8 30H40', C.steam),
+      p('hp', `<path d="M40 14L96 24V56L40 66Z" fill="#e7f5ff" stroke="#343a40" stroke-width="1.6"/><text x="66" y="44" text-anchor="middle" class="sc-l">ЦВД</text>${note(66, 80, 'высокое', '#495057', 'middle')}${note(66, 92, 'давление', '#495057', 'middle')}`),
+      p('reheat', `${pipe('M96 30H120V6H170V30', C.steam, true, 3)}${note(145, 20, 'снова в котёл', C.steam, 'middle')}`),
+      p('lp', `<path d="M170 20L270 4V96L170 80Z" fill="#e7f5ff" stroke="#343a40" stroke-width="1.6"/><text x="220" y="54" text-anchor="middle" class="sc-l">ЦНД</text>${note(220, 110, 'низкое давление', '#495057', 'middle')}`),
+      p('regen', `${pipe('M200 80V150H130', C.steam, true, 2.5)}${box(80, 136, 50, 28, 'ПНД', '', '#fff5f5')}${note(105, 180, 'подогрев воды', '#c92a2a', 'middle')}${note(105, 192, 'паром отбора', '#c92a2a', 'middle')}`),
+      pipe('M250 96V124', C.steam, true, 3),
+      p('cond', `${box(206, 124, 96, 52, 'Конденсатор', '', '#e3fafc')}<path d="M214 160h80M214 166h80" stroke="${C.cool}" stroke-width="2"/>`),
+      p('vacuum', `<circle cx="326" cy="132" r="14" fill="#fff" stroke="#343a40" stroke-width="1.6"/><path d="M326 132l6-7" stroke="#c92a2a" stroke-width="2"/>${note(326, 158, '4 кПа', '#343a40', 'middle')}${note(326, 170, 'вакуум', '#343a40', 'middle')}`),
+      p('cool', `${pipe('M302 160H348V200', C.cool)}${pipe('M206 166H190V200', C.cool)}${note(270, 212, 'охлаждающая вода из градирни', C.cool, 'middle')}`),
+      pipe('M254 176V196', C.water, true, 3),
+      pipe('M254 196H60V150', C.water),
+      p('pump', `<circle cx="60" cy="150" r="11" fill="#e7f5ff" stroke="#343a40" stroke-width="1.6"/>${note(18, 136, 'в котёл')}`),
+      pipe('M80 150H71', C.water, false, 3),
+      legend(236, [['пар', C.steam], ['вода', C.water], ['охлаждение', C.cool]])
+    ].join(''); }
+  },
+
+  ccgt: {
+    cap: 'Парогазовая установка: газ работает дважды',
+    h: 262,
+    parts: { comp: 'Компрессор', cc: 'Камера сгорания', gt: 'Газовая турбина', hrsg: 'Котёл-утилизатор', st: 'Паровая турбина', cond: 'Конденсатор', stack: 'Труба' },
+    svg: hl => { const p = mk(hl); return [
+      note(4, 26, 'воздух', C.air), pipe('M6 57H20', C.air),
+      p('comp', `<path d="M26 34L70 44V70L26 80Z" fill="#ebfbee" stroke="#343a40" stroke-width="1.6"/>${note(48, 96, 'компрес-', '#343a40', 'middle')}${note(48, 108, 'сор', '#343a40', 'middle')}`),
+      p('cc', `${box(76, 36, 44, 40, '', '', '#fff4e6')}${flame(98, 70, .9)}${note(98, 30, 'горит газ', C.fuel, 'middle')}`),
+      pipe('M98 118V76', C.fuel), note(98, 132, 'газ', C.fuel, 'middle'),
+      p('gt', `<path d="M126 44L176 32V82L126 70Z" fill="#fff4e6" stroke="#343a40" stroke-width="1.6"/>${note(151, 98, 'газовая', '#343a40', 'middle')}${note(151, 110, 'турбина', '#343a40', 'middle')}${note(151, 122, '≈ ⅔ мощности', C.power, 'middle')}`),
+      `<path d="M20 57h-8M176 57h10" stroke="#343a40" stroke-width="3"/>`,
+      pipe('M176 57H200', C.hot), note(188, 24, '≈ 580 °C', C.fuel, 'middle'),
+      p('hrsg', `${box(200, 20, 82, 90, '', '', '#fff4e6')}<text x="241" y="46" text-anchor="middle" class="sc-l">Котёл-</text><text x="241" y="60" text-anchor="middle" class="sc-l">утилизатор</text><path d="M212 80h58M212 92h58" stroke="${C.water}" stroke-width="2.5"/>${note(241, 104, 'без горелок', '#495057', 'middle')}`),
+      pipe('M282 30H300V18', C.flue),
+      p('stack', `<path d="M300 18V4h16v14" fill="#dee2e6" stroke="#343a40" stroke-width="1.6"/>${note(322, 30, '≈ 90 °C', C.flue, 'start')}`),
+      pipe('M241 110V150H220', C.steam),
+      p('st', `<path d="M220 136L160 128V180L220 172Z" fill="#e7f5ff" stroke="#343a40" stroke-width="1.6"/>${note(190, 196, 'паровая турбина', '#343a40', 'middle')}${note(190, 208, '≈ ⅓ мощности', C.power, 'middle')}`),
+      pipe('M160 154H120', C.steam, true, 3),
+      p('cond', `${box(56, 138, 64, 34, 'Конден-', 'сатор', '#e3fafc')}`),
+      pipe('M88 172V222H282V110', C.water),
+      note(185, 218, 'вода обратно в котёл', C.water, 'middle'),
+      legend(236, [['воздух', C.air], ['газ', C.fuel], ['выхлоп', C.hot], ['пар', C.steam], ['вода', C.water], ['дым', C.flue]])
+    ].join(''); }
+  },
+
+  fuel: {
+    cap: 'Путь газа и мазута к горелке',
+    h: 226,
+    parts: { tank: 'Бак мазута', heater: 'Подогреватель', filter: 'Фильтр', nozzle: 'Форсунка', gas: 'Газ', burner: 'Горелка' },
+    svg: hl => { const p = mk(hl); return [
+      p('tank', `<rect x="6" y="100" width="70" height="60" rx="10" fill="#343a40"/><rect x="6" y="118" width="70" height="42" rx="6" fill="#212529"/><text x="41" y="96" text-anchor="middle" class="sc-l">Бак мазута</text>${note(41, 176, 'держат тёплым', C.fuel, 'middle')}<path d="M16 148h50" stroke="${C.steam}" stroke-width="2.5" stroke-dasharray="4 3"/>`),
+      pipe('M76 136H100', C.fuel),
+      p('heater', `${box(100, 118, 58, 36, 'Подогрев', 'до 120 °C', '#fff5f5')}`),
+      pipe('M158 136H176', C.fuel),
+      p('filter', `${box(176, 118, 46, 36, 'Фильтр', '', '#f8f9fa')}`),
+      pipe('M222 136H262', C.fuel),
+      p('nozzle', `<path d="M262 128l16 8-16 8z" fill="#495057"/><path class="sc-flow" d="M282 136l26-12M282 136l30 0M282 136l26 12" stroke="${C.fuel}" stroke-width="2" stroke-dasharray="2 4"/>${note(290, 168, 'мелкие капли', '#343a40', 'middle')}`),
+      p('gas', `${pipe('M6 40H262', '#fab005')}${note(6, 30, 'газ из магистрали', '#e67700')}<rect x="120" y="32" width="26" height="16" rx="3" fill="#fff" stroke="#343a40" stroke-width="1.4"/>${note(133, 64, 'регулятор', '#343a40', 'middle')}`),
+      p('burner', `<rect x="262" y="30" width="20" height="120" rx="6" fill="#ced4da" stroke="#343a40" stroke-width="1.4"/>${flame(316, 100, 1.6)}${note(300, 20, 'горелка', '#343a40', 'middle')}`),
+      `<text x="8" y="206" class="sc-s" text-anchor="start">Холодный мазут густой, как мёд: его греют, чтобы он тёк и распылялся.</text>`
+    ].join(''); }
+  },
+
+  chp: {
+    cap: 'ТЭЦ: пар из отбора турбины греет воду для города',
+    h: 262,
+    parts: { boiler: 'Котёл', turbine: 'Паровая турбина (ПТ)', gen: 'Генератор', extract: 'Отбор пара', heater: 'Сетевой подогреватель', city: 'Тепло в город', cond: 'Конденсатор' },
+    svg: hl => { const p = mk(hl); return [
+      p('boiler', `${box(6, 60, 64, 100, 'Котёл', '')}${flame(26, 150)}${flame(44, 150, .8)}`),
+      pipe('M38 60V30H110', C.steam),
+      p('turbine', `<path d="M110 16L200 4V82L110 70Z" fill="#e7f5ff" stroke="#343a40" stroke-width="1.6"/><text x="155" y="40" text-anchor="middle" class="sc-l">Паровая</text><text x="155" y="54" text-anchor="middle" class="sc-l">турбина</text>`),
+      `<path d="M200 43h14" stroke="#343a40" stroke-width="4"/>`,
+      p('gen', `${box(214, 24, 52, 38, 'Генера-', 'тор', '#fff9db')}`),
+      pipe('M266 43H290', C.power), `<text x="306" y="48" text-anchor="middle" font-size="18">⚡</text>`,
+      p('extract', `${pipe('M150 76V120', C.steam, true, 3)}${note(156, 104, 'отбор', C.steam)}${note(156, 116, '≈ 120 °C', C.steam)}`),
+      p('heater', `${box(112, 120, 80, 38, 'Сетевой', 'подогреватель', '#fff5f5')}`),
+      p('city', `${pipe('M192 132H262', '#f03e3e')}${pipe('M262 150H192', '#4dabf7')}<path d="M262 116l18-14 18 14v40h-36z" fill="#fff" stroke="#343a40" stroke-width="1.6"/><rect x="274" y="130" width="12" height="12" fill="#ffe066"/>${note(282, 176, 'дома:', '#343a40', 'middle')}${note(282, 188, 'батареи', '#343a40', 'middle')}${note(226, 126, '90 °C', '#f03e3e', 'middle')}${note(226, 166, '50 °C', '#1c7ed6', 'middle')}`),
+      pipe('M190 82V196', C.steam, true, 2.5),
+      p('cond', `${box(160, 196, 64, 30, 'Конденсатор', '', '#e3fafc')}${note(232, 210, 'летом сюда', '#495057')}${note(232, 222, 'идёт больше пара', '#495057')}`),
+      pipe('M152 158V176H38V160', C.water), pipe('M160 212H90V176', C.water, false, 3),
+      legend(240, [['пар', C.steam], ['вода станции', C.water], ['горячая сетевая', '#f03e3e'], ['обратная сетевая', '#4dabf7'], ['ток', C.power]])
+    ].join(''); }
+  },
+
+  chart: {
+    cap: 'Энергетическая характеристика: норматив читают по графику',
+    h: 250,
+    parts: { line: 'График характеристики', point: 'Точка нагрузки', fact: 'Факт', out: 'За пределами графика' },
+    svg: hl => { const p = mk(hl);
+      const X = n => 46 + (n - 100) * 1.35, Y = q => 200 - (q - 200) * 0.45;   // N: 100…300 МВт, q: 200…560
+      const pts = [[120, 470], [160, 400], [200, 350], [240, 318], [280, 300]];
+      return [
+        `<path d="M46 14V200H330" fill="none" stroke="#343a40" stroke-width="1.6"/>`,
+        note(8, 14, 'расход', '#343a40'), note(8, 26, 'тепла', '#343a40'), note(330, 232, 'мощность N, МВт', '#343a40', 'end'),
+        [120, 160, 200, 240, 280].map(n => note(X(n), 214, n, '#495057', 'middle')).join(''),
+        p('line', `<path d="M${pts.map(([n, q]) => `${X(n)} ${Y(q)}`).join('L')}" fill="none" stroke="#1c7ed6" stroke-width="3"/>${pts.map(([n, q]) => `<circle cx="${X(n)}" cy="${Y(q)}" r="4" fill="#1c7ed6"/>`).join('')}${note(X(120) + 10, Y(470) - 4, 'точки графика (испытания)', '#1c7ed6')}`),
+        p('point', `<path d="M${X(220)} 200V${Y(334)}H46" fill="none" stroke="#e8590c" stroke-width="1.8" stroke-dasharray="4 3"/><circle cx="${X(220)}" cy="${Y(334)}" r="5" fill="#e8590c"/>${note(X(220) - 8, Y(334) + 16, 'норматив при 220 МВт:', '#e8590c', 'end')}${note(X(220) - 8, Y(334) + 28, 'по прямой между точками', '#e8590c', 'end')}`),
+        p('fact', `<circle cx="${X(220)}" cy="${Y(352)}" r="5" fill="#c92a2a"/>${note(X(220) - 8, Y(352) - 4, 'факт выше нормы = перерасход', '#c92a2a', 'end')}`),
+        p('out', `<path d="M${X(280)} ${Y(300)}L${X(300)} ${Y(292)}" stroke="#adb5bd" stroke-width="3" stroke-dasharray="3 4"/>${note(X(300) + 4, Y(292) - 34, 'дальше графика', '#868e96', 'end')}${note(X(300) + 4, Y(292) - 22, 'верить нельзя', '#868e96', 'end')}`)
+      ].join(''); }
+  },
+
+  phase: {
+    cap: 'Как вода становится паром: сначала греется, потом кипит, потом перегревается',
+    h: 250,
+    parts: { water: 'Нагрев воды', boil: 'Кипение', super: 'Перегрев пара' },
+    svg: hl => { const p = mk(hl); return [
+      `<path d="M40 14V200H350" fill="none" stroke="#343a40" stroke-width="1.6"/>`,
+      note(8, 14, 't, °C', '#343a40'), note(350, 218, 'сколько тепла дали 1 кг, кДж', '#343a40', 'end'),
+      p('water', `<path d="M40 190L86 130" stroke="${C.water}" stroke-width="4" stroke-linecap="round"/>${note(48, 118, 'вода греется', C.water)}${note(48, 130, '0 → 100 °C', C.water)}${note(63, 214, '420', '#495057', 'middle')}`),
+      p('boil', `<path d="M86 130H262" stroke="#7048e8" stroke-width="4" stroke-linecap="round"/>${note(174, 122, 'кипит при 100 °C: тепло идёт', '#7048e8', 'middle')}${note(174, 150, 'на превращение в пар,', '#7048e8', 'middle')}${note(174, 162, 'температура не растёт', '#7048e8', 'middle')}${note(174, 180, 'скрытая теплота ≈ 2260 кДж', '#c92a2a', 'middle')}`),
+      p('super', `<path d="M262 130L330 40" stroke="${C.steam}" stroke-width="4" stroke-linecap="round"/>${note(324, 30, 'перегретый пар', C.steam, 'end')}`),
+      `<path d="M86 196v8M262 196v8" stroke="#343a40" stroke-width="1.6"/>`,
+      note(8, 134, '100', '#495057'),
+      `<text x="8" y="244" class="sc-s" text-anchor="start">Больше всего тепла уходит не на нагрев, а на само превращение воды в пар.</text>`
+    ].join(''); }
+  },
+
+  enthalpy: {
+    cap: 'Энтальпия по кругу: сколько тепла несёт 1 кг воды и пара',
+    h: 262,
+    parts: { boiler: 'Котёл', turbine: 'Турбина', cond: 'Конденсатор' },
+    svg: hl => { const p = mk(hl); return [
+      p('boiler', `${box(8, 80, 90, 90, 'Котёл', '')}${flame(44, 160)}${note(53, 186, 'добавил', '#c92a2a', 'middle')}${note(53, 198, '3475 − 135 =', '#c92a2a', 'middle')}${note(53, 210, '3340 кДж/кг', '#c92a2a', 'middle')}`),
+      pipe('M53 80V30H200', C.steam), note(120, 22, 'пар: h = 3475 кДж/кг', C.steam, 'middle'),
+      p('turbine', `<path d="M200 14L290 2V80L200 68Z" fill="#e7f5ff" stroke="#343a40" stroke-width="1.6"/><text x="245" y="44" text-anchor="middle" class="sc-l">Турбина</text>${note(300, 96, 'забрала в работу', C.power, 'end')}${note(300, 108, '3475 − 2250 = 1225', C.power, 'end')}`),
+      pipe('M245 80V126', C.steam, true, 3), note(252, 140, 'h = 2250', C.steam),
+      p('cond', `${box(200, 150, 90, 36, 'Конденсатор', '', '#e3fafc')}${note(300, 204, 'отдал воде: 2250 − 125 = 2125', C.cool, 'end')}`),
+      pipe('M200 168H120V186', C.water), note(150, 162, 'h = 125', C.water, 'middle'),
+      pipe('M120 186V220H53V170', C.water), note(100, 236, 'насос: +10 → h = 135', C.water, 'middle'),
+      `<text x="8" y="256" class="sc-s" text-anchor="start">КПД = 1225 / 3340 ≈ 37%: столько тепла стало работой.</text>`
+    ].join(''); }
+  },
+
+  exergy: {
+    cap: 'Энергия и эксергия: где станция теряет тепло и где — возможность делать ток',
+    h: 300,
+    parts: { energy: 'Потери энергии', exergy: 'Потери эксергии' },
+    svg: hl => { const p = mk(hl);
+      const bars = (x, rows) => { let y = 40; return rows.map(([t, v, c]) => { const h = v * 2.2, r = `<rect x="${x}" y="${y}" width="56" height="${h}" fill="${c}" stroke="#fff" stroke-width="1"/>${h >= 12 ? `<text x="${x + 62}" y="${y + h / 2 + 4}" class="sc-s" text-anchor="start">${t} ${v}%</text>` : ''}`; y += h; return r; }).join(''); };
+      return [
+        p('energy', `<text x="8" y="20" class="sc-l" text-anchor="start">По энергии (теплу)</text>${bars(8, [['конденсатор', 52, '#15aabf'], ['дым и стенки', 7, '#adb5bd'], ['свои нужды', 3, '#868e96'], ['в сеть', 38, '#f59f00']])}`),
+        p('exergy', `<text x="186" y="20" class="sc-l" text-anchor="start">По эксергии (работе)</text>${bars(186, [['горение', 30, '#e8590c'], ['теплообмен', 20, '#ff922b'], ['турбина', 6, '#74c0fc'], ['дым', 2, '#adb5bd'], ['конденсатор', 3, '#15aabf'], ['в сеть', 39, '#f59f00']])}`),
+        `<text x="8" y="276" class="sc-s" text-anchor="start">По теплу больше всего уходит в конденсатор, но это тепло уже почти</text><text x="8" y="290" class="sc-s" text-anchor="start">ни на что не годно. Возможность делать ток теряется в топке и в котле.</text>`
+      ].join(''); }
+  },
+
+  fuelcost: {
+    cap: 'Сколько условного топлива уходит на 1 кВт·ч',
+    h: 200,
+    parts: {},
+    svg: () => {
+      const rows = [['Старый паровой блок, КПД 35%', 350], ['Современный паровой, КПД 41%', 300], ['ТЭЦ зимой (с учётом тепла)', 250], ['ПГУ, КПД 56%', 220]];
+      return rows.map(([t, v], i) => { const y = 10 + i * 40; return `<text x="8" y="${y + 10}" class="sc-n" text-anchor="start">${t}</text><rect x="8" y="${y + 15}" width="${v * 0.8}" height="14" rx="4" fill="${i === 3 ? '#2f9e44' : '#e8590c'}"/><text x="${14 + v * 0.8}" y="${y + 26}" class="sc-l" text-anchor="start">${v} г</text>`; }).join('') +
+        `<text x="8" y="186" class="sc-s" text-anchor="start">Меньше граммов — экономичнее. b ≈ 123 / КПД.</text>`;
+    }
+  }
+};
+
+export const SCHEME_IDS = Object.keys(SCHEMES);
+export const schemeParts = id => SCHEMES[id]?.parts || {};
+
+// ref — 'tps' или 'tps:boiler' (схема и подсвеченная деталь)
+export function schemeHtml(ref, { caption = true } = {}) {
+  if (!ref) return '';
+  const [id, hl] = String(ref).split(':');
+  const s = SCHEMES[id];
+  if (!s) return '';
+  const cap = hl && s.parts[hl] ? `На схеме подсвечено: ${s.parts[hl].toLowerCase()}` : s.cap;
+  return `<figure class="sc-fig"><svg viewBox="0 0 360 ${s.h}" role="img" aria-label="${cap}">${s.svg(hl)}</svg>${caption ? `<figcaption>${cap}</figcaption>` : ''}</figure>`;
+}

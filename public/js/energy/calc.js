@@ -32,3 +32,16 @@ export function fluegasLoss({ tFlue, tAir = 20, o2, fuel = 'gas' }) {
 
 // Примерный КПД котла брутто: 100 − q2 − q3 − q5 (q3 — недожог, q5 — через стенки)
 export const boilerEff = ({ q2, co = 0, q5 = 0.5 }) => Math.max(0, 100 - q2 - Math.min(3, co / 1000 * 3) - q5);
+
+// Учебная энергетическая характеристика блока: мощность N (МВт) → удельный расход тепла (условные единицы)
+export const TRAIN_CHART = [[120, 470], [160, 400], [200, 350], [240, 318], [280, 300]];
+
+// Норматив по графику: интерполяция по прямой между соседними точками. out — нагрузка за пределами графика
+export function interp(points, x) {
+  const p = [...points].sort((a, b) => a[0] - b[0]);
+  const out = x < p[0][0] || x > p[p.length - 1][0];
+  let i = p.findIndex(q => q[0] >= x);
+  if (i <= 0) i = i === 0 ? 1 : p.length - 1;
+  const [x0, y0] = p[i - 1], [x1, y1] = p[i];
+  return { value: y0 + (y1 - y0) * (x - x0) / (x1 - x0), out };
+}

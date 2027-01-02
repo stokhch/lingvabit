@@ -1,7 +1,8 @@
 // Песочница тропы «Эффективность ТЭС на газе и мазуте»: расход топлива блока и потери котла.
 import { $, $$ } from '../ui.js';
 import { bit } from '../mascot.js';
-import { FUELS, fuelUse, airExcess, fluegasLoss, boilerEff } from '../energy/calc.js';
+import { FUELS, fuelUse, airExcess, fluegasLoss, boilerEff, interp, TRAIN_CHART } from '../energy/calc.js';
+import { schemeHtml } from '../energy/schemes.js';
 import { sfx } from '../sfx.js';
 
 const f = (n, d = 0) => Number.isFinite(n) ? n.toLocaleString('ru-RU', { maximumFractionDigits: d, minimumFractionDigits: d }) : '—';
@@ -11,10 +12,10 @@ export function renderEnergyLab(view) {
   const draw = () => {
     view.innerHTML = `<section class="band">
       <div class="row gap">${bit('think', 72)}<div><h1>Энерголаборатория</h1><p class="lead">Прикидки для тепловой станции: сколько топлива сжигает блок и сколько денег даёт каждый процент КПД, а ещё где котёл теряет тепло. Цифры — для оценки.</p></div></div>
-      <div class="aid-tabs"><button class="btn ${tab === 'fuel' ? '' : 'ghost'}" data-t="fuel">Расход топлива</button><button class="btn ${tab === 'boiler' ? '' : 'ghost'}" data-t="boiler">Потери котла</button></div>
+      <div class="aid-tabs"><button class="btn ${tab === 'fuel' ? '' : 'ghost'}" data-t="fuel">Расход топлива</button><button class="btn ${tab === 'boiler' ? '' : 'ghost'}" data-t="boiler">Потери котла</button><button class="btn ${tab === 'norm' ? '' : 'ghost'}" data-t="norm">Норматив</button></div>
       <div id="el-box"></div></section>`;
     $$('[data-t]', view).forEach(b => b.onclick = () => { tab = b.dataset.t; sfx('tap'); draw(); });
-    (tab === 'fuel' ? fuel : boiler)($('#el-box', view));
+    ({ fuel, boiler, norm })[tab]($('#el-box', view));
   };
 
   function fuel(box) {
@@ -75,6 +76,26 @@ export function renderEnergyLab(view) {
         <p class="small muted">Потерю q2 считаем по формуле Зигерта: разница температур дыма и воздуха, делённая на долю CO₂ в дыме. α ≈ 21 / (21 − O₂).</p>`;
     };
     $$('input, select', box).forEach(i => i.oninput = upd);
+    upd();
+  }
+
+  function norm(box) {
+    box.innerHTML = `<div class="card el-form">
+      <p class="small muted">Учебный график блока: расход тепла при разной мощности. Введи нагрузку и фактический расход — получишь норматив и перерасход.</p>
+      ${schemeHtml('chart', { caption: false })}
+      <label>Средняя нагрузка N, МВт <input id="el-n" type="range" min="100" max="300" step="5" value="220"><b id="el-nv"></b></label>
+      <label>Фактический расход <input id="el-fact" type="number" value="345" min="0"></label>
+      <div id="el-no" aria-live="polite"></div></div>`;
+    const upd = () => {
+      const n = +$('#el-n', box).value, fact = +$('#el-fact', box).value || 0;
+      $('#el-nv', box).textContent = n + ' МВт';
+      const r = interp(TRAIN_CHART, n), d = (fact - r.value) / r.value * 100;
+      $('#el-no', box).innerHTML = `<div class="el-grid">
+          <div class="stat"><b>${f(r.value)}</b><span>норматив при ${n} МВт</span></div>
+          <div class="stat"><b>${d > 0 ? '+' : ''}${f(d, 1)}%</b><span>${d > 0.5 ? 'перерасход' : d < -0.5 ? 'экономия' : 'в норме'}</span></div></div>
+        ${r.out ? '<p class="el-tip">Нагрузка за пределами графика: норматив получен продлением линии, доверять ему нельзя. Такую точку помечают.</p>' : `<p class="el-tip">Норматив найден интерполяцией между точками графика. ${d > 0.5 ? 'Факт выше нормы: ищите причину — дым, вакуум, воздух, собственные нужды.' : 'Блок работает не хуже нормы.'}</p>`}`;
+    };
+    $$('input', box).forEach(i => i.oninput = upd);
     upd();
   }
 

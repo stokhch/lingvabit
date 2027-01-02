@@ -1244,3 +1244,27 @@ code,pre,kbd,.code-in,.mono,textarea{font-variant-ligatures:none;font-feature-se
 .update-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:60;display:flex;gap:12px;align-items:center;padding:10px 12px 10px 16px;border-radius:16px;background:var(--ink,#16302c);color:var(--bg,#fff);box-shadow:0 8px 24px #0004;font-weight:700;max-width:calc(100% - 24px)}
 .search-box{margin:10px 0 14px}.search-box input{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
 .search-box input:focus{outline:none;border-color:#0f8f7a}
+
+.sc-fig{margin:10px 0;padding:8px;border-radius:16px;background:#fff;border:2px solid var(--line)}
+.sc-fig svg{width:100%;height:auto;display:block;color:#343a40}
+.sc-fig figcaption{font-size:13px;color:#495057;margin-top:4px;text-align:center;font-weight:700}
+.sc-l{font:800 11px Nunito,system-ui,sans-serif;fill:#212529}
+.sc-s{font:600 10px Nunito,system-ui,sans-serif;fill:#495057}
+.sc-n{font:700 10.5px Nunito,system-ui,sans-serif}
+.sc-part.dim{opacity:.32}
+.sc-part.hl>*{filter:drop-shadow(0 0 4px #ff922b)}
+.sc-part.hl{animation:sc-pulse 1.6s ease-in-out infinite}
+@keyframes sc-pulse{50%{opacity:.75}}
+.sc-flow{stroke-dasharray:7 6;animation:sc-flow 1.2s linear infinite}
+@keyframes sc-flow{to{stroke-dashoffset:-26}}
+.sc-flame{transform-box:fill-box;transform-origin:50% 100%;animation:sc-fl .5s ease-in-out infinite alternate}
+@keyframes sc-fl{to{transform:scaleY(1.12) scaleX(.92)}}
+.sc-smoke{opacity:.7;animation:sc-sm 2.4s ease-in-out infinite}
+@keyframes sc-sm{50%{transform:translateY(-3px);opacity:.35}}
+.sc-spin{transform-box:fill-box;transform-origin:center;animation:sc-sp 1.5s linear infinite}
+@keyframes sc-sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.sc-flow,.sc-flame,.sc-smoke,.sc-spin,.sc-part.hl{animation:none}}
+.learn-card .sc-fig{margin-top:0}
+.learn-why{margin-top:8px;padding:8px 12px;border-radius:12px;background:light-dark(#fff9db,#3a3312);font-size:15px;text-align:left}
+.learn-card.dense{padding:12px}.learn-card.dense .term-big{font-size:22px;padding:8px 12px;margin:6px 0}.learn-card.dense>p{margin:6px 0;font-size:15.5px;line-height:1.45}
+.pl-ex>.sc-fig{margin:6px 0 8px;padding:4px}

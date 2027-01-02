@@ -144,7 +144,12 @@ export function taskExercise(task, unitIndex, rng) {
 
 // Подходит ли команда для сборки из плиток или для ввода
 const canBuild = it => tokenize(it.a).length >= 3;
-const hardType = it => (canBuild(it) && it.a.length > 34 ? 'build' : 'type');
+// Трудный вид карточки. Формулы со значками, которых нет на клавиатуре телефона, и длинные фразы не печатают, а собирают или выбирают
+const hardType = it => {
+  if (/[≈−·₀₁√²³]/.test(it.a)) return canBuild(it) ? 'build' : 'choose';
+  if (itemKind(it) !== 'code' && it.a.split(' ').length >= 4) return 'choose';
+  return canBuild(it) && it.a.length > 34 ? 'build' : 'type';
+};
 
 // Все items курса в одном списке
 export function coursePool(course) {

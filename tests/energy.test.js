@@ -29,7 +29,7 @@ test('избыток воздуха и потеря с уходящими газ
 
 test('курс ТЭС: быстрый, для взрослых, подбирается без учёта программирования', () => {
   const c = COURSES.find(x => x.id === 'energy');
-  assert.ok(c.fast); assert.equal(c.units.length, 6);
+  assert.ok(c.fast); assert.equal(c.units.length, 8);
   assert.ok(c.units.every(u => u.id.startsWith('nrg-')));
   assert.ok(recommend(Object.keys(AUDIENCE), { age: 'adult', level: 0 }).includes('energy'));
   assert.ok(!recommend(Object.keys(AUDIENCE), { age: 'a13', level: 3 }).includes('energy'));
@@ -38,4 +38,14 @@ test('курс ТЭС: быстрый, для взрослых, подбирае
 test("энергетику видно при любом опыте программирования и она в числе первых", () => {
   const ids = Object.keys(AUDIENCE);
   for (const level of [0, 1, 2, 3]) assert.ok(recommend(ids, { age: "adult", level }).slice(0, 6).includes("energy"), "level " + level);
+});
+
+test("норматив по графику: интерполяция и выход за пределы", async () => {
+  const { interp, TRAIN_CHART } = await import("../public/js/energy/calc.js");
+  assert.equal(interp(TRAIN_CHART, 220).value, 334);
+  assert.equal(interp(TRAIN_CHART, 230).value, 326);
+  assert.equal(interp(TRAIN_CHART, 200).value, 350);
+  assert.equal(interp(TRAIN_CHART, 220).out, false);
+  assert.equal(interp(TRAIN_CHART, 300).out, true);
+  assert.equal(interp(TRAIN_CHART, 100).out, true);
 });
