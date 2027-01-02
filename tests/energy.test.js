@@ -29,7 +29,7 @@ test('избыток воздуха и потеря с уходящими газ
 
 test('курс ТЭС: быстрый, для взрослых, подбирается без учёта программирования', () => {
   const c = COURSES.find(x => x.id === 'energy');
-  assert.ok(c.fast); assert.equal(c.units.length, 8);
+  assert.ok(c.fast); assert.equal(c.units.length, 9);
   assert.ok(c.units.every(u => u.id.startsWith('nrg-')));
   assert.ok(recommend(Object.keys(AUDIENCE), { age: 'adult', level: 0 }).includes('energy'));
   assert.ok(!recommend(Object.keys(AUDIENCE), { age: 'a13', level: 3 }).includes('energy'));

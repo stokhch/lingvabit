@@ -231,14 +231,55 @@ const SCHEMES = {
       ].join(''); }
   },
 
+  meters: {
+    cap: 'Где на станции снимают показатели',
+    h: 272,
+    parts: { gas: '1 — расход газа', steam: '2 — давление и температура пара', flue: '3 — дым: температура и кислород', vac: '4 — вакуум', cool: '5 — температура охлаждающей воды', power: '6 — мощность и выработка', aux: '7 — собственные нужды' },
+    svg: hl => {
+      const base = SCHEMES.tps.svg(null).replace(/<g class="sc-part">/g, '<g class="sc-part" opacity=".55">').replace(/<path d="M8 240h18"[\s\S]*$/, '');
+      const leg = ['1 газ или мазут', '2 пар', '3 дым', '4 вакуум', '5 охлаждение', '6 мощность', '7 свои нужды'].map((t, i) => `<text x="${8 + (i % 3) * 118}" y="${244 + Math.floor(i / 3) * 11}" class="sc-s" text-anchor="start">${t}</text>`).join('');
+      const pts = [['gas', 36, 188, 1], ['steam', 150, 40, 2], ['flue', 50, 96, 3], ['vac', 252, 128, 4], ['cool', 264, 108, 5], ['power', 318, 30, 6], ['aux', 168, 218, 7]];
+      return base + leg + pts.map(([id, x, y, n]) => `<g class="sc-part${hl ? (hl === id ? ' hl' : ' dim') : ''}"><circle cx="${x}" cy="${y}" r="9" fill="#c2255c" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y + 4}" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">${n}</text></g>`).join('');
+    }
+  },
+
+  mtable: {
+    cap: 'Блок 200 МВт на газе при нагрузке 160 МВт: номинал, норматив и факт (учебные числа)',
+    html: () => {
+      const rows = [
+        ['Мощность', 'МВт', '200', '160*', '160', '—'],
+        ['Давление пара', 'МПа', '12,8', '12,8', '12,5', 'меньше работы'],
+        ['Температура пара', '°C', '540', '540', '530', 'КПД ниже'],
+        ['Вакуум (давление)', 'кПа', '4,0', '4,5', '6,0', '≈ +2% топлива'],
+        ['Дым на выходе', '°C', '125', '120', '145', '≈ +1,5% топлива'],
+        ['Кислород в дыме', '%', '2,0', '2,5', '5,0', 'лишний воздух'],
+        ['КПД котла', '%', '93,0', '92,5', '91,0', 'потери в котле'],
+        ['Собственные нужды', '%', '5,0', '5,5', '6,5', 'меньше в сеть'],
+        ['Удельный расход', 'г у.т./кВт·ч', '310', '322', '335', '≈ +4% газа'],
+      ];
+      return `<div class="mt-wrap"><table class="mt"><thead><tr><th>Показатель</th><th>Номинал</th><th>Норматив</th><th>Факт</th></tr></thead><tbody>${rows.map(([t, u, n, nr, f, w]) => `<tr><td><b>${t}</b><small>${u}</small></td><td>${n}</td><td>${nr}</td><td class="${w === '—' ? '' : 'mt-bad'}">${f}${w === '—' ? '' : `<small>${w}</small>`}</td></tr>`).join('')}</tbody></table><p class="small muted">* Норматив мощности — задание диспетчера. Номинал — при полной мощности по паспорту, норматив — сколько должно быть при нынешних нагрузке и погоде, факт — что показали приборы.</p></div>`;
+    }
+  },
+
+  ut: {
+    cap: 'Что видно: разные топлива пересчитывают в одни единицы по тому, сколько тепла они дают',
+    h: 220,
+    parts: {},
+    svg: () => {
+      const rows = [['1 кг угля', 25, '#495057'], ['1 кг эталона: 29,3 МДж', 29.3, '#2f9e44'], ['1 м³ природного газа', 33.5, '#fab005'], ['1 кг мазута', 40, '#343a40']];
+      return `<text x="8" y="12" class="sc-l" text-anchor="start">Тепло при сгорании, МДж → в килограммах эталона</text>` + rows.map(([t, v, c], i) => { const y = 24 + i * 40; return `<text x="8" y="${y + 10}" class="sc-n" text-anchor="start">${t}</text><rect x="8" y="${y + 15}" width="${v * 6.2}" height="14" rx="4" fill="${c}"/><text x="${14 + v * 6.2}" y="${y + 26}" class="sc-l" text-anchor="start">${String(v).replace('.', ',')} МДж = ${(v / 29.3).toFixed(2).replace('.', ',')}</text>`; }).join('') +
+        `<path d="M${8 + 29.3 * 6.2} 20V186" stroke="#2f9e44" stroke-width="1.5" stroke-dasharray="4 3"/><text x="8" y="206" class="sc-s" text-anchor="start">Тепло топлива / 29,3 МДж = сколько это эталонных килограммов.</text>`;
+    }
+  },
+
   fuelcost: {
-    cap: 'Сколько условного топлива уходит на 1 кВт·ч',
+    cap: 'Что видно: чем выше КПД, тем меньше топлива на каждый киловатт-час',
     h: 200,
     parts: {},
     svg: () => {
       const rows = [['Старый паровой блок, КПД 35%', 350], ['Современный паровой, КПД 41%', 300], ['ТЭЦ зимой (с учётом тепла)', 250], ['ПГУ, КПД 56%', 220]];
-      return rows.map(([t, v], i) => { const y = 10 + i * 40; return `<text x="8" y="${y + 10}" class="sc-n" text-anchor="start">${t}</text><rect x="8" y="${y + 15}" width="${v * 0.8}" height="14" rx="4" fill="${i === 3 ? '#2f9e44' : '#e8590c'}"/><text x="${14 + v * 0.8}" y="${y + 26}" class="sc-l" text-anchor="start">${v} г</text>`; }).join('') +
-        `<text x="8" y="186" class="sc-s" text-anchor="start">Меньше граммов — экономичнее. b ≈ 123 / КПД.</text>`;
+      return `<text x="8" y="12" class="sc-l" text-anchor="start">Граммов условного топлива на 1 кВт·ч</text>` + rows.map(([t, v], i) => { const y = 22 + i * 38; return `<text x="8" y="${y + 10}" class="sc-n" text-anchor="start">${t}</text><rect x="8" y="${y + 15}" width="${v * 0.8}" height="14" rx="4" fill="${i === 3 ? '#2f9e44' : '#e8590c'}"/><text x="${14 + v * 0.8}" y="${y + 26}" class="sc-l" text-anchor="start">${v} г</text>`; }).join('') +
+        `<text x="8" y="190" class="sc-s" text-anchor="start">Меньше граммов — экономичнее. Удельный расход b ≈ 123 / КПД.</text>`;
     }
   }
 };
@@ -247,11 +288,13 @@ export const SCHEME_IDS = Object.keys(SCHEMES);
 export const schemeParts = id => SCHEMES[id]?.parts || {};
 
 // ref — 'tps' или 'tps:boiler' (схема и подсвеченная деталь)
-export function schemeHtml(ref, { caption = true } = {}) {
+export function schemeHtml(ref, { caption = true, hide = '' } = {}) {
   if (!ref) return '';
   const [id, hl] = String(ref).split(':');
   const s = SCHEMES[id];
   if (!s) return '';
   const cap = hl && s.parts[hl] ? `На схеме подсвечено: ${s.parts[hl].toLowerCase()}` : s.cap;
+  if (hide && cap.toLowerCase().replace(/ё/g, 'е').includes(String(hide).toLowerCase().replace(/ё/g, 'е'))) caption = false;
+  if (s.html) return `<figure class="sc-fig sc-table">${s.html()}${caption ? `<figcaption>${cap}</figcaption>` : ''}</figure>`;
   return `<figure class="sc-fig"><svg viewBox="0 0 360 ${s.h}" role="img" aria-label="${cap}">${s.svg(hl)}</svg>${caption ? `<figcaption>${cap}</figcaption>` : ''}</figure>`;
 }

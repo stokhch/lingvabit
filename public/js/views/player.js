@@ -145,8 +145,8 @@ export function renderPlayer(root, opts) {
   // Иллюстрация к карточке (тропа «Астрономия»): в уроке-знакомстве с подписью, в заданиях без неё
   function picFor(ex) {
     // схема тропы ТЭС: в заданиях без подсветки и без подписи, чтобы не подсказывать ответ
-    if (ex.special && ex.scheme) return schemeHtml(ex.scheme.split(':')[0], { caption: false });
-    if (ex.item?.scheme && ['choose', 'type', 'build', 'meaning'].includes(ex.type)) return schemeHtml(ex.item.scheme.split(':')[0], { caption: false });
+    if (ex.special && ex.scheme) return schemeHtml(ex.scheme.split(':')[0], { hide: ex.a || '' });
+    if (ex.item?.scheme && ['choose', 'type', 'build', 'meaning'].includes(ex.type)) return schemeHtml(ex.item.scheme.split(':')[0], { hide: ex.item.a });
     const pic = ex.item?.pic;
     if (!pic || !['learn', 'choose', 'type', 'build', 'meaning'].includes(ex.type)) return '';
     return `<div class="pl-pic">${artFor(pic)}${ex.type === 'learn' ? `<span>${esc(artTitle(pic))}</span>` : ''}</div>`;
