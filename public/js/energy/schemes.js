@@ -207,15 +207,75 @@ const SCHEMES = {
     h: 262,
     parts: { boiler: 'Котёл', turbine: 'Турбина', cond: 'Конденсатор' },
     svg: hl => { const p = mk(hl); return [
-      p('boiler', `${box(8, 80, 90, 90, 'Котёл', '')}${flame(44, 160)}${note(53, 186, 'добавил', '#c92a2a', 'middle')}${note(53, 198, '3475 − 135 =', '#c92a2a', 'middle')}${note(53, 210, '3340 кДж/кг', '#c92a2a', 'middle')}`),
+      p('boiler', `${box(8, 80, 90, 90, 'Котёл', '')}${flame(44, 160)}${note(44, 186, 'добавил', '#c92a2a', 'middle')}${note(44, 198, '3475 − 135 =', '#c92a2a', 'middle')}${note(44, 210, '3340 кДж/кг', '#c92a2a', 'middle')}`),
       pipe('M53 80V30H200', C.steam), note(120, 22, 'пар: h = 3475 кДж/кг', C.steam, 'middle'),
-      p('turbine', `<path d="M200 14L290 2V80L200 68Z" fill="#e7f5ff" stroke="#343a40" stroke-width="1.6"/><text x="245" y="44" text-anchor="middle" class="sc-l">Турбина</text>${note(300, 96, 'забрала в работу', C.power, 'end')}${note(300, 108, '3475 − 2250 = 1225', C.power, 'end')}`),
+      p('turbine', `<path d="M200 14L290 2V80L200 68Z" fill="#e7f5ff" stroke="#343a40" stroke-width="1.6"/><text x="245" y="44" text-anchor="middle" class="sc-l">Турбина</text>${note(236, 100, 'забрала в работу', C.power, 'end')}${note(236, 112, '3475 − 2250 = 1225', C.power, 'end')}`),
       pipe('M245 80V126', C.steam, true, 3), note(252, 140, 'h = 2250', C.steam),
       p('cond', `${box(200, 150, 90, 36, 'Конденсатор', '', '#e3fafc')}${note(300, 204, 'отдал воде: 2250 − 125 = 2125', C.cool, 'end')}`),
       pipe('M200 168H120V186', C.water), note(150, 162, 'h = 125', C.water, 'middle'),
-      pipe('M120 186V220H53V170', C.water), note(100, 236, 'насос: +10 → h = 135', C.water, 'middle'),
-      `<text x="8" y="256" class="sc-s" text-anchor="start">КПД = 1225 / 3340 ≈ 37%: столько тепла стало работой.</text>`
+      pipe('M120 186V222H90V170', C.water), note(128, 236, 'насос: +10 → h = 135', C.water, 'start'),
+      `<text x="8" y="256" class="sc-s" text-anchor="start">КПД цикла = 1225 / 3340 ≈ 37%: столько тепла котла стало работой.</text>`
     ].join(''); }
+  },
+
+  hbars: {
+    cap: 'Энтальпия по пути пара, кДж/кг. Что видно: из всего, что дал котёл, работой стала только оранжевая часть',
+    h: 292,
+    parts: { boiler: 'Котёл дал', work: 'Турбина забрала', cond: 'Ушло в конденсатор' },
+    svg: hl => { const p = mk(hl); const Y = h => 222 - h * 0.055;
+      const bar = (x, w, h, fill) => `<rect x="${x}" y="${Y(h)}" width="${w}" height="${222 - Y(h)}" fill="${fill}" stroke="#fff"/>`;
+      return [
+        `<path d="M42 14V222H352" fill="none" stroke="#343a40" stroke-width="1.4"/>`, note(46, 12, 'h, кДж/кг', '#343a40'),
+        [1000, 2000, 3000].map(v => `<path d="M42 ${Y(v)}H352" stroke="#dee2e6" stroke-dasharray="2 3"/>${note(38, Y(v) + 4, v, '#adb5bd', 'end')}`).join(''),
+        `${bar(48, 36, 135, '#1c7ed6')}${note(66, Y(135) - 4, '135', C.water, 'middle')}`,
+        p('boiler', `${bar(96, 92, 135, '#adb5bd')}${note(142, Y(3475) - 4, '3475', C.steam, 'middle')}`),
+        p('work', `${bar(96, 92, 3475, '#f59f00').replace(/y="[^"]+" width="92" height="[^"]+"/, `y="${Y(3475)}" width="92" height="${Y(2250) - Y(3475)}"`)}<text x="142" y="${Y(2860) - 2}" class="sc-l" text-anchor="middle" fill="#fff">работа</text><text x="142" y="${Y(2860) + 12}" class="sc-l" text-anchor="middle" fill="#fff">1225</text>`),
+        p('cond', `<rect x="96" y="${Y(2250)}" width="92" height="${Y(135) - Y(2250)}" fill="#15aabf" stroke="#fff"/><text x="142" y="${Y(1200) - 6}" class="sc-l" text-anchor="middle" fill="#fff">уйдёт в</text><text x="142" y="${Y(1200) + 8}" class="sc-l" text-anchor="middle" fill="#fff">конденсатор</text><text x="142" y="${Y(1200) + 22}" class="sc-l" text-anchor="middle" fill="#fff">2115</text>`),
+        `<path d="M188 ${Y(2250)}H216" stroke="#343a40" stroke-dasharray="3 3"/>${bar(216, 40, 2250, '#ff8787')}${note(236, Y(2250) - 4, '2250', C.steam, 'middle')}`,
+        `${bar(294, 40, 125, '#1c7ed6')}${note(314, Y(125) - 4, '125', C.water, 'middle')}`,
+        note(66, 236, 'вода', '#495057', 'middle'), note(66, 248, 'в котёл', '#495057', 'middle'),
+        note(142, 236, 'пар из котла', '#495057', 'middle'), note(142, 248, '(котёл дал 3340)', '#c92a2a', 'middle'),
+        note(236, 236, 'пар после', '#495057', 'middle'), note(236, 248, 'турбины', '#495057', 'middle'),
+        note(314, 236, 'вода после', '#495057', 'middle'), note(314, 248, 'конденсатора', '#495057', 'middle'),
+        `<text x="8" y="270" class="sc-s" text-anchor="start">Серое — тепло, которое было в воде ещё до котла, его не считают.</text><text x="8" y="284" class="sc-s" text-anchor="start">КПД цикла = работа / что дал котёл = 1225 / 3340 ≈ 37%.</text>`
+      ].join(''); }
+  },
+
+  effgain: {
+    cap: 'КПД цикла (учебные числа). Что видно: горячее пар и глубже вакуум — выше КПД',
+    h: 262,
+    parts: { temp: 'Температура пара', vac: 'Давление в конденсаторе' },
+    svg: hl => { const p = mk(hl);
+      const Y = e => 190 - (e - 34) * 30;
+      const chart = (x0, title, xs, pts, lbl, unit, color) => { const X = v => x0 + 14 + (v - xs[0]) / (xs[1] - xs[0]) * 130;
+        return `<text x="${x0}" y="16" class="sc-l" text-anchor="start">${title}</text><path d="M${x0 + 8} 30V194H${x0 + 152}" fill="none" stroke="#343a40" stroke-width="1.4"/>`
+          + [35, 36, 37, 38].map(e => `<path d="M${x0 + 8} ${Y(e)}H${x0 + 152}" stroke="#dee2e6" stroke-dasharray="2 3"/>${note(x0 + 4, Y(e) + 4, e + '%', '#868e96', 'end')}`).join('')
+          + `<path d="M${pts.map(([v, e]) => `${X(v)} ${Y(e)}`).join('L')}" fill="none" stroke="${color}" stroke-width="3"/>`
+          + pts.map(([v, e]) => `<circle cx="${X(v)}" cy="${Y(e)}" r="3.5" fill="${color}"/>${note(X(v), 208, v, '#495057', 'middle')}`).join('')
+          + note(x0 + 152, 222, unit, '#343a40', 'end') + lbl; };
+      return [
+        p('temp', chart(28, 'Пар горячее →', [450, 600], [[450, 35.2], [500, 36.2], [540, 37], [600, 38.1]], note(110, 54, '+50 °C ≈ +1%', C.steam, 'middle'), 'пар на входе, °C', C.steam)),
+        p('vac', chart(206, 'Вакуум глубже →', [3, 10], [[3, 37.4], [4, 37], [6, 36.2], [8, 35.5], [10, 34.9]], note(300, 54, '+1 кПа ≈ −0,4%', C.water, 'middle'), 'в конденсаторе, кПа', C.water)),
+        `<text x="8" y="242" class="sc-s" text-anchor="start">Слева вакуум 4 кПа, справа пар 540 °C; давление пара везде 10 МПа.</text><text x="8" y="256" class="sc-s" text-anchor="start">Меньше кПа справа — глубже вакуум: график идёт вверх влево.</text>`
+      ].join(''); }
+  },
+
+  hs: {
+    cap: 'h–s диаграмма: каждое состояние пара — точка. Что видно: работа турбины — это высота падения точки',
+    h: 292,
+    parts: { dome: 'Колокол', p1: 'Пар из котла', drop: 'Расширение в турбине' },
+    svg: hl => { const p = mk(hl); const Y = h => 226 - h * 0.055;
+      return [
+        `<path d="M36 14V226H352" fill="none" stroke="#343a40" stroke-width="1.4"/>`,
+        note(40, 14, 'h — энтальпия, кДж/кг (тепло в 1 кг)', '#343a40'), note(352, 242, 's — энтропия («размазанность» тепла)', '#343a40', 'end'),
+        [1000, 2000, 3000].map(v => `<path d="M32 ${Y(v)}H352" stroke="#f1f3f5"/>${note(33, Y(v) + 4, v, '#adb5bd', 'end')}`).join(''),
+        p('dome', `<path d="M50 222C100 160 140 110 180 90C210 75 240 58 268 58C296 58 322 84 346 118" fill="none" stroke="#7048e8" stroke-width="2.4"/>${note(150, 190, 'под колоколом:', '#7048e8', 'middle')}${note(150, 202, 'пар с каплями воды', '#7048e8', 'middle')}${note(346, 34, 'над ним: сухой', '#7048e8', 'end')}${note(346, 46, 'перегретый пар', '#7048e8', 'end')}`),
+        `<path d="M110 92C150 68 178 46 200 ${Y(3475)}S260 18 300 12" fill="none" stroke="#e03131" stroke-width="1.2" stroke-dasharray="4 3"/>${note(106, 100, '10 МПа', C.steam, 'end')}`,
+        `<path d="M150 146C180 126 200 112 218 ${Y(2250)}S300 70 346 56" fill="none" stroke="#1c7ed6" stroke-width="1.2" stroke-dasharray="4 3"/>${note(146, 154, '4 кПа', C.water, 'end')}`,
+        p('p1', `<circle cx="200" cy="${Y(3475)}" r="5" fill="${C.steam}"/>${note(192, Y(3475) + 4, '1: из котла, 3475', C.steam, 'end')}`),
+        p('drop', `<path d="M200 ${Y(3475)}V${Y(2120)}" stroke="#adb5bd" stroke-width="1.6" stroke-dasharray="3 3"/><circle cx="200" cy="${Y(2120)}" r="3.5" fill="#adb5bd"/>${note(194, Y(2120) + 4, 'идеал: 2120', '#868e96', 'end')}<path d="M200 ${Y(3475)}L218 ${Y(2250)}" stroke="${C.power}" stroke-width="3" marker-end="url(#hsar)"/><defs><marker id="hsar" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="${C.power}"/></marker></defs><circle cx="218" cy="${Y(2250)}" r="5" fill="${C.power}"/>${note(226, Y(2250) + 18, '2: после турбины, 2250', C.power)}${note(192, Y(2850), 'работа =', C.power, 'end')}${note(192, Y(2850) + 12, '3475 − 2250', C.power, 'end')}`),
+        `<text x="8" y="268" class="sc-s" text-anchor="start">В идеальной турбине точка падает отвесно. В настоящей уходит вправо:</text><text x="8" y="282" class="sc-s" text-anchor="start">трение «размазывает» тепло, s растёт, и падение короче.</text>`
+      ].join(''); }
   },
 
   exergy: {
