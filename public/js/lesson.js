@@ -146,6 +146,7 @@ export function taskExercise(task, unitIndex, rng) {
 const canBuild = it => tokenize(it.a).length >= 3;
 // Трудный вид карточки. Формулы со значками, которых нет на клавиатуре телефона, и длинные фразы не печатают, а собирают или выбирают
 const hardType = it => {
+  if (itemKind(it) === 'answer') return 'choose';
   if (/[≈−·₀₁√²³]/.test(it.a)) return canBuild(it) ? 'build' : 'choose';
   if (itemKind(it) !== 'code' && it.a.split(' ').length >= 4) return 'choose';
   return canBuild(it) && it.a.length > 34 ? 'build' : 'type';

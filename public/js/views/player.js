@@ -154,7 +154,8 @@ export function renderPlayer(root, opts) {
   function prompt(ex) {
     switch (ex.type) {
       case 'learn': return esc(ex.item.q);
-      case 'choose': case 'type': case 'build': return esc(ex.item.q);
+      case 'choose': case 'build': return esc(ex.item.q);
+      case 'type': { const n = itemKind(ex.item) === 'code' ? 0 : ex.item.a.trim().split(/\s+/).length; return esc(ex.item.q) + (n ? ` <span class="pl-hint">(${n} ${plural(n, 'слово', 'слова', 'слов')})</span>` : ''); }
       case 'meaning': {
         const k = itemKind(ex.item);
         if (k === 'term') return `Что такое «${esc(ex.item.a)}»?`;
