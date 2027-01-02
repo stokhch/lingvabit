@@ -1223,3 +1223,22 @@ code,pre,kbd,.code-in,.mono,textarea{font-variant-ligatures:none;font-feature-se
 .el-bar{display:grid;grid-template-columns:1fr;gap:2px;margin:8px 0}.el-bar div{height:14px;border-radius:7px;background:var(--line);overflow:hidden}.el-bar i{display:block;height:100%;background:linear-gradient(90deg,#fab005,#e8590c)}
 .el-win{margin:10px 0;background:light-dark(#fff4e6,#3a2a12)}
 .el-tip{margin:8px 0;padding:8px 12px;border-radius:12px;background:light-dark(#fff9db,#3a3312);font-size:14px}
+
+.cheat-sheet ul{list-style:none;padding:0;margin:10px 0 14px;display:grid;gap:6px}
+.cheat-sheet li{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:10px;align-items:start;padding:8px 10px;border-radius:12px;background:light-dark(#f4f7f6,#1b2a27)}
+.cheat-sheet code{font-size:13px;white-space:pre-wrap;word-break:break-word;color:light-dark(#0b7a5e,#6fe0bd);background:none;padding:0}
+.cheat-sheet .ch-q{font-size:14px;line-height:1.35}.cheat-sheet .ch-q small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+@media (max-width:420px){.cheat-sheet li{grid-template-columns:1fr;gap:2px}}
+.pl-cheat{margin-left:2px}
+.learn-ex{margin-top:12px;text-align:left;border-radius:14px;overflow:hidden;border:2px solid var(--line)}
+.learn-ex .le-h{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;padding:6px 12px;color:var(--muted)}
+.learn-ex pre{margin:0;padding:10px 12px;font-size:13px;line-height:1.45;white-space:pre-wrap;word-break:break-word;background:light-dark(#f4f7f6,#13201d)}
+.learn-ex .le-out{padding:8px 12px;font-size:14px;white-space:pre-wrap;background:light-dark(#e6fcf5,#173a30)}
+.install-card h3{margin:0 0 4px}.install-card .btn{margin-top:6px}
+
+.tech-page h3{margin:14px 0 4px}.tech-page ul{margin:4px 0;padding-left:20px}.tech-page li{margin:3px 0}
+.tech-pic{margin:12px 0;padding:10px 12px;border-radius:12px;background:light-dark(#fff9db,#3a3312)}
+.tech-page dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:6px 0 14px}.tech-page dt{font-weight:800}.tech-page dd{margin:0}
+@media (max-width:420px){.tech-page dl{grid-template-columns:1fr}.tech-page dd{margin-bottom:6px}}
+.ch-tech{margin-top:6px}
+.update-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:60;display:flex;gap:12px;align-items:center;padding:10px 12px 10px 16px;border-radius:16px;background:var(--ink,#16302c);color:var(--bg,#fff);box-shadow:0 8px 24px #0004;font-weight:700;max-width:calc(100% - 24px)}

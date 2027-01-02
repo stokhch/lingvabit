@@ -34,3 +34,8 @@ test('курс ТЭС: быстрый, для взрослых, подбирае
   assert.ok(recommend(Object.keys(AUDIENCE), { age: 'adult', level: 0 }).includes('energy'));
   assert.ok(!recommend(Object.keys(AUDIENCE), { age: 'a13', level: 3 }).includes('energy'));
 });
+
+test("энергетику видно при любом опыте программирования и она в числе первых", () => {
+  const ids = Object.keys(AUDIENCE);
+  for (const level of [0, 1, 2, 3]) assert.ok(recommend(ids, { age: "adult", level }).slice(0, 6).includes("energy"), "level " + level);
+});

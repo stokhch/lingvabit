@@ -39,7 +39,8 @@ export function fitScore(id, fit) {
   const r = ageRange(a.age);
   if (age + 1 < r.min) return null;                       // рано по возрасту
   if (r.max !== null && age > r.max + 3) return null;      // детский курс для тех, кто заметно старше
-  if (!isTech(id) || a.anyLevel) return 1.5;  // темы энциклопедии и профессии без программирования — только по возрасту                                // темы энциклопедии — только по возрасту
+  if (a.anyLevel) return 3.6;                              // профессия без программирования: опыт в коде не важен, только возраст
+  if (!isTech(id)) return 1.5;                              // темы энциклопедии — только по возрасту
   if (a.level > lvl + 1) return null;                       // слишком сложно
   if (lvl >= 2 && a.level < lvl - 1) return null;           // слишком просто для опытного
   return 3 - Math.abs(a.level - lvl) + (a.level >= lvl ? 0.5 : 0);

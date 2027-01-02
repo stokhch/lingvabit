@@ -1,6 +1,6 @@
 // Экран урока: одно упражнение за другим, проверка, обратная связь от Бита, итоги.
 // Ошибочные упражнения с командами возвращаются в конец урока (один раз), как в языковых приложениях.
-import { esc, md, icon, $, $$, resultTable, plural, confetti } from '../ui.js';
+import { esc, md, icon, $, $$, resultTable, plural, confetti, modal } from '../ui.js';
 import { artFor, artTitle } from '../art/index.js';
 import { bit, say, glitch } from '../mascot.js';
 import * as fx from '../fx.js';
@@ -42,7 +42,7 @@ export function renderPlayer(root, opts) {
     <div class="pl-top">
       <button class="icon-btn" id="pl-exit" aria-label="Выйти из урока">${icon('x')}</button>
       <div class="pl-bar"><i id="pl-progress"></i></div>
-      <div class="pl-combo" id="pl-combo" hidden>${icon('flame')}<b>0</b><small></small></div>${muteBtn()}
+      <div class="pl-combo" id="pl-combo" hidden>${icon('flame')}<b>0</b><small></small></div>${opts.cheat ? `<button class="icon-btn pl-cheat" id="pl-cheat" aria-label="Шпаргалка раздела" title="Шпаргалка">${icon('scroll')}</button>` : ''}${muteBtn()}
     </div>
     ${boss ? `<div class="boss-strip" id="boss-strip">
       <div class="bs-info"><span class="shields" id="bs-shields"></span>
@@ -55,6 +55,7 @@ export function renderPlayer(root, opts) {
     <div class="pl-foot" id="pl-foot"></div>
   </div>`;
   const body = $('#pl-body', root), foot = $('#pl-foot', root);
+  if (opts.cheat) $('#pl-cheat', root).onclick = () => modal(opts.cheat, { cls: 'wide' });
 
   $('#pl-exit', root).onclick = () => {
     if (pos === 0 || confirmExit()) opts.onExit?.();
@@ -347,7 +348,8 @@ export function renderPlayer(root, opts) {
   const RENDER = {
     learn(ex, area) {
       area.innerHTML = `<div class="learn-card">${itemKind(ex.item) === 'code' ? `<pre class="code-big">${esc(ex.item.a)}</pre>` : `<div class="term-big">${esc(ex.item.a)}</div>`}<p>${esc(ex.item.h || '')}</p>
-        ${ex.item.alt?.length ? `<p class="small muted">Так тоже можно: ${ex.item.alt.map(a => `<code>${esc(a)}</code>`).join(', ')}</p>` : ''}</div>`;
+        ${ex.item.alt?.length ? `<p class="small muted">Так тоже можно: ${ex.item.alt.map(a => `<code>${esc(a)}</code>`).join(', ')}</p>` : ''}
+        ${ex.item.ex ? `<div class="learn-ex"><div class="le-h">Пример программы</div><pre>${esc(ex.item.ex.code)}</pre><div class="le-out"><b>Результат:</b> <span>${esc(ex.item.ex.out)}</span></div></div>` : ''}</div>`;
     },
     choose(ex, area) { options(area, ex.options, itemKind(ex.item) === 'code'); },
     meaning(ex, area) {

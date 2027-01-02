@@ -36,6 +36,9 @@ import { renderRating } from './views/rating.js';
 import { AGE_GROUPS, FIT_LEVELS, recommend, fitScore } from './fit.js';
 import { renderAgentLab, renderSecLab } from './views/reviewlab.js';
 import { renderEnergyLab } from './views/energylab.js';
+import { cheatHtml, techHtml, hasTech } from './cheat.js';
+import { initInstall, installCardHtml, promptInstall } from './install.js';
+import { watchUpdates } from './update.js';
 import { renderObby } from './views/obby.js';
 import { renderRoom } from './views/room.js';
 import { WORLDS, GROWNUP } from './data/worlds.js';
@@ -158,7 +161,7 @@ function renderPath(view) {
     return `<section class="unit ${locked ? 'locked' : ''}" style="--uc:${UNIT_COLORS[ui % UNIT_COLORS.length]}" id="unit-${u.id}">
       <div class="unit-head">
         <div><div class="unit-n">Раздел ${ui + 1} · ${doneN} из ${un.length}</div><h2>${esc(u.title)}</h2><p class="mission"><b>Миссия.</b> ${esc(questFor(u).story)}</p></div>
-        <div class="unit-btns"><button class="btn ghost-light small" data-theory="${ui}">${icon('bulb')} Теория</button>${C().fast && !S().done[`${u.id}-boss`] ? `<a class="btn ghost-light small" href="#lesson-${u.id}-boss" title="Тема знакома? Сдай проверку раздела сразу">${icon('bolt')} Экстерном</a>` : ''}</div>
+        <div class="unit-btns"><button class="btn ghost-light small" data-theory="${ui}">${icon('bulb')} Теория</button><button class="btn ghost-light small" data-cheat="${ui}">${icon('scroll')} Шпаргалка</button>${C().fast && !S().done[`${u.id}-boss`] ? `<a class="btn ghost-light small" href="#lesson-${u.id}-boss" title="Тема знакома? Сдай проверку раздела сразу">${icon('bolt')} Экстерном</a>` : ''}</div>
       </div>
       <div class="trail">${un.map(n => {
         const off = [0, 1, 2, 1, 0, -1, -2, -1][zig++ % 8];
@@ -188,7 +191,7 @@ function renderPath(view) {
         ${C().id === 'dino' ? `<a class="btn ghost-light small hero-hist" href="#sandbox">${icon('star')} Раскопки</a>` : ''}
         ${C().id === 'body' ? `<a class="btn ghost-light small hero-hist" href="#sandbox">${icon('user')} Загляни внутрь</a>` : ''}
         ${C().id === 'safe' ? `<a class="btn ghost-light small hero-hist" href="#sandbox">${icon('shield')} Найди обман</a>` : ''}
-        ${HISTORY[C().id] ? `<a class="btn ghost-light small hero-hist" href="#history">${icon('scroll')} ${esc(C().histLabel || `История ${C().short}`)}</a>` : ''}</div></div>
+        ${hasTech(C().id) ? `<button class="btn ghost-light small" data-tech>${icon('bulb')} Что это такое?</button>` : ''}${HISTORY[C().id] ? `<a class="btn ghost-light small hero-hist" href="#history">${icon('scroll')} ${esc(C().histLabel || `История ${C().short}`)}</a>` : ''}</div></div>
         ${bit(ch.mood, 150, 'hero-bit')}
       </div>
       ${units}
@@ -225,6 +228,7 @@ function renderPath(view) {
       <a class="card" href="#sandbox"><b>${icon('term')} Песочница</b><span class="small muted">${esc(SANDBOX_ABOUT[C().id] || SANDBOX_ABOUT.pg)}</span></a>
     </aside></div>`;
   $$('[data-theory]', view).forEach(b => b.onclick = () => showTheory(Number(b.dataset.theory)));
+  $$('[data-cheat]', view).forEach(b => b.onclick = () => modal(cheatHtml(C().units[+b.dataset.cheat], +b.dataset.cheat + 1, C()), { cls: 'wide' }));
   $$('[data-course]', view).forEach(b => b.onclick = () => switchCourse(b.dataset.course));
   $$('[data-node]', view).forEach(b => b.onclick = e => {
     const node = findNode(C(), b.dataset.node);
@@ -268,7 +272,7 @@ function startLesson(view, id) {
   // перед первым уроком раздела — сюжетная заставка с миссией
   const intro = node.kind === 'lesson' && node.k === 0 && !S().done[node.id] ? { title: `Миссия: ${u.title}`, text: q.story, theory: u.theory, anim: animFor(u.id) + galleryHtml(u.gallery), sub: `В конце раздела тебя ждёт глюк «${q.boss}».` } : null;
   cleanup = renderPlayer(view, {
-    title: `Раздел ${node.unit + 1}`, steps, kind: node.kind, nodeId: node.id, ci: C().ci, sql: C().sql, boss, intro,
+    title: `Раздел ${node.unit + 1}`, steps, kind: node.kind, nodeId: node.id, ci: C().ci, sql: C().sql, boss, intro, cheat: cheatHtml(u, node.unit + 1, C()),
     onExit: () => { location.hash = 'path'; },
     onRetry: () => route(),
     onDone: () => {
@@ -482,13 +486,13 @@ function renderCourses(view) {
   view.innerHTML = `<section class="band">
     <h1>Миры и тропы</h1><p class="lead">Восемь миров, как в большой энциклопедии. В каждом — тропы: короткие курсы с уроками, битвами и песочницей. Выбирай любой мир. Опыт, стрик и достижения общие, а прогресс у каждой тропы свой.</p>
     ${fitHtml}
-    <nav class="worlds" aria-label="Миры">${WORLDS.map(w => `<a class="world-tile" href="#courses" data-world="${w.id}" style="--wc:${w.color}"><span class="wt-emo">${w.emoji}</span><b>${esc(w.title)}</b><span class="small">${ready(w).length ? `${ready(w).length} ${plural(ready(w).length, 'тропа', 'тропы', 'троп')}` : 'скоро'}${ready(w).length && soonList(w).length ? ` · ещё ${soonList(w).length} скоро` : ''}</span></a>`).join('')}</nav>
+    <nav class="worlds" aria-label="Миры">${WORLDS.map(w => `<a class="world-tile" href="#courses" data-world="${w.id}" style="--wc:${w.color}"><span class="wt-emo">${w.emoji}</span><b>${esc(w.title)}</b><span class="small">${ready(w).length ? `${ready(w).length} ${plural(ready(w).length, 'тропа', 'тропы', 'троп')}` : 'скоро'}${ready(w).length && soonList(w).length ? ` · ещё ${soonList(w).length} скоро` : ''}</span></a>`).join('')}<a class="world-tile" href="#courses" data-world="grownup" style="--wc:#495057"><span class="wt-emo">🎓</span><b>Для взрослых</b><span class="small">${GROWNUP.items.length} ${plural(GROWNUP.items.length, 'тропа', 'тропы', 'троп')}</span></a></nav>
     ${WORLDS.map(w => `<section class="world" id="world-${w.id}" style="--wc:${w.color}">
       <h2 class="world-h"><span>${w.emoji}</span> ${esc(w.title)}</h2><p class="muted">${esc(w.about)}</p>
       ${ready(w).length ? `<div class="courses">${ready(w).map(item).join('')}</div>` : ''}
       ${soonList(w).length ? `<div class="soon-row">${soonList(w).map(x => `<div class="soon-chip" title="${esc(x.about)}">${icon('lock')} <b>${esc(x.soon)}</b><span>${esc(x.about)}</span></div>`).join('')}</div>` : ''}
     </section>`).join('')}
-    <details class="world grownup"><summary><h2 class="world-h">🎓 ${esc(GROWNUP.title)}</h2><p class="muted">${esc(GROWNUP.about)}</p></summary>
+    <details class="world grownup" id="world-grownup"><summary><h2 class="world-h">🎓 ${esc(GROWNUP.title)}</h2><p class="muted">${esc(GROWNUP.about)}</p></summary>
       <div class="courses">${GROWNUP.items.map(courseCard).join('')}
       ${SOON.map(c => `<div class="course-card soon"><div class="cc-ic">${icon('lock')}</div><div><h2>${esc(c.title)}</h2><p>${esc(c.about)}</p><span class="small">Скоро</span></div></div>`).join('')}</div></details>
   </section>`;
@@ -500,9 +504,10 @@ function renderCourses(view) {
     if (fitScore(id, s.fit) !== null) el.classList.add('fit'); else if (s.fitOnly) el.hidden = true; else el.classList.add('unfit');
   });
   $('#fit-only', view)?.addEventListener('change', e => { s.fitOnly = e.target.checked; store.save(); route(); });
-  $$('[data-world]', view).forEach(a => a.onclick = e => { e.preventDefault(); $('#world-' + a.dataset.world, view)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  $$('[data-world]', view).forEach(a => a.onclick = e => { e.preventDefault(); const t = $('#world-' + a.dataset.world, view); if (t?.tagName === 'DETAILS') t.open = true; t?.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   // взрослые курсы открыты, если ученик уже на одном из них
-  if (GROWNUP.items.includes(C().id) && s.home !== 'kids') $('.grownup', view).open = true;
+  if ((GROWNUP.items.includes(C().id) && s.home !== 'kids') || ['a16', 'adult'].includes(s.fit?.age)) $('.grownup', view).open = true;
+  if (['a16', 'adult'].includes(s.fit?.age)) $('nav.worlds', view).before($('.grownup', view));
 }
 
 // ---------- аккаунт ----------
@@ -563,6 +568,7 @@ function renderProfile(view) {
       ${[['Уроков', st.lessons], ['Без ошибок', st.perfect], ['Глюков повержено', st.bosses], ['Рекорд «Молнии»', Math.max(0, ...Object.values(s.blitz || {}))], ...(st.queries ? [['SQL-заданий решено', st.queries]] : []), ['Точность', acc + '%'], ['Лучшее комбо', st.bestCombo], ['Рекорд стрика', s.bestStreak], ['Карточек в памяти', Object.keys(s.cards).length]]
         .map(([t, v]) => `<div class="stat"><b>${v}</b><span>${t}</span></div>`).join('')}
     </div>
+    ${installCardHtml()}
     ${roomCardHtml()}
     ${ratingCardHtml()}
     <a class="card shop-link" href="#shop">${bit('happy', 56)}<div><b>${icon('coin')} ${s.coins || 0} монет · Магазин Бита</b><div class="small muted">Скины и аксессуары за монеты, заработанные учёбой.</div></div></a>
@@ -592,6 +598,10 @@ function renderProfile(view) {
 setSkin(S().skin);
 shell();
 window.addEventListener('hashchange', route);
+watchUpdates();
+initInstall(() => { if (location.hash === '#profile') route(); });
+document.addEventListener('click', e => { if (e.target.closest('[data-tech]')) { document.querySelector('.modal-wrap [data-close]')?.click(); setTimeout(() => modal(techHtml(C()), { cls: 'wide' }), 30); } });
+document.addEventListener('click', e => { if (e.target.closest('#do-install')) promptInstall().then(ok => { if (ok) toast('Лингвабит на главном экране!'); route(); }); });
 // Если долго ничего не трогать, Бит на главной начинает скучать и покачиваться
 let idleT = null;
 const wake = () => { $$('.bit.bored').forEach(b => b.classList.remove('bored')); clearTimeout(idleT); idleT = setTimeout(() => $$('.hero-bit, .kids-hero .bit').forEach(b => b.classList.add('bored')), 25000); };

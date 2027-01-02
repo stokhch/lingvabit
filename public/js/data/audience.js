@@ -35,7 +35,7 @@ export const AUDIENCE = {
 export function audienceTags(id) {
   const a = AUDIENCE[id];
   if (!a) return '';
-  return `<span class="aud"><span class="aud-age">${a.age}</span><span class="aud-lvl l${a.level}">${LEVELS[a.level]}</span></span>`;
+  return `<span class="aud"><span class="aud-age">${a.age}</span>${a.anyLevel ? '<span class="aud-lvl l0">Без программирования</span>' : `<span class="aud-lvl l${a.level}">${LEVELS[a.level]}</span>`}</span>`;
 }
 export function audienceNeed(id) {
   const a = AUDIENCE[id];

@@ -169,9 +169,9 @@ export function buildLesson(course, ui, k, rng = Math.random) {
   if (fresh.length >= 3) practice.push(makeMatch(shuffle(fresh, rng), rng));
   else fresh.forEach(it => practice.push(makeExercise('meaning', it, ctx, rng)));
   for (const it of review) practice.push(makeExercise(canBuild(it) ? 'build' : 'choose', it, ctx, rng));
-  // особые задания раздела раздаются по урокам по кругу
-  const n = lessonCount(unit);
-  unit.tasks.forEach((t, j) => { if (j % n === k) practice.push(taskExercise(t, ui, rng)); });
+  // особые задания раздела — во второй половине уроков, когда карточки раздела уже показаны
+  const n = lessonCount(unit), from = Math.floor(n / 2);
+  unit.tasks.forEach((t, j) => { if (from + (j % (n - from)) === k) practice.push(taskExercise(t, ui, rng)); });
   steps.push(...shuffle(practice, rng));
   return steps;
 }
