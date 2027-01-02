@@ -1242,3 +1242,5 @@ code,pre,kbd,.code-in,.mono,textarea{font-variant-ligatures:none;font-feature-se
 @media (max-width:420px){.tech-page dl{grid-template-columns:1fr}.tech-page dd{margin-bottom:6px}}
 .ch-tech{margin-top:6px}
 .update-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:60;display:flex;gap:12px;align-items:center;padding:10px 12px 10px 16px;border-radius:16px;background:var(--ink,#16302c);color:var(--bg,#fff);box-shadow:0 8px 24px #0004;font-weight:700;max-width:calc(100% - 24px)}
+.search-box{margin:10px 0 14px}.search-box input{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.search-box input:focus{outline:none;border-color:#0f8f7a}

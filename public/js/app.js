@@ -39,6 +39,8 @@ import { renderEnergyLab } from './views/energylab.js';
 import { cheatHtml, techHtml, hasTech } from './cheat.js';
 import { initInstall, installCardHtml, promptInstall } from './install.js';
 import { watchUpdates } from './update.js';
+import { searchIndex, searchCourses } from './search.js';
+let searchQ = '', searchIdx = null;
 import { renderObby } from './views/obby.js';
 import { renderRoom } from './views/room.js';
 import { WORLDS, GROWNUP } from './data/worlds.js';
@@ -485,6 +487,8 @@ function renderCourses(view) {
   const ready = w => w.items.filter(it => typeof it === 'string');
   view.innerHTML = `<section class="band">
     <h1>Миры и тропы</h1><p class="lead">Восемь миров, как в большой энциклопедии. В каждом — тропы: короткие курсы с уроками, битвами и песочницей. Выбирай любой мир. Опыт, стрик и достижения общие, а прогресс у каждой тропы свой.</p>
+    <div class="search-box"><input id="c-search" type="search" placeholder="🔍 Поиск: тема, технология, слово — например, мазут или контейнеры" aria-label="Поиск троп" value="${esc(searchQ)}" autocomplete="off"></div>
+    <section class="world search-world" id="search-res" hidden></section>
     ${fitHtml}
     <nav class="worlds" aria-label="Миры">${WORLDS.map(w => `<a class="world-tile" href="#courses" data-world="${w.id}" style="--wc:${w.color}"><span class="wt-emo">${w.emoji}</span><b>${esc(w.title)}</b><span class="small">${ready(w).length ? `${ready(w).length} ${plural(ready(w).length, 'тропа', 'тропы', 'троп')}` : 'скоро'}${ready(w).length && soonList(w).length ? ` · ещё ${soonList(w).length} скоро` : ''}</span></a>`).join('')}<a class="world-tile" href="#courses" data-world="grownup" style="--wc:#495057"><span class="wt-emo">🎓</span><b>Для взрослых</b><span class="small">${GROWNUP.items.length} ${plural(GROWNUP.items.length, 'тропа', 'тропы', 'троп')}</span></a></nav>
     ${WORLDS.map(w => `<section class="world" id="world-${w.id}" style="--wc:${w.color}">
@@ -503,6 +507,19 @@ function renderCourses(view) {
     if (!id) return;
     if (fitScore(id, s.fit) !== null) el.classList.add('fit'); else if (s.fitOnly) el.hidden = true; else el.classList.add('unfit');
   });
+  // поиск находит все тропы, в том числе спрятанные подбором
+  const runSearch = () => {
+    const box = $('#search-res', view), q = $('#c-search', view).value.trim();
+    searchQ = q;
+    if (!q) { box.hidden = true; box.innerHTML = ''; return; }
+    searchIdx ||= searchIndex(COURSES);
+    const ids = searchCourses(searchIdx, q);
+    box.hidden = false;
+    box.innerHTML = ids.length ? `<h2 class="world-h">Нашлось: ${ids.length}</h2><div class="courses">${ids.map(item).join('')}</div>` : `<p class="notice">По запросу «${esc(q)}» ничего не нашлось. Попробуйте другое слово.</p>`;
+    $$('[data-course]', box).forEach(b => b.onclick = () => switchCourse(b.dataset.course));
+  };
+  $('#c-search', view).addEventListener('input', runSearch);
+  if (searchQ) runSearch();
   $('#fit-only', view)?.addEventListener('change', e => { s.fitOnly = e.target.checked; store.save(); route(); });
   $$('[data-world]', view).forEach(a => a.onclick = e => { e.preventDefault(); const t = $('#world-' + a.dataset.world, view); if (t?.tagName === 'DETAILS') t.open = true; t?.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   // взрослые курсы открыты, если ученик уже на одном из них
